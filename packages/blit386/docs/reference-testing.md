@@ -414,7 +414,7 @@ regenerates its docs from there.
 | `quality-engine` | engine | `lint`, `typecheck`, `spellcheck`, `knip`, `sync:doc-banners:check`, `api:since:check`, `api:history:check`, `api:deprecations:check`, `api:getters:check`, `jsdoc:links:check`, `system-font:check`, `splash-logo:check`, and the `scripts/` Node suites (`test:declarations`, `test:api-getters`, `test:jsdoc-links`, `test:api-deprecations`, `test:bench-compare`, `test:check-bench-coverage`, `test:bmfont`, `test:system-font`, `test:splash-logo`) |
 | `visual-parity` | engine `src/`, `tests/visual/`, `playwright.config.ts`, `package.json`, or shared | `test:visual:parity` under SwiftShader WebGPU, retries off - only the baseline-free WebGPU-vs-software parity tests (see [What runs in CI](#what-runs-in-ci)) |
 | `build-engine` | engine | `pnpm run build`, declaration tooling check, uploads `dist/` artifact |
-| `bundle-size` | engine | Downloads the `build-engine` artifact, gzipped ESM size gate (94 KB) |
+| `bundle-size` | engine | Downloads the `build-engine` artifact, gzipped ESM size gate (98 KB) |
 | `test-engine` | engine | `test:unit:coverage` with Codecov upload, `test:api-history`, `test:security-preflight` |
 | `quality-demos` | demos | `lint`, `spellcheck`, `knip`, `check:demo-registry`, `check:demo-comment-links`, `test` |
 | `build-demos` | demos | Builds the engine first (workspace dependency), then the demos bundle |
