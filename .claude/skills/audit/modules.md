@@ -35,6 +35,7 @@ directory or demo cannot be forgotten. How the units are read: `SKILL.md` in thi
 | `demo:coordinate-patterns` | code | packages/demos/src/coordinate-patterns.js | 2026-11-08 | BT-769 |
 | `demo:crt-pipboy` | code | packages/demos/src/crt-pipboy.js | 2026-11-08 | BT-767 |
 | `demo:crt-toggle` | code | packages/demos/src/crt-toggle.js | 2026-11-08 | BT-767 |
+| `demo:duck-pool` | code | packages/demos/src/duck-pool.js | - | - |
 | `demo:flurry` | code | packages/demos/src/flurry.js | 2026-11-08 | BT-771 |
 | `demo:fonts` | code | packages/demos/src/fonts.js | 2026-11-08 | BT-770 |
 | `demo:game-scene` | code | packages/demos/src/game-scene.js | 2026-11-08 | BT-771 |

@@ -1,6 +1,6 @@
 # blit386-demos
 
-Interactive demos and examples for BLIT386, a palette-first WebGPU retro engine for TypeScript - 53 demos today, one
+Interactive demos and examples for BLIT386, a palette-first WebGPU retro engine for TypeScript - 54 demos today, one
 file each under `src/`. Deployed to demos.blit386.dev via Cloudflare Pages (`wrangler.jsonc` names the project and
 `dist/`; response headers come from `public/_headers`, explained in `docs/SECURITY-HEADERS.md`). The engine is consumed
 as `workspace:*` from the sibling `packages/blit386` package in this monorepo.
@@ -226,12 +226,13 @@ until the flag flips (audio-basics' pad and pitch buttons) rather than playing i
 
 All demo UI - panels, labels, captions, tooltips, key-value rows, checkboxes, pips, buttons, sliders, meters, the touch
 D-pad, swipes, tap zones - comes from the immediate-mode kit in `src/shared/ui.js`. Read that file for the current
-widget list and options. Never hand-roll panels, buttons, or HUD text colors in a demo. Of the 53 demos, 48 import it;
+widget list and options. Never hand-roll panels, buttons, or HUD text colors in a demo. Of the 54 demos, 48 import it;
 the intentional exceptions are `flurry`, `hello-world`, `hypercube`, `logo-lowres`, `pattern-fill` (a bare-bones starter
-plus four immersive/showcase pieces, none with a demo HUD). Beside the kit, `src/shared/` holds `key-names.js`
-(`keyLabel(code)` for on-screen key names), `canvas-sprites.js` (offscreen-canvas sprite art), `crt-glitch.js` (the
-shared TV-fault constants and glitch state machine, the PipBoy CRT stack, and `isMotionEffect()` / `applyCrtChain()` for
-CRT demos that honor reduced motion), and `post-process-backend.js`.
+plus four immersive/showcase pieces, none with a demo HUD) and `duck-pool` (its one label is an HTML element over the
+canvas, which is the lesson). Beside the kit, `src/shared/` holds `key-names.js` (`keyLabel(code)` for on-screen key
+names), `canvas-sprites.js` (offscreen-canvas sprite art), `crt-glitch.js` (the shared TV-fault constants and glitch
+state machine, the PipBoy CRT stack, and `isMotionEffect()` / `applyCrtChain()` for CRT demos that honor reduced
+motion), `resize-band.js` (the drag-handle band for responsive-display demos), and `post-process-backend.js`.
 
 The invariants below are covered by `node:test` unit tests in `src/shared/__tests__/` (slot allocation and collisions,
 the draw-command pool's allocates-nothing-per-frame claim, layout anchor math, widget value mapping, gesture and D-pad
@@ -297,7 +298,9 @@ Editing `src/shared/*.js` hot-swaps through Vite's own module graph rather than 
 module-scope state: `ui.js`'s singleton `UiContext` is replaced, and `ui-dpad.js` / `ui-gestures.js` reset their D-pad
 and swipe state. So the D-pad can briefly hide, an in-flight swipe or keypress can drop, and `ui.hasTouch()` can revert
 to `false` until the next touch - all self-healing within a frame or two. No `addEventListener` runs at module scope in
-those files, so a shared-UI edit never double-registers a listener.
+those files, so a shared-UI edit never double-registers a listener. The one exception is `resize-band.js`: its handles
+are built once and kept across a demo's hot reload, so the file accepts its own update with a full page reload
+(`import.meta.hot.accept(() => window.location.reload())`).
 
 Known gap: under `?backend=software`, any `src/<slug>.js` edit currently full-reloads, even a pure `render()`-body
 change that hot-swaps cleanly under `webgpu`. That is a tier-detection parity gap in the engine's `src/hot/` runtime,
