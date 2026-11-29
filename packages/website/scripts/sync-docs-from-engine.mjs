@@ -28,7 +28,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, extname, join, posix, relative, resolve, sep } from 'node:path';
+import { dirname, extname, join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gitEnv } from '../../../scripts/lib/git-env.mjs';
 
@@ -38,7 +38,7 @@ const ENGINE_REPO_ROOT = resolve(ENGINE_DOCS, '..');
 const REPO_ROOT = resolve(ROOT, '..', '..');
 // Where the engine docs sit in the monorepo (`packages/blit386/docs`), the base every link and
 // GitHub URL resolves against. scripts/sync-kit-pages.mjs resolves kit content the same way.
-const ENGINE_DOCS_REPO_DIR = relative(REPO_ROOT, ENGINE_DOCS).split(sep).join(posix.sep);
+const ENGINE_DOCS_REPO_DIR = relative(REPO_ROOT, ENGINE_DOCS);
 if (ENGINE_DOCS_REPO_DIR.startsWith('..')) {
     throw new Error(`ENGINE_DOCS_DIR ${ENGINE_DOCS} is outside the monorepo, so its GitHub links cannot resolve.`);
 }

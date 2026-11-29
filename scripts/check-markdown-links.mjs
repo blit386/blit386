@@ -183,9 +183,7 @@ function deadLinkReason(filePath, target, registries, isHref) {
         // pages, and its Linux file system is case-sensitive where macOS is not.
         const path = resolve(dirname(filePath), decodeOrRaw(target.split(/[?#]/u)[0]));
 
-        return registries.trackedPaths.has(normalizeRelSep(relative(registries.root, path)))
-            ? null
-            : 'no such tracked file';
+        return registries.trackedPaths.has(relative(registries.root, path)) ? null : 'no such tracked file';
     }
 
     const site = siteRouteOf(target);
@@ -347,12 +345,9 @@ function checkFiles(files, findDead) {
     return failed;
 }
 
-/** @param {string} rel @returns {string} */
-export const normalizeRelSep = (rel) => rel.split('\\').join('/');
-
 /** @param {string} filePath @returns {boolean} */
 export function isIgnoredFile(filePath) {
-    const rel = normalizeRelSep(relative(ROOT, filePath));
+    const rel = relative(ROOT, filePath);
 
     return IGNORED_PATH_PATTERNS.some((pattern) => pattern.test(rel));
 }

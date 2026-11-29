@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { join, sep } from 'node:path';
+import { join } from 'node:path';
 import {
     DEFAULTS,
     buildAv1Args,
@@ -146,7 +146,7 @@ describe('buildOutputPaths', () => {
         const paths = buildOutputPaths('public/media/blog/1-4-0', 'hot-reload');
 
         /** @param {string} suffix */
-        const tail = (suffix) => `${src}${suffix}`.replace('/media', 'media').split('/').join(sep);
+        const tail = (suffix) => `${src}${suffix}`.replace('/media', 'media');
 
         assert.ok(paths.av1.endsWith(tail('.av1.mp4')));
         assert.ok(paths.h264.endsWith(tail('.h264.mp4')));

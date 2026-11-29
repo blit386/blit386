@@ -422,11 +422,6 @@ describe('check-agent-config', () => {
             );
         });
 
-        it('passes Codex config.toml with CRLF line endings', () => {
-            const content = `[mcp_servers.blit386-docs]\r\nurl = "https://blit386.dev/mcp"\r\n`;
-            assert.deepEqual(findMaintainerConfigFailures(maintainerSpec('.codex/config.toml'), content), []);
-        });
-
         it('passes Codex hooks when codex-guard.cjs is wired', () => {
             const content = JSON.stringify({
                 hooks: {

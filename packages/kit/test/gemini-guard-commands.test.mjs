@@ -15,7 +15,7 @@ import { hooksDir } from './hook-harness.mjs';
 const HARD_RESET = ['git', 'reset', '--hard'].join(' ');
 
 // POSIX only: Gemini runs these through `bash -c` there; its PowerShell path on Windows is BT-847.
-describe("the manifest's Gemini CLI guard commands", { skip: process.platform === 'win32' }, () => {
+describe("the manifest's Gemini CLI guard commands", () => {
     const manifest = JSON.parse(readFileSync(join(hooksDir, '..', 'hooks.manifest.json'), 'utf8'));
     const commandFor = (id) => manifest.hooks.find((hook) => hook.id === id).gemini.command;
     const shellCommand = commandFor('block-dangerous-shell');

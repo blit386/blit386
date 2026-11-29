@@ -14,9 +14,6 @@ import { test } from 'node:test';
 
 import { cli } from './helpers.mjs';
 
-// The fakes are POSIX shell scripts; Windows has no `sh` to run them.
-const skip = process.platform === 'win32' ? 'fake executables are shell scripts' : false;
-
 const FAKE_NPM = `#!/bin/sh
 echo "npm $*" >> "$FAKE_LOG"
 echo '{}' > package-lock.json
@@ -66,7 +63,7 @@ function runWithFakes(commitFails) {
     }
 }
 
-test('installs first, then starts git on main and commits the lockfile', { skip }, () => {
+test('installs first, then starts git on main and commits the lockfile', () => {
     const { calls, output } = runWithFakes(false);
 
     assert.deepEqual(
@@ -81,7 +78,7 @@ test('installs first, then starts git on main and commits the lockfile', { skip 
     assert.match(output, /saved the first version/);
 });
 
-test('a failed first commit prints the git identity hint', { skip }, () => {
+test('a failed first commit prints the git identity hint', () => {
     const { output } = runWithFakes(true);
 
     assert.match(output, /git could not save the first version/);
