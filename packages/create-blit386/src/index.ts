@@ -14,7 +14,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
-import { basename, resolve } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { AGENT_ADAPTERS, AGENT_KINDS, type AgentKind, GAME_FILE_JS, GAME_FILE_TS } from '@blit386/kit/adapters';
@@ -192,12 +192,21 @@ async function main(): Promise<void> {
     const targetDir = resolve(process.cwd(), dirArg);
     const projectName = basename(targetDir);
 
-    const nameProblem = folderNameProblem(projectName);
+    // The game folder, then every folder above it that this run would have to create. A folder that already exists is
+    // fine as it is; one this run makes has to be a name Windows can make too.
+    const toCreate = [projectName];
 
-    if (nameProblem !== null) {
-        log.error(`I cannot use "${projectName}" as the folder name: ${nameProblem}. Pick a different name.`);
+    for (let dir = dirname(targetDir); !existsSync(dir) && dirname(dir) !== dir; dir = dirname(dir)) {
+        toCreate.push(basename(dir));
+    }
 
-        process.exit(1);
+    for (const part of toCreate) {
+        const nameProblem = folderNameProblem(part);
+
+        if (nameProblem !== null) {
+            log.error(`I cannot use "${part}" as a folder name: ${nameProblem}. Pick a different name.`);
+            process.exit(1);
+        }
     }
 
     if (existsSync(targetDir) && readdirSync(targetDir).length > 0) {

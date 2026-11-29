@@ -22,6 +22,14 @@ function bootstrapReport(root, install) {
         spawnSync(command, { cwd: root, shell: true, encoding: 'utf8', windowsHide: true, timeout: 280_000 });
     const report = [];
 
+    // cmd.exe refuses a network path as its working directory and runs in the Windows folder instead, so an install
+    // from here would land in the wrong place. Say so and do nothing.
+    if (process.platform === 'win32' && root.startsWith('\\\\')) {
+        return [
+            '[session-start] This game is on a network path, so the setup check was skipped. Run the install yourself.',
+        ];
+    }
+
     // The last lines a failed command printed, so the assistant can see why without running it again.
     const tail = (result) =>
         `${result.stdout ?? ''}${result.stderr ?? ''}${result.error ? result.error.message : ''}`

@@ -7,7 +7,7 @@
       "codex": {
         "event": "PostToolUse",
         "command": "sh -c 'd=$PWD; while [ -n \"$d\" ] && [ ! -f \"$d/.codex/hooks/format-file.cjs\" ]; do d=${d%/*}; done; [ -n \"$d\" ] || exit 0; node \"$d/.codex/hooks/format-file.cjs\"'",
-        "commandWindows": "node -e \"const fs=require('fs'),p=require('path');let d=process.cwd(),s=1;for(;;){const f=p.join(d,'.codex','hooks','format-file.cjs');if(fs.existsSync(f)){require('child_process').spawnSync(process.execPath,[f],{stdio:'inherit'});break}const u=p.dirname(d);if(u===d)break;d=u}\"",
+        "windowsRun": ["format-file.cjs"],
         "matcher": "apply_patch",
         "timeout": 30
       },
@@ -50,7 +50,7 @@
       "codex": {
         "event": "PreToolUse",
         "command": "sh -c 'd=$PWD; while [ -n \"$d\" ] && [ ! -f \"$d/.codex/hooks/codex-guard.cjs\" ]; do d=${d%/*}; done; node \"$d/.codex/hooks/codex-guard.cjs\" shell; s=$?; [ $s = 0 ] || [ $s = 2 ] || { echo \"[BLOCKED] The blit386 guard could not run, so the request was blocked.\" >&2; s=2; }; exit $s'",
-        "commandWindows": "node -e \"const fs=require('fs'),p=require('path');let d=process.cwd(),s=1;for(;;){const f=p.join(d,'.codex','hooks','codex-guard.cjs');if(fs.existsSync(f)){s=require('child_process').spawnSync(process.execPath,[f,'shell'],{stdio:'inherit'}).status;break}const u=p.dirname(d);if(u===d)break;d=u}if(s===0||s===2)process.exit(s);console.error('[BLOCKED] The blit386 guard could not run, so the request was blocked.');process.exit(2)\"",
+        "windowsRun": ["codex-guard.cjs", "shell"],
         "onFailure": "block",
         "matcher": "Bash",
         "timeout": 10
@@ -98,7 +98,7 @@
       "codex": {
         "event": "PreToolUse",
         "command": "sh -c 'd=$PWD; while [ -n \"$d\" ] && [ ! -f \"$d/.codex/hooks/codex-guard.cjs\" ]; do d=${d%/*}; done; node \"$d/.codex/hooks/codex-guard.cjs\" patch; s=$?; [ $s = 0 ] || [ $s = 2 ] || { echo \"[BLOCKED] The blit386 guard could not run, so the request was blocked.\" >&2; s=2; }; exit $s'",
-        "commandWindows": "node -e \"const fs=require('fs'),p=require('path');let d=process.cwd(),s=1;for(;;){const f=p.join(d,'.codex','hooks','codex-guard.cjs');if(fs.existsSync(f)){s=require('child_process').spawnSync(process.execPath,[f,'patch'],{stdio:'inherit'}).status;break}const u=p.dirname(d);if(u===d)break;d=u}if(s===0||s===2)process.exit(s);console.error('[BLOCKED] The blit386 guard could not run, so the request was blocked.');process.exit(2)\"",
+        "windowsRun": ["codex-guard.cjs", "patch"],
         "onFailure": "block",
         "matcher": "apply_patch",
         "timeout": 10
@@ -140,7 +140,7 @@
       "codex": {
         "event": "SessionStart",
         "command": "sh -c 'd=$PWD; while [ -n \"$d\" ] && [ ! -f \"$d/.codex/hooks/session-start.cjs\" ]; do d=${d%/*}; done; [ -n \"$d\" ] || exit 0; node \"$d/.codex/hooks/session-start.cjs\" \"{{pmInstall}}\"'",
-        "commandWindows": "node -e \"const fs=require('fs'),p=require('path');let d=process.cwd(),s=1;for(;;){const f=p.join(d,'.codex','hooks','session-start.cjs');if(fs.existsSync(f)){require('child_process').spawnSync(process.execPath,[f,'{{pmInstall}}'],{stdio:'inherit'});break}const u=p.dirname(d);if(u===d)break;d=u}\"",
+        "windowsRun": ["session-start.cjs", "{{pmInstall}}"],
         "matcher": "startup",
         "timeout": 300
       },

@@ -11,10 +11,11 @@ import {
     collectHookScripts,
     type GeneratedFile,
     type HooksManifest,
-    matcherGroupsByEvent,
+    matcherGroup,
     MCP_SERVER_NAME,
     MCP_SERVER_URL,
     readHooksManifest,
+    render,
 } from './shared';
 
 /**
@@ -25,8 +26,63 @@ import {
  * the moved hooks again.
  */
 function buildCodexHooks(manifest: HooksManifest, vars: TemplateVars): { hooks: Record<string, ClaudeMatcherGroup[]> } {
-    return { hooks: matcherGroupsByEvent(manifest, 'codex', vars) };
+    const hooks: Record<string, ClaudeMatcherGroup[]> = {};
+
+    for (const { codex: block } of manifest.hooks) {
+        if (!block) {
+            continue;
+        }
+
+        const group = matcherGroup(block, vars);
+        const [handler] = group.hooks;
+
+        if (handler && block.windowsRun) {
+            handler.commandWindows = codexWindowsCommand(
+                block.windowsRun.map((part) => render(part, vars)),
+                block.onFailure === 'block',
+            );
+        }
+
+        hooks[block.event] = [...(hooks[block.event] ?? []), group];
+    }
+
+    return { hooks };
 }
+
+/**
+ * A hook's `commandWindows`: what Codex runs in place of the POSIX `command` on Windows, through cmd.exe or
+ * PowerShell, where there is no `sh`. One `node -e "..."` doing what the `sh -c` form does:
+ *   - read the hook's input (an unreadable one is passed on empty, which a guard blocks), and start from its `cwd`
+ *     (the session directory). The process's own directory is no
+ *     use for a project on a network path: cmd.exe refuses it and starts in the Windows folder;
+ *   - walk up to the nearest `.codex/hooks/<script>` and run it with the same input and this Node;
+ *   - a guard passes exit 0 and 2 through and turns everything else (no project, a crash) into exit 2 with a message.
+ *     A format or bootstrap hook that finds nothing stops quietly.
+ *
+ * The script must hold no double quote, `$`, backtick, `%`, `!`, or backslash, so neither shell rewrites it;
+ * `test/codex-adapter.test.mjs` checks that and runs every form.
+ *
+ * @param run - The script's file name, then its arguments.
+ * @param guard - True for the two guards, which fail closed.
+ */
+function codexWindowsCommand(run: readonly string[], guard: boolean): string {
+    const [script, ...args] = run;
+    const spawnArgs = ['f', ...args.map((arg) => `'${arg}'`)].join(',');
+    const walk =
+        "const fs=require('fs'),p=require('path');let i='',d,s=1;" +
+        'try{i=fs.readFileSync(0);d=JSON.parse(i).cwd}catch(e){}' +
+        "d=typeof d==='string'?d:process.cwd();" +
+        `for(;;){const f=p.join(d,'.codex','hooks','${script}');` +
+        `if(fs.existsSync(f)){s=require('child_process').spawnSync(process.execPath,[${spawnArgs}],` +
+        `{input:i,stdio:['pipe','inherit','inherit']}).status;break}` +
+        'const u=p.dirname(d);if(u===d)break;d=u}';
+    const exit = guard ? `if(s===0||s===2)process.exit(s);console.error('${GUARD_COULD_NOT_RUN}');process.exit(2)` : '';
+
+    return `node -e "${walk}${exit}"`;
+}
+
+/** What a Codex guard says when it cannot run. The POSIX `command` strings in the manifest carry the same sentence. */
+const GUARD_COULD_NOT_RUN = '[BLOCKED] The blit386 guard could not run, so the request was blocked.';
 
 /**
  * `.codex/config.toml`: the docs server, as one table and nothing else, so a user extending the file has a single

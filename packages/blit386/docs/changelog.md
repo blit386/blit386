@@ -55,8 +55,8 @@ notes, including dependency bumps and CI changes omitted here for brevity.
   under npm 10 and 11. `--ts`, `--agent`, `--no-install`, and `--no-git` are read back from what npm hands over, with
   `--agent` before or after the folder name, once or repeated. `--yes` still needs the `--`, because npm has a `--yes`
   of its own.
-- `create-blit386`: a folder name Windows cannot create (`my:game`, `what?`, `aux`, a name ending in a dot) now gets a
-  plain message asking for a different name, in place of a raw `ENOENT ... mkdir` error.
+- `create-blit386`: a folder name Windows cannot create (`my:game`, `what?`, `aux`, a name ending in a dot), anywhere in
+  the path, now gets a plain message asking for a different name, in place of a raw `ENOENT ... mkdir` error.
 
 ## 1.9.2 - 2026-11-27
 

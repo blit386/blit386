@@ -277,10 +277,6 @@ function referencedHookScripts(manifest: HooksManifest, agent: HookedAgent, hook
 
     // A Set iterates entries added during the loop, so dependencies of dependencies are followed too.
     for (const name of names) {
-        if (!name.endsWith('.cjs')) {
-            continue;
-        }
-
         for (const match of readFileSync(join(hooksDir, name), 'utf8').matchAll(LOCAL_REQUIRE)) {
             if (match[1]) {
                 names.add(match[1]);
@@ -361,7 +357,8 @@ export interface ClaudeHookCommand {
 
     /**
      * Codex: replaces `command` on Windows, where hooks run through cmd.exe or PowerShell, not `sh`. The field exists
-     * from 0.131.0, but a quoted command only survives cmd.exe from the release with openai/codex#33926 (July 2026).
+     * from 0.131.0, but a quoted command only survives cmd.exe from 0.145.0 (openai/codex#33926). Built by
+     * `codexWindowsCommand` in `codex.ts`.
      */
     commandWindows?: string;
 
@@ -389,9 +386,13 @@ interface HookManifestCommandBlock {
     event: string;
     command: string;
 
-    /** Agent-specific handler fields, copied through as they are (see `ClaudeHookCommand`). */
-    commandWindows?: string;
+    /**
+     * Codex only: the hook script and its arguments, which `codexWindowsCommand` (`codex.ts`) turns into the handler's
+     * `commandWindows`. Not a handler field itself.
+     */
+    windowsRun?: string[];
 
+    /** Claude Code and Codex handler fields, copied through as they are (see `ClaudeHookCommand`). */
     args?: string[];
     onFailure?: 'block';
     matcher?: string;
@@ -436,10 +437,6 @@ export interface HooksManifest {
 /** One manifest command block as a command handler, template vars rendered. */
 export function commandHandler(block: HookManifestCommandBlock, vars: TemplateVars): ClaudeHookCommand {
     const handler: ClaudeHookCommand = { type: 'command', command: render(block.command, vars) };
-
-    if (block.commandWindows !== undefined) {
-        handler.commandWindows = render(block.commandWindows, vars);
-    }
 
     if (block.args !== undefined) {
         handler.args = block.args.map((arg) => render(arg, vars));

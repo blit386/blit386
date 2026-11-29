@@ -284,6 +284,11 @@ describe('the hook commands, run as Codex runs them', () => {
         assert.equal(runCommand(patch, payload('apply_patch', updatePatch('../pnpm-lock.yaml'), src)).status, 2);
         assert.equal(runCommand(patch, payload('apply_patch', updatePatch('game.js'), src)).status, 0);
 
+        // The walk starts from the `cwd` in the hook's input, not the process's own directory: cmd.exe cannot stand in
+        // a network path and starts in the Windows folder, where a walk would find no project.
+        assert.equal(runCommand(shell, payload('Bash', 'git reset --hard', src), { cwd: tmpdir() }).status, 2);
+        assert.equal(runCommand(shell, payload('Bash', 'ls', src), { cwd: tmpdir() }).status, 0);
+
         const outside = runCommand(shell, payload('Bash', 'ls', tmpdir()), { cwd: tmpdir() });
         assert.equal(outside.status, 2);
         assert.match(outside.stderr, /\[BLOCKED\] The blit386 guard could not run/);
