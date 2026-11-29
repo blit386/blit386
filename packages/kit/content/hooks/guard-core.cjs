@@ -36,6 +36,7 @@ const isEnvFile = (name) => (name === '.env' || name.startsWith('.env.')) && nam
  */
 function isProtectedPath(file) {
     const original = path.basename(file);
+
     // Compared lowercase: macOS and Windows file systems are case-insensitive by default, so `.ENV` and
     // `PNPM-LOCK.YAML` open the very files the rule protects. On a case-sensitive system this only blocks more.
     const name = original.toLowerCase();
@@ -57,8 +58,10 @@ function isProtectedPath(file) {
 const SPACE = '[ \\t\\v\\f\\r]';
 const NON_SPACE = '[^ \\t\\v\\f\\r]';
 const ALPHANUMERIC = '[A-Za-z0-9]';
+
 // Where an argument ends: whitespace, a shell separator or redirection, or the end of the line.
 const ARG_END = `(${SPACE}|[;&|<>]|$)`;
+
 // Any earlier arguments of the same command (the scan stops at a separator, so a later command's flags
 // never count), then the space before the flag being looked for.
 const ARGS = `(${SPACE}+[^ \\t\\v\\f\\r;&|<>]+)*${SPACE}+`;
@@ -73,17 +76,22 @@ const ARGS = `(${SPACE}+[^ \\t\\v\\f\\r;&|<>]+)*${SPACE}+`;
 // after it stays case-sensitive (`-D` is not `-d`).
 const GIT = '[Gg][Ii][Tt](\\.[Ee][Xx][Ee])?';
 const GIT_PREFIX = `${GIT}(${SPACE}+(-[Cc]|--(git-dir|work-tree|namespace|super-prefix|config-env|attr-source))${SPACE}+[^- \\t\\v\\f\\r]${NON_SPACE}*|${SPACE}+-${NON_SPACE}+)*${SPACE}+`;
+
 // A short-flag cluster holding `letter`, as git accepts bundled short flags (`-uf` is `-u -f`).
 const shortCluster = (letter) => `-${ALPHANUMERIC}*${letter}${ALPHANUMERIC}*`;
 
 const ARG_CHAR = '[^ \\t\\v\\f\\r;&|<>]';
+
 // Anywhere in the arguments (`reset -q --hard`, `reset HEAD --hard`) and from its shortest prefix: git runs `--h`,
 // `--ha` and `--har` as `--hard` too, while `--help` is a different option and passes (BT-641). It ends on any
 // character that cannot continue the option, not ARG_END.
 const HARD_OPTION = '--h(a(rd?)?)?';
+
 const RESET_HARD = new RegExp(`${GIT_PREFIX}reset${ARGS}${HARD_OPTION}([^A-Za-z-]|$)`);
+
 // `--` anywhere in the arguments, so `git checkout HEAD -- x` counts as well as `git checkout -- x` (BT-617).
 const CHECKOUT_PATHS = new RegExp(`${GIT_PREFIX}checkout${ARGS}--${ARG_END}`);
+
 // Decision (BT-617): `git checkout <path>` without `--` overwrites the file, but a regex cannot tell a path from a
 // branch name, and `git checkout main` must stay allowed. So an argument is read as a path only when it is `.`,
 // ends in `/`, ends in a letter-led extension (`src/game.js`, `.gitignore`), or holds a glob character (`*`, `?`,
@@ -92,31 +100,41 @@ const CHECKOUT_PATHS = new RegExp(`${GIT_PREFIX}checkout${ARGS}--${ARG_END}`);
 // let through, and a branch named like a file (`fix.js`) is denied - `git switch` is the unambiguous way to
 // change branch.
 const PATH_LIKE_ARG = `(\\.|${ARG_CHAR}*(\\.[A-Za-z]${ALPHANUMERIC}*|/)|${ARG_CHAR}*[*?[]${ARG_CHAR}*)`;
+
 const CHECKOUT_PATH_LIKE = new RegExp(`${GIT_PREFIX}checkout${ARGS}${PATH_LIKE_ARG}${ARG_END}`);
+
 // git accepts any unambiguous prefix of a long option (`--for` runs `--force`), so each destructive long option
 // below matches from its shortest unique prefix. Nested optionals, not a `[a-z-]*` run, so nothing backtracks.
 const FORCE_OPTION = '--f(o(r(ce?)?)?)?';
+
 const DISCARD_OPTION = '--di(s(c(a(r(d(-(c(h(a(n(g(es?)?)?)?)?)?)?)?)?)?)?)?)?';
+
 // Checkout options that only ever overwrite files, whatever the paths look like: `--ours` / `-2`, `--theirs` /
 // `-3`, `--no-overlay`, `--pathspec-from-file` (the paths come from a file), and `--patch` / `-p`, which discards
 // the hunks picked interactively even with no path given (`--patch?` also covers its shortest unique prefix).
 const CHECKOUT_PATH_OPTION = `(-${ALPHANUMERIC}*[23p]${ALPHANUMERIC}*|--ou(rs?)?|--th(e(i(rs?)?)?)?|--no-over(l(ay?)?)|--pathspec-f${ARG_CHAR}*|--patch?)`;
+
 const CHECKOUT_PATH_OPTIONS = new RegExp(`${GIT_PREFIX}checkout${ARGS}${CHECKOUT_PATH_OPTION}${ARG_END}`);
+
 // `-f` may be bundled (`-qf`), as git accepts for any short flag. `--force-create` is a different option and passes.
 const CHECKOUT_OR_SWITCH_FORCE = new RegExp(
     `${GIT_PREFIX}(checkout|switch)${ARGS}(-${ALPHANUMERIC}*f${ALPHANUMERIC}*|${FORCE_OPTION}|${DISCARD_OPTION})${ARG_END}`,
 );
+
 const CLEAN = new RegExp(`${GIT_PREFIX}clean${ARG_END}`);
 const CLEAN_FORCE = new RegExp(`${GIT_PREFIX}clean${ARGS}(-${ALPHANUMERIC}*f${ALPHANUMERIC}*|--force)${ARG_END}`);
 const CLEAN_DRY_RUN = new RegExp(`${GIT_PREFIX}clean${ARGS}(-${ALPHANUMERIC}*n${ALPHANUMERIC}*|--dry-run)${ARG_END}`);
 const RESTORE = new RegExp(`${GIT_PREFIX}restore${ARG_END}`);
 const RESTORE_STAGED = new RegExp(`${GIT_PREFIX}restore${ARGS}(-S|--staged)${ARG_END}`);
 const RESTORE_WORKTREE = new RegExp(`${GIT_PREFIX}restore${ARGS}(-W|--worktree)${ARG_END}`);
+
 // `--force-w` is the shortest unique prefix of `--force-with-lease` (`--force-i` is `--force-if-includes`).
 const FORCE_WITH_LEASE_OPTION = '--force-w(i(t(h(-(l(e(a(se?)?)?)?)?)?)?)?)?';
+
 const FORCE_PUSH = new RegExp(
     `${GIT_PREFIX}push((${SPACE}+${NON_SPACE}+)*${SPACE}+(${shortCluster('f')}|--force|${FORCE_WITH_LEASE_OPTION}(=${NON_SPACE}*)?)${ARG_END}|(${SPACE}+${NON_SPACE}+)*${SPACE}+\\+${NON_SPACE}+)`,
 );
+
 // A forced delete is `-D`, or a delete flag plus a force flag in any spelling and order within the same command:
 // `-df`, `-d -f`, `--delete -f`, `-d old -f` (BT-749). ARGS stops at a separator, so `git branch -d old && git
 // branch -f main origin/main` is two commands and passes.
@@ -128,6 +146,7 @@ const BRANCH_FORCED_DELETE = new RegExp(
     `${GIT_PREFIX}branch${ARGS}(${shortCluster('D')}|-${ALPHANUMERIC}*(d${ALPHANUMERIC}*f|f${ALPHANUMERIC}*d)${ALPHANUMERIC}*|${BRANCH_DELETE_FLAG}${ARGS}${BRANCH_FORCE_FLAG}|${BRANCH_FORCE_FLAG}${ARGS}${BRANCH_DELETE_FLAG})${ARG_END}`,
 );
 const STASH_DROP_CLEAR = new RegExp(`${GIT_PREFIX}stash${SPACE}+(drop|clear)${ARG_END}`);
+
 // Config set for one run (`-c key=value`, `--config-env=key=VAR`) that `key` starts. An inline alias can stand for any
 // subcommand (`git -c alias.n=reset n --hard`), so it is denied outright; an agent never needs one. An inline push
 // refspec or mirror mode changes what a plain `git push` does - `+main` forces, `:main` deletes, and a `--config-env`
@@ -139,6 +158,7 @@ const INLINE_ALIAS = inlineConfig(`${anyCase('alias')}\\.`);
 const INLINE_PUSH_CONFIG = inlineConfig(
     `${anyCase('remote')}\\.${ARG_CHAR}*\\.(${anyCase('push')}|${anyCase('mirror')})(=|${ARG_END})`,
 );
+
 // The same keys set to last (BT-800): `git config [--global|--file f|set|--add ...] key value` writes one, and the
 // `GIT_CONFIG_KEY_<n>` / `GIT_CONFIG_PARAMETERS` environment variables set one for every git run they reach, so they
 // match anywhere in a command (`export`, `env`, a `VAR=... git` prefix). Same tiers as the inline forms, and every
@@ -148,39 +168,49 @@ const INLINE_PUSH_CONFIG = inlineConfig(
 // `--get` as a value pattern, and before it a value-taking option (`--comment`, `--file`) eats it; both still write.
 // So a read with a value pattern (`--get alias.x pattern`) is refused too, which costs little.
 const ALIAS_KEY = `${anyCase('alias')}\\.`;
+
 const PUSH_KEY = `${anyCase('remote')}\\.${ARG_CHAR}*\\.(${anyCase('push')}|${anyCase('mirror')})`;
 const configWrite = (key) => new RegExp(`${GIT_PREFIX}config${ARGS}${key}${SPACE}+${ARG_CHAR}`);
+
 // Renaming a section into `alias` or `remote.<name>` turns keys written under a harmless name into an alias or a push
 // setting (`git config staging.n reset`, then `--rename-section staging alias`). Either name counts, which also refuses
 // renaming one away - rare, and cheaper than telling the two apart. The option matches from `--ren`, its shortest
 // unique prefix (`--re` is ambiguous), as well as the `rename-section` subcommand.
 const RENAME_SECTION = '(--ren(a(m(e(-(s(e(c(t(i(on?)?)?)?)?)?)?)?)?)?)?|rename-section)';
+
 const configRename = (section) =>
     new RegExp(`${GIT_PREFIX}config${ARGS}${RENAME_SECTION}${ARGS}${anyCase(section)}(\\.|${ARG_END})`);
+
 // The one-word reading keeps a quoted `GIT_CONFIG_PARAMETERS` value as one word, so a key anywhere in it is found.
 const envConfig = (key) => new RegExp(`GIT_CONFIG_(KEY_[0-9]+=|PARAMETERS=(${ARG_CHAR}*[^A-Za-z0-9.])?)${key}`);
+
 const CONFIG_ALIAS = configWrite(`${ALIAS_KEY}${ARG_CHAR}*`);
 const CONFIG_PUSH = configWrite(PUSH_KEY);
 const RENAME_ALIAS = configRename('alias');
 const RENAME_REMOTE = configRename('remote');
 const ENV_ALIAS = envConfig(ALIAS_KEY);
 const ENV_PUSH = envConfig(`${PUSH_KEY}(=|${ARG_END})`);
+
 // Plumbing with the same effect as `git checkout -- .` and `git reset --hard` (BT-775): `checkout-index -f` overwrites
 // worktree files from the index, `read-tree --reset` (from `--res`, its shortest unique prefix) throws the index away.
 const CHECKOUT_INDEX_FORCE = new RegExp(
     `${GIT_PREFIX}checkout-index${ARGS}(${shortCluster('f')}|${FORCE_OPTION})${ARG_END}`,
 );
+
 const READ_TREE_RESET = new RegExp(`${GIT_PREFIX}read-tree${ARGS}--res(et?)?${ARG_END}`);
+
 // A push that deletes or overwrites remote branches without a force flag (BT-775): `--delete` (from `--de`; `--d` is
 // also `--dry-run`) or `-d`, a `:branch` refspec, and `--mirror` (from `--mi`).
 const PUSH_DELETE = new RegExp(
     `${GIT_PREFIX}push${ARGS}(${shortCluster('d')}|--de(l(e(te?)?)?)?|--mi(r(r(or?)?)?)?|:${ARG_CHAR}+)${ARG_END}`,
 );
+
 // What ends one shell command and starts the next: a newline, `;`, and `&` / `|` alone or doubled (`&&`, `||`), plus
 // the parentheses and backticks around a subshell or a command substitution (`(git ...)`, `$(git ...)`, `` `git ...` ``),
 // so every rule sees the command inside them on its own (BT-775). A command that merely quotes a destructive git command
 // between backticks or parentheses (`grep '(git clean)'`) is read as running it too.
 const COMMAND_SEPARATOR = /[\n;&|()`]/;
+
 // A single-quoted span, or a double-quoted one with its backslash escapes.
 const QUOTED_SPAN = /'[^']*'|"(?:[^"\\]|\\.)*"/g;
 
@@ -190,11 +220,13 @@ const DENY_DESTRUCTIVE = {
     agentMessage:
         'Use safer git operations. Ask the user before discarding any work. To change branch, use git switch.',
 };
+
 const ASK_FORCE_PUSH = {
     decision: 'ask',
     userMessage: 'Force push detected. Confirm before continuing.',
     agentMessage: 'Force push rewrites history. Ask the user for explicit confirmation first.',
 };
+
 const ASK_PUSH_CONFIG = {
     decision: 'ask',
     userMessage:
@@ -202,18 +234,21 @@ const ASK_PUSH_CONFIG = {
     agentMessage:
         'A remote.<name>.push or .mirror setting changes what git push sends: it can force-push, delete, or mirror remote branches. Ask the user for explicit confirmation first.',
 };
+
 const ASK_PUSH_DELETE = {
     decision: 'ask',
     userMessage: 'Remote branch delete or mirror push detected. Confirm before continuing.',
     agentMessage:
         'git push --delete, a :branch refspec, or --mirror deletes or overwrites branches on the remote. Ask the user for explicit confirmation first.',
 };
+
 const ASK_BRANCH_DELETE = {
     decision: 'ask',
     userMessage: 'Force branch delete detected (git branch -D, or -d with -f). Confirm before continuing.',
     agentMessage:
         'A forced branch delete (git branch -D, or -d with -f) permanently deletes an unmerged branch. Ask the user for explicit confirmation first.',
 };
+
 const ASK_STASH = {
     decision: 'ask',
     userMessage: 'Stash drop/clear detected. Confirm before continuing.',
@@ -259,13 +294,24 @@ function isDangerousCommand(command) {
     // kept as one word, so `git -C "my dir" reset --hard` does not read `dir` as the subcommand (BT-775). Both readings
     // are cut into single commands and each check asks "does any command match", so every command on every line is
     // judged on its own: a `git restore --staged` earlier on the line excuses no later `git restore` (BT-775).
-    const joined = command.replace(/\\\r?\n/g, ' ');
-    const unquoted = joined.replace(/['"\\]/g, '');
-    const oneWordQuotes = joined
-        .replace(/\\[ \t]/g, '_')
-        .replace(QUOTED_SPAN, (span) => span.slice(1, -1).replace(/[\s;&|()`<>]/g, '_'))
-        .replace(/['"\\]/g, '');
-    const commands = [...unquoted.split(COMMAND_SEPARATOR), ...oneWordQuotes.split(COMMAND_SEPARATOR)];
+    const readings = (text) => {
+        const joined = text.replace(/\\\r?\n/g, ' ');
+        const unquoted = joined.replace(/['"\\]/g, '');
+        const oneWordQuotes = joined
+            .replace(/\\[ \t]/g, '_')
+            .replace(QUOTED_SPAN, (span) => span.slice(1, -1).replace(/[\s;&|()`<>]/g, '_'))
+            .replace(/['"\\]/g, '');
+
+        return [...unquoted.split(COMMAND_SEPARATOR), ...oneWordQuotes.split(COMMAND_SEPARATOR)];
+    };
+
+    // PowerShell (Claude Code's and Copilot's shell tool on Windows) escapes and continues a line with a backtick,
+    // where `sh` starts a command substitution. A command with one is also read the PowerShell way - the backtick and
+    // a newline after it dropped - so `git reset` + backtick-newline + `--hard` is one command here too. The extra
+    // reading only adds commands to judge, so it can deny more, never less.
+    const commands = command.includes('`')
+        ? [...readings(command), ...readings(command.replace(/`\r?\n/g, ' ').replace(/`/g, ''))]
+        : readings(command);
     const any = (pattern) => commands.some((one) => pattern.test(one));
 
     const destructiveClean = commands.some(

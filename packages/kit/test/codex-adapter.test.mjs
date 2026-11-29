@@ -62,13 +62,19 @@ describe('.codex/hooks.json', () => {
             ['SessionStart', 'startup', 'command', 300],
         ]);
 
-        assert.ok(commandFor('SessionStart', 'startup').includes('BLIT_PM_INSTALL="pnpm install"'), 'vars rendered');
+        assert.ok(commandFor('SessionStart', 'startup').includes('session-start.cjs" "pnpm install"'), 'vars rendered');
     });
 
     it('ships every script a hook runs, plus guard-core, and nothing another agent needs', () => {
         const scripts = files.filter((f) => f.path.startsWith('.codex/hooks/')).map((f) => f.path.split('/').pop());
 
-        assert.deepEqual(scripts.sort(), ['codex-guard.cjs', 'format-file.cjs', 'guard-core.cjs', 'session-start.sh']);
+        assert.deepEqual(scripts.sort(), [
+            'bootstrap-core.cjs',
+            'codex-guard.cjs',
+            'format-file.cjs',
+            'guard-core.cjs',
+            'session-start.cjs',
+        ]);
 
         for (const { path } of files) {
             assert.equal(classifyFile(path), 'kit-owned', path);
@@ -257,5 +263,63 @@ describe('the hook commands, run as Codex runs them', () => {
         assert.equal(readFileSync(join(src, 'game.js'), 'utf8'), 'EDITED');
         assert.equal(readFileSync(join(src, 'other.js'), 'utf8'), 'untouched');
         assert.equal(runCommand(commandFor('PostToolUse', 'apply_patch'), 'not json').status, 0);
+    });
+
+    it('do the same through the Windows commands, which no shell has to understand', () => {
+        // Codex replaces `command` with `commandWindows` on Windows and runs it through cmd.exe or PowerShell. The
+        // commands are one `node -e "..."` with nothing either shell (or `sh`, used here) expands inside the quotes -
+        // no `!` either, which cmd.exe rewrites when delayed expansion is on.
+        const windowsFor = (event, matcher) =>
+            hooksJson.hooks[event].find((group) => group.matcher === matcher).hooks[0].commandWindows;
+
+        for (const group of Object.values(hooksJson.hooks).flat()) {
+            assert.match(group.hooks[0].commandWindows, /^node -e "[^"$`%!\\]+"$/);
+        }
+
+        const shell = windowsFor('PreToolUse', 'Bash');
+        const patch = windowsFor('PreToolUse', 'apply_patch');
+
+        assert.equal(runCommand(shell, payload('Bash', 'git reset --hard', src)).status, 2);
+        assert.equal(runCommand(shell, payload('Bash', 'ls', src)).status, 0);
+        assert.equal(runCommand(patch, payload('apply_patch', updatePatch('../pnpm-lock.yaml'), src)).status, 2);
+        assert.equal(runCommand(patch, payload('apply_patch', updatePatch('game.js'), src)).status, 0);
+
+        const outside = runCommand(shell, payload('Bash', 'ls', tmpdir()), { cwd: tmpdir() });
+        assert.equal(outside.status, 2);
+        assert.match(outside.stderr, /\[BLOCKED\] The blit386 guard could not run/);
+
+        // Inside the project the format command really starts the script: the stand-in Biome upper-cases the file.
+        writeFileSync(join(src, 'game.js'), 'edited');
+        const formatted = runCommand(
+            windowsFor('PostToolUse', 'apply_patch'),
+            payload('apply_patch', updatePatch('game.js'), src),
+        );
+        assert.equal(formatted.status, 0);
+        assert.equal(readFileSync(join(src, 'game.js'), 'utf8'), 'EDITED');
+
+        for (const [event, matcher] of [
+            ['PostToolUse', 'apply_patch'],
+            ['SessionStart', 'startup'],
+        ]) {
+            const quiet = runCommand(
+                windowsFor(event, matcher),
+                payload('apply_patch', updatePatch('x.js'), tmpdir()),
+                {
+                    cwd: tmpdir(),
+                },
+            );
+
+            assert.equal(quiet.status, 0, event);
+            assert.equal(quiet.stderr, '', event);
+        }
+    });
+
+    it('block a guard that cannot run, on a Codex new enough to read onFailure', () => {
+        for (const matcher of ['Bash', 'apply_patch']) {
+            assert.equal(
+                hooksJson.hooks.PreToolUse.find((group) => group.matcher === matcher).hooks[0].onFailure,
+                'block',
+            );
+        }
     });
 });

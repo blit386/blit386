@@ -285,9 +285,9 @@ test('Cursor shell safety starts through node and ships the entry with the guard
     assert.ok(files.some((file) => file.path === '.cursor/hooks/shell-safety.cjs'));
     assert.ok(files.some((file) => file.path === '.cursor/hooks/guard-core.cjs'));
     assert.equal(
-        files.some((file) => file.path.endsWith('.sh')),
+        files.some((file) => file.path.includes('session-start')),
         false,
-        'Cursor needs no POSIX sh',
+        'Cursor has no session-start event, so it gets no bootstrap script',
     );
 });
 

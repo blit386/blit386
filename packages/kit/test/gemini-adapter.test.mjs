@@ -53,17 +53,18 @@ describe('.gemini/settings.json', () => {
         ]);
 
         const bootstrap = settings.hooks.SessionStart[0].hooks[0].command;
-        assert.ok(bootstrap.includes("BLIT_PM_INSTALL='pnpm install'"), 'template vars are rendered');
+        assert.equal(bootstrap, 'node .gemini/hooks/session-start.cjs "pnpm install"', 'template vars are rendered');
     });
 
     it('ships every script a hook runs, plus guard-core, and nothing Cursor- or Claude-only', () => {
         const scripts = files.filter((f) => f.path.startsWith('.gemini/hooks/')).map((f) => f.path.split('/').pop());
 
         assert.deepEqual(scripts.sort(), [
+            'bootstrap-core.cjs',
             'format-file.cjs',
             'guard-core.cjs',
             'protect-files.cjs',
-            'session-start.sh',
+            'session-start.cjs',
             'shell-guard.cjs',
         ]);
 

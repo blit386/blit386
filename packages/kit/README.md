@@ -65,12 +65,15 @@ Every game gets `AGENTS.md` and `docs/` from the scaffolder, whatever assistants
 | Zed | `AGENTS.md` (hard rules as instructions; `docs/zed.md` has a paste-in snippet for your own settings) | `.agents/skills/` (shared) | none - format on save in `.zed/settings.json` | `.zed/settings.json` |
 
 "All four" is the manifest's set: format-on-edit, block-dangerous-shell, the lock-file / `.env` guard, and the
-session-start bootstrap. Every guard is a thin entry over one shared `guard-core.cjs`, so the deny list (a hard reset, a
-`checkout` onto paths, a forced `checkout` or `switch`, a `restore` onto the worktree, `clean`, `checkout-index -f`,
-`read-tree --reset`, a git alias set inline with `-c`, with `git config`, or through `GIT_CONFIG_*`) and the ask list
-(force push, a push that deletes remote branches or mirrors, a push refspec or mirror mode set the same three ways,
-`branch -D`, `stash drop/clear`) are the same in every assistant that can enforce them. Every alias write is refused,
-harmless ones included; set your own aliases by hand.
+session-start bootstrap. Every hook is a Node script, and on Windows none of them needs `sh` or Git Bash: Claude Code
+starts Node directly (a guard that cannot run blocks the call, which needs Claude Code 2.1.295 or newer), Codex gets a
+Windows form of each command (a Codex from late July 2026 or newer), and the others run a plain `node` command. Claude
+Code needs `node` on PATH to be a real program there, not a `.cmd` shim. Every guard is a thin entry over one shared
+`guard-core.cjs`, so the deny list (a hard reset, a `checkout` onto paths, a forced `checkout` or `switch`, a `restore`
+onto the worktree, `clean`, `checkout-index -f`, `read-tree --reset`, a git alias set inline with `-c`, with
+`git config`, or through `GIT_CONFIG_*`) and the ask list (force push, a push that deletes remote branches or mirrors, a
+push refspec or mirror mode set the same three ways, `branch -D`, `stash drop/clear`) are the same in every assistant
+that can enforce them. Every alias write is refused, harmless ones included; set your own aliases by hand.
 
 Every assistant also gets a documentation-MCP config registering the `blit386-docs` server at `https://blit386.dev/mcp`,
 so it can search the live docs. A few things the table cannot show:

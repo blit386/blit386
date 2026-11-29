@@ -20,6 +20,10 @@ import { fileURLToPath } from 'node:url';
 import { scaffold } from '../dist/scaffold.js';
 import { cli, installedKit, assertNoPlaceholders } from './helpers.mjs';
 
+/** Where the Claude Code hooks name their scripts: the placeholder Claude Code fills in, then the hooks folder. */
+// biome-ignore lint/suspicious/noTemplateCurlyInString: Claude Code's own placeholder, not a template literal.
+const CLAUDE_HOOKS = '${CLAUDE_PROJECT_DIR}/.claude/hooks/';
+
 const here = dirname(fileURLToPath(import.meta.url));
 
 // The engine range is derived by scripts/bump-lockstep.mjs at release time, so read it from the
@@ -306,8 +310,8 @@ test('scaffold copies optional CI and agent files when requested', () => {
             '.claude/hooks/shell-safety.cjs should be generated',
         );
         assert.ok(
-            existsSync(join(project, '.claude', 'hooks', 'session-start.sh')),
-            '.claude/hooks/session-start.sh should be generated',
+            existsSync(join(project, '.claude', 'hooks', 'session-start.cjs')),
+            '.claude/hooks/session-start.cjs should be generated',
         );
         for (const script of ['format-file.cjs', 'protect-files.cjs']) {
             assert.ok(
@@ -340,8 +344,12 @@ test('scaffold copies optional CI and agent files when requested', () => {
             'PostToolUse group should contain command hooks',
         );
         assert.equal(formatGroup.hooks[0].type, 'command', 'format hook should be type command');
-        assert.ok(formatGroup.hooks[0].command.includes('format'), 'format hook should reference the format command');
-        assert.ok(!formatGroup.hooks[0].command.includes('{{'), 'format hook should not have unrendered placeholders');
+        // Exec form: `node` spawned directly with the script as its argument, so no shell (`sh`, PowerShell) is needed.
+        assert.deepEqual(
+            [formatGroup.hooks[0].command, ...formatGroup.hooks[0].args],
+            ['node', `${CLAUDE_HOOKS}format-file.cjs`],
+            'format hook should run format-file.cjs by its project path',
+        );
 
         const safetyGroup = claudeSettings.hooks.PreToolUse[0];
         assert.ok(
@@ -349,10 +357,13 @@ test('scaffold copies optional CI and agent files when requested', () => {
             'PreToolUse group should contain command hooks',
         );
         assert.equal(safetyGroup.hooks[0].type, 'command', 'shell safety hook should be type command');
-        assert.ok(
-            safetyGroup.hooks[0].command.includes('shell-safety.cjs'),
-            'shell safety hook should reference shell-safety.cjs',
+        assert.deepEqual(
+            [safetyGroup.hooks[0].command, ...safetyGroup.hooks[0].args],
+            ['node', `${CLAUDE_HOOKS}shell-safety.cjs`],
+            'shell safety hook should run shell-safety.cjs by its project path',
         );
+        assert.equal(safetyGroup.matcher, 'Bash|PowerShell', 'shell safety hook should cover both shell tools');
+        assert.equal(safetyGroup.hooks[0].onFailure, 'block', 'a guard that cannot run should block the call');
         assert.ok(
             !('continueOnError' in safetyGroup.hooks[0]),
             'Claude command hooks should not emit continueOnError (exit codes drive behavior)',
@@ -376,33 +387,16 @@ test('scaffold copies optional CI and agent files when requested', () => {
             'SessionStart group should contain command hooks',
         );
         assert.equal(sessionStartGroup.hooks[0].type, 'command', 'session-start hook should be type command');
-        assert.ok(
-            sessionStartGroup.hooks[0].command.includes('session-start.sh'),
-            'session-start hook should reference session-start.sh',
-        );
-        assert.ok(
-            sessionStartGroup.hooks[0].command.includes(pmInstall),
-            "session-start hook should pass this project's install command to the script",
-        );
-        const sessionStartCommand = sessionStartGroup.hooks[0].command;
-        assert.match(
-            sessionStartCommand,
-            /^cd "\$CLAUDE_PROJECT_DIR" && /,
-            'session-start hook should cd into $CLAUDE_PROJECT_DIR before running anything',
-        );
-        assert.match(
-            sessionStartCommand,
-            / sh "\$CLAUDE_PROJECT_DIR\/\.claude\/hooks\/session-start\.sh"$/,
-            'session-start hook should invoke the script by its absolute $CLAUDE_PROJECT_DIR path, not a cwd-relative one',
-        );
-        assert.ok(
-            !sessionStartGroup.hooks[0].command.includes('{{'),
-            'session-start hook should not have unrendered placeholders',
+        // The script by its project path, not a cwd-relative one, then this project's install command, rendered.
+        assert.deepEqual(
+            [sessionStartGroup.hooks[0].command, ...sessionStartGroup.hooks[0].args],
+            ['node', `${CLAUDE_HOOKS}session-start.cjs`, pmInstall],
+            'session-start hook should run session-start.cjs with the install command',
         );
 
-        const sessionStartScript = readFileSync(join(project, '.claude', 'hooks', 'session-start.sh'), 'utf8');
-        assert.ok(sessionStartScript.includes('doctor'), 'session-start.sh should run a checkup');
-        assert.ok(!sessionStartScript.includes('{{'), 'session-start.sh should not have unrendered placeholders');
+        // The install-then-`blit doctor` sequence lives in bootstrap-core.cjs, shipped beside the entry.
+        const bootstrapCore = readFileSync(join(project, '.claude', 'hooks', 'bootstrap-core.cjs'), 'utf8');
+        assert.ok(bootstrapCore.includes('doctor'), 'the session bootstrap should run a checkup');
 
         const cursorProject = join(work, 'cursor-game');
         scaffold({
@@ -512,8 +506,8 @@ test('scaffold copies optional CI and agent files when requested', () => {
         // Cursor has no SessionStart-equivalent hook event, so the manifest's session-start
         // entry (Claude-only) should not appear here.
         assert.ok(
-            !existsSync(join(cursorProject, '.cursor', 'hooks', 'session-start.sh')),
-            '.cursor/hooks/session-start.sh should not be generated (Claude-only hook)',
+            !existsSync(join(cursorProject, '.cursor', 'hooks', 'session-start.cjs')),
+            '.cursor/hooks/session-start.cjs should not be generated (Cursor has no session-start event)',
         );
         assert.ok(
             !Object.keys(hooksJson.hooks).some((event) => event.toLowerCase().includes('session')),

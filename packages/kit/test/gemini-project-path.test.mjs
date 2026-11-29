@@ -16,7 +16,7 @@ describe("the manifest's Gemini CLI format and session-start commands", () => {
     const manifest = JSON.parse(readFileSync(join(hooksDir, '..', 'hooks.manifest.json'), 'utf8'));
     const commandFor = (id) => manifest.hooks.find((hook) => hook.gemini?.command.includes(id)).gemini.command;
     const formatCommand = commandFor('format-file.cjs');
-    const sessionCommand = commandFor('session-start.sh').replaceAll('{{pmInstall}}', 'echo install-ran');
+    const sessionCommand = commandFor('session-start.cjs').replaceAll('{{pmInstall}}', 'echo install-ran');
 
     // realpath: format-file.cjs resolves the project root through symlinks (macOS /var is /private/var).
     const tmp = realpathSync(mkdtempSync(join(tmpdir(), 'blit-gemini-path-')));
@@ -24,9 +24,7 @@ describe("the manifest's Gemini CLI format and session-start commands", () => {
     const marker = join(tmp, 'formatted.txt');
 
     mkdirSync(join(root, '.gemini', 'hooks'), { recursive: true });
-    for (const script of ['format-file.cjs', 'session-start.sh']) {
-        cpSync(join(hooksDir, script), join(root, '.gemini', 'hooks', script));
-    }
+    cpSync(join(hooksDir, 'format-file.cjs'), join(root, '.gemini', 'hooks', 'format-file.cjs'));
     // A stand-in Biome that records the file it was asked to format, so the test needs no real formatter.
     const biomeDir = join(root, 'node_modules', '@biomejs', 'biome');
     mkdirSync(biomeDir, { recursive: true });
@@ -67,11 +65,18 @@ describe("the manifest's Gemini CLI format and session-start commands", () => {
         // A project with no node_modules, so the bootstrap runs its install command.
         const fresh = join(tmp, 'fresh game');
         mkdirSync(join(fresh, '.gemini', 'hooks'), { recursive: true });
-        cpSync(join(hooksDir, 'session-start.sh'), join(fresh, '.gemini', 'hooks', 'session-start.sh'));
+        for (const script of ['session-start.cjs', 'bootstrap-core.cjs']) {
+            cpSync(join(hooksDir, script), join(fresh, '.gemini', 'hooks', script));
+        }
 
         const result = run(sessionCommand, fresh);
 
         assert.equal(result.status, 0, result.stderr);
-        assert.match(result.stdout, /install-ran/);
+        // The success line, not just the command text (the failure line quotes the command too). The report opens
+        // with a plain title: Codex reads output that starts with `[` or `{` as JSON and rejects it.
+        assert.match(
+            result.stdout,
+            /^BLIT386 session start\n\[session-start\] Installed dependencies with `echo install-ran`/,
+        );
     });
 });

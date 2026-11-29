@@ -10,8 +10,8 @@ description:
 # Import a game made in a chat app
 
 A chat app can write a whole BLIT386 game as one HTML file: a page, a canvas, and one `<script type="module">` that
-imports the engine from jsDelivr. This skill moves that game into a project, so it runs with `{{pmRunDev}}`, hot
-reloads, and can be tested with `blit play`. The game code itself does not change.
+imports the engine from jsDelivr. This skill moves that game into a project. There it hot reloads, can be tested with
+`blit play`, and runs with `{{pmRunDev}}`. The game code itself does not change.
 
 ## Rules
 

@@ -520,7 +520,7 @@ describe('check-agent-config', () => {
             assert.deepEqual(
                 findMaintainerConfigFailures(
                     maintainerSpec('.opencode/plugins/kit-guard.ts'),
-                    "BLIT_PM_INSTALL: 'pnpm install'",
+                    "session-start.cjs with 'pnpm install'",
                     { isSymlink: false },
                 ),
                 [],
@@ -531,7 +531,7 @@ describe('check-agent-config', () => {
             assert.match(
                 findMaintainerConfigFailures(
                     maintainerSpec('.opencode/plugins/kit-guard.ts'),
-                    "BLIT_PM_INSTALL: 'pnpm install'",
+                    "session-start.cjs with 'pnpm install'",
                     { isSymlink: true },
                 )[0],
                 /regular file/,

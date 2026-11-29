@@ -3,7 +3,8 @@
  *
  * Flow: check Node -> greet -> pick a folder -> short wizard -> scaffold -> install -> git init -> print next steps.
  * Flags: --yes/-y (skip prompts), --ts (TypeScript template), --agent <names> (AI assistant files, comma-separated or
- * repeated), --no-install, --no-git.
+ * repeated), --no-install, --no-git. Flags that npm kept for itself (typed with no `--` before them) are recovered from
+ * the environment - see `npmKeptFlags` in env.ts.
  *
  * Two guards run before the wizard: the Node version must meet the engine floor (a friendly message beats an
  * EBADENGINE wall), and without an interactive terminal (an AI agent or CI) the run behaves as --yes instead of
@@ -19,7 +20,15 @@ import { parseArgs } from 'node:util';
 import { AGENT_ADAPTERS, AGENT_KINDS, type AgentKind, GAME_FILE_JS, GAME_FILE_TS } from '@blit386/kit/adapters';
 import { cancel, intro, isCancel, log, note, outro, text } from '@clack/prompts';
 
-import { detectCallingAgents, isInteractive, meetsNodeFloor, NODE_FLOOR, quoteIfSpaced } from './env';
+import {
+    detectCallingAgents,
+    folderNameProblem,
+    isInteractive,
+    meetsNodeFloor,
+    NODE_FLOOR,
+    npmKeptFlags,
+    quoteIfSpaced,
+} from './env';
 import { detectPackageManager, packageManagerField, pmHints } from './pkgManager';
 import { scaffold } from './scaffold';
 import { defaultWizardOptions, runWizard } from './wizard';
@@ -46,6 +55,7 @@ function tryGitInit(dir: string): GitInitResult {
             cwd: dir,
             stdio: 'ignore',
         });
+
         return 'committed';
     } catch {
         // Usually no git identity configured: the repository exists, but nothing is saved in it yet.
@@ -75,6 +85,7 @@ function parseAgentFlag(raw: (string | boolean)[] | undefined): AgentKind[] | un
 
     const names = raw.flatMap((value) => (typeof value === 'string' ? value.split(',') : [''])).map((n) => n.trim());
     const unknown = names.find((name) => !(AGENT_KINDS as readonly string[]).includes(name));
+
     if (unknown !== undefined) {
         log.error(
             unknown === '' || unknown.startsWith('-')
@@ -91,6 +102,7 @@ async function resolveTargetDir(positional: string | undefined, yes: boolean): P
     if (positional) {
         return positional;
     }
+
     if (yes) {
         return 'my-blit-game';
     }
@@ -99,7 +111,15 @@ async function resolveTargetDir(positional: string | undefined, yes: boolean): P
         message: 'What should we name your game folder?',
         placeholder: 'my-game',
         defaultValue: 'my-game',
+
+        // Ask again here, so a name Windows cannot use does not end the run after the question.
+        validate: (value) => {
+            const problem = folderNameProblem(basename(value?.trim() || 'my-game'));
+
+            return problem === null ? undefined : `Pick a different name: ${problem}.`;
+        },
     });
+
     if (isCancel(answer)) {
         cancel('No problem. Maybe next time.');
         process.exit(0);
@@ -114,6 +134,7 @@ async function main(): Promise<void> {
             `BLIT386 needs Node ${NODE_FLOOR} or newer, and you have ${process.versions.node}. ` +
                 'Install the latest LTS from https://nodejs.org and run this again.',
         );
+
         process.exit(1);
     }
 
@@ -131,25 +152,34 @@ async function main(): Promise<void> {
             'no-git': { type: 'boolean' },
         },
     });
+
+    // npm 10 and 11 keep flags typed without a `--` before them; they come back through the environment.
+    const kept = npmKeptFlags(process.env, positional);
     const flagYes = values.yes === true;
-    const flagTs = values.ts === true;
-    const noInstall = values['no-install'] === true;
-    const noGit = values['no-git'] === true;
-    const flagAgents = parseAgentFlag(values.agent as (string | boolean)[] | undefined);
+    const flagTs = values.ts === true || kept.ts;
+    const noInstall = values['no-install'] === true || kept.noInstall;
+    const noGit = values['no-git'] === true || kept.noGit;
+
+    const flagAgents = parseAgentFlag(
+        (values.agent as (string | boolean)[] | undefined) ?? (kept.agent === undefined ? undefined : [kept.agent]),
+    );
 
     // Without a real terminal (an AI agent or CI), the clack wizard would hang waiting for input. Use the defaults
     // instead, give the assistant files to the agent running this command, and say so once with the flags that
     // control them.
     const interactive = isInteractive();
     const yes = flagYes || !interactive;
+
     // Undefined leaves the choice to the wizard (or to the --yes defaults in a real terminal).
     const presetAgents = flagAgents ?? (interactive ? undefined : detectCallingAgents());
+
     if (!interactive && !flagYes) {
         const defaultLanguageLabel = flagTs ? 'TypeScript' : 'JavaScript';
         const agentPart =
             presetAgents !== undefined && presetAgents.length > 0
                 ? `assistant files for ${agentLabels(presetAgents)}${flagAgents ? '' : ' (found in your environment)'}`
                 : `no assistant files (pass --agent with one of ${AGENT_KINDS.join(', ')} to add them)`;
+
         log.info(
             `No interactive terminal, so I skipped the questions: ${defaultLanguageLabel}, no CI, and ${agentPart}. ` +
                 'Pass --yes to silence this. Other flags: --ts, --no-install, --no-git.',
@@ -158,16 +188,26 @@ async function main(): Promise<void> {
 
     intro('create-blit386');
 
-    const dirArg = await resolveTargetDir(positional[0], yes);
+    const dirArg = await resolveTargetDir(kept.positionals[0], yes);
     const targetDir = resolve(process.cwd(), dirArg);
     const projectName = basename(targetDir);
 
+    const nameProblem = folderNameProblem(projectName);
+
+    if (nameProblem !== null) {
+        log.error(`I cannot use "${projectName}" as the folder name: ${nameProblem}. Pick a different name.`);
+
+        process.exit(1);
+    }
+
     if (existsSync(targetDir) && readdirSync(targetDir).length > 0) {
         log.error(`The folder "${dirArg}" already exists and is not empty. Pick a different name.`);
+
         process.exit(1);
     }
 
     const wizardOptions = yes ? defaultWizardOptions() : await runWizard();
+
     // --agent overrides the wizard's pick, the same way --ts does.
     const agents = presetAgents ?? wizardOptions.agents;
 
@@ -199,9 +239,11 @@ async function main(): Promise<void> {
 
     // Install before the first commit, so the commit carries the lockfile the CI workflow's frozen install needs.
     let installed = false;
+
     if (!noInstall) {
         log.step(`Installing the engine with ${pm.name} (this can take a minute)`);
         installed = tryInstall(targetDir, pm.name, pm.installArgs);
+
         if (installed) {
             log.success('Installed');
         } else {
@@ -210,6 +252,7 @@ async function main(): Promise<void> {
     }
 
     const git = noGit ? 'no-git' : tryGitInit(targetDir);
+
     if (git === 'committed') {
         log.step('Started a git repository and saved the first version');
     } else if (git === 'no-commit') {
@@ -223,6 +266,7 @@ async function main(): Promise<void> {
 
     const cdStep = `cd ${quoteIfSpaced(dirArg)}`;
     const steps = [cdStep, ...(installed ? [] : [pm.installCmd]), pm.runDevCmd];
+
     // An assistant loads its hooks and docs server only from the folder its session started in (Claude Code, for one,
     // never reads them from a subfolder), so the session that ran this command does not have them yet.
     if (agents.length > 0) {
@@ -232,9 +276,11 @@ async function main(): Promise<void> {
     } else if (!interactive) {
         steps.push(`AI assistant? ${cdStep} && npx blit agents add <name>, then open a new session in ${dirArg}`);
     }
+
     note(steps.join('\n'), 'Next steps');
 
     const gameFile = language === 'ts' ? GAME_FILE_TS : GAME_FILE_JS;
+
     outro(`Have fun. Open ${gameFile} to change the game.`);
 }
 
@@ -244,5 +290,6 @@ function agentLabels(agents: readonly AgentKind[]): string {
 
 main().catch((error: unknown) => {
     log.error(error instanceof Error ? error.message : String(error));
+
     process.exitCode = 1;
 });

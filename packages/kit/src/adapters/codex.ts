@@ -18,8 +18,9 @@ import {
 } from './shared';
 
 /**
- * Translate the canonical hooks manifest into `.codex/hooks.json`. Codex parses the file with unknown fields denied, so
- * a stray key (a `$schema`, say) would make it skip every hook - only `hooks` is written. It also keys each hook's
+ * Translate the canonical hooks manifest into `.codex/hooks.json`. Codex parses the file's top level with unknown
+ * fields denied, so a stray key there (a `$schema`, say) would make it skip every hook - only `hooks` is written. A
+ * handler is read leniently: a field an older Codex does not know (`commandWindows`, `onFailure`) is ignored. It also keys each hook's
  * one-time approval by its event and position, so reordering the manifest's Codex blocks asks every user to approve
  * the moved hooks again.
  */

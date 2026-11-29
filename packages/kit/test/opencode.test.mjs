@@ -50,8 +50,9 @@ describe('emitted files', () => {
         assert.deepEqual(
             [...byPath.keys()].sort(),
             [
+                '.opencode/hooks/bootstrap-core.cjs',
                 '.opencode/hooks/guard-core.cjs',
-                '.opencode/hooks/session-start.sh',
+                '.opencode/hooks/session-start.cjs',
                 '.opencode/plugins/kit-guard.ts',
                 'opencode.json',
             ].sort(),
@@ -65,7 +66,8 @@ describe('emitted files', () => {
     it('render the package manager into the plugin and leave no placeholder behind', () => {
         const plugin = byPath.get('.opencode/plugins/kit-guard.ts');
 
-        assert.ok(plugin.includes("BLIT_PM_INSTALL: 'pnpm install'"));
+        // biome-ignore lint/suspicious/noTemplateCurlyInString: the plugin's own source text, which interpolates.
+        assert.ok(plugin.includes("session-start.cjs ${'pnpm install'}"));
         assert.ok(!plugin.includes('{{'));
     });
 
@@ -280,8 +282,8 @@ describe('the kit-guard.ts plugin', () => {
         const module = await import(pathToFileURL(join(root, '.opencode', 'plugins', 'kit-guard.ts')).href);
         const calls = [];
         // Bun's `$`: a tagged template whose result is a chain of modifiers, awaited at the end.
-        const $ = (strings) => {
-            const call = { command: strings.join(''), cwd: null, env: null };
+        const $ = (strings, ...values) => {
+            const call = { command: strings.join(''), values, cwd: null, env: null };
             const chain = {
                 cwd: (cwd) => {
                     call.cwd = cwd;
@@ -446,9 +448,10 @@ describe('the kit-guard.ts plugin', () => {
 
             await hooks.event(created(undefined));
             assert.equal(calls.length, 1);
-            assert.equal(calls[0].command, 'sh .opencode/hooks/session-start.sh');
+            // Node, not `sh`, so the bootstrap also runs on Windows; the install command is one interpolated argument.
+            assert.equal(calls[0].command, 'node .opencode/hooks/session-start.cjs ');
+            assert.deepEqual(calls[0].values, ['pnpm install']);
             assert.equal(calls[0].cwd, root);
-            assert.equal(calls[0].env.BLIT_PM_INSTALL, 'pnpm install');
         } finally {
             dispose();
         }

@@ -59,7 +59,7 @@ describe('.agents/hooks.json', () => {
             assert.ok(paths.includes(`.agents/hooks/${script}.cjs`), script);
         }
 
-        assert.ok(!paths.some((path) => path.endsWith('.sh') || path.includes('protect-files')));
+        assert.ok(!paths.some((path) => path.includes('session-start') || path.includes('protect-files')));
         assert.ok(!paths.some((path) => path.startsWith('.agents/workflows/') || path.startsWith('.gemini/')));
     });
 });
