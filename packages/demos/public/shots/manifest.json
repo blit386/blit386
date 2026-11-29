@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-17T20:35:43.101Z",
-  "engineVersion": "1.8.0",
+  "generatedAt": "2026-11-29T16:12:22.064Z",
+  "engineVersion": "1.9.2",
   "entries": [
     {
       "slug": "hello-world",
@@ -1211,6 +1211,30 @@
       },
       "width": 640,
       "height": 400,
+      "lint": [],
+      "error": null
+    },
+    {
+      "slug": "duck-pool",
+      "pose": "start",
+      "variants": {
+        "display": "duck-pool/start.display.png",
+        "uidebug": "duck-pool/start.uidebug.png"
+      },
+      "width": 240,
+      "height": 200,
+      "lint": [],
+      "error": null
+    },
+    {
+      "slug": "duck-pool",
+      "pose": "settled",
+      "variants": {
+        "display": "duck-pool/settled.display.png",
+        "uidebug": "duck-pool/settled.uidebug.png"
+      },
+      "width": 240,
+      "height": 200,
       "lint": [],
       "error": null
     },

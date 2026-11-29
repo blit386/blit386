@@ -10,7 +10,7 @@ Want to build your own game with the engine? Start with the
 [create-blit386](https://github.com/blit386/blit386/tree/main/packages/create-blit386) scaffolder
 (`npm create blit386@latest my-game`).
 
-There are 53 demo modules today, covering drawing, palettes, post-process CRT effects, input (pointer, keyboard,
+There are 54 demo modules today, covering drawing, palettes, post-process CRT effects, input (pointer, keyboard,
 gamepad), audio, seeded randomness, and test hooks. Each demo lives in a single number-free kebab-case file under `src/`
 (for example `src/basics.js`). Navigation order comes from `plugins/demo-order.js` (`DEMO_ORDER`), not from filenames.
 Most demos import the shared UI kit in `src/shared/` for their on-screen panels and touch controls (see
@@ -92,6 +92,8 @@ to these URLs via `VINTAGE_URLS`.
   stretch
 - [nine-slice-panels](https://demos.blit386.dev/nine-slice-panels) - One panel at any size: stretch vs tile, corner
   crop, palette-offset recolor, three-slice bars
+- [duck-pool](https://demos.blit386.dev/duck-pool) - Responsive display mode: drag handles widen a tiled pool of rubber
+  ducks, `onDisplayResize`, and an HTML label over the canvas
 - [pattern-fill](https://demos.blit386.dev/pattern-fill) - Tile one 16x16 PNG across the whole screen, edge tiles
   cropped instead of stretched
 - [animation](https://demos.blit386.dev/animation) - Tick-based animation, walk frame cycling, state machines, particles
@@ -202,10 +204,11 @@ to these URLs via `VINTAGE_URLS`.
 
 All on-screen demo UI - panels, labels, captions, tooltips, key-value rows, checkboxes, pips, buttons, sliders, meters,
 a virtual touch D-pad, swipes, and tap zones - comes from a small shared kit in `src/shared/`. It is imported by 48 of
-the 53 demos. Five demos are deliberate exceptions: `flurry` (an immersive screensaver with no demo HUD, only the engine
+the 54 demos. Six demos are deliberate exceptions: `flurry` (an immersive screensaver with no demo HUD, only the engine
 overlay), `hello-world` (a bare-bones starter kept as a minimal reference, with no demo UI at all), `hypercube` (a
-full-canvas tesseract with no shared UI kit), `logo-lowres` (a full-canvas showcase with no demo HUD), and
-`pattern-fill` (a full-screen tiled pattern with no demo HUD):
+full-canvas tesseract with no shared UI kit), `logo-lowres` (a full-canvas showcase with no demo HUD), `pattern-fill` (a
+full-screen tiled pattern with no demo HUD), and `duck-pool` (its only label is an HTML element over the canvas, on
+purpose):
 
 | File | What it provides |
 | --- | --- |
@@ -220,6 +223,7 @@ full-canvas tesseract with no shared UI kit), `logo-lowres` (a full-canvas showc
 | `ui-lint.js` | The `/shots` layout lint rules (`overlap`, `out-of-display`, `margin`) |
 | `canvas-sprites.js` | `registerCanvasColors()` and `canvasToImage()` - turn art drawn on an offscreen canvas into a palette-indexed sprite sheet |
 | `crt-glitch.js` | Shared TV-fault constants and glitch state machine, the PipBoy CRT stack, and the reduced-motion-aware CRT chain helpers |
+| `resize-band.js` | `createResizeBand()` - wraps the canvas in a band with left and right drag handles for demos using the responsive display mode; also the pure `clampBandWidth()` and `pickScale()` |
 | `post-process-backend.js` | `isAvailable()`, plus `SOFTWARE_FALLBACK_LINES` (one label per line) and the one-line `SOFTWARE_FALLBACK_NOTE`, for effect demos that need WebGPU |
 
 The kit is immediate mode: a demo declares its widgets every frame inside `render()`, and each widget answers a click, a

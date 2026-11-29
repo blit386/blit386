@@ -58,6 +58,7 @@ export const DEMO_ORDER = [
     'reduced-motion',
     'bunnymark',
     'nine-slice-panels',
+    'duck-pool',
     'pattern-fill',
     'test-state',
     'raycasting',
