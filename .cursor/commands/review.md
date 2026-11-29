@@ -182,8 +182,12 @@ Change set: origin/main (merge-base abc1234)...working tree - website: 3 files, 
 
 ## Summary
 
-Overall assessment of the changes and readiness for a commit.
+Overall assessment, ending with one verdict line: `Ready for a commit` only when no package lists a Critical Issue or a
+Warning; otherwise `Not ready: N items to fix` (Suggestions alone do not block).
 ```
+
+Every Critical Issue and Warning is a stop item: fix it and run this review (and `/ponytail:ponytail-review`) again
+before committing - "Fix what the reviews find" in `.claude/rules/commit-review-gate.md`.
 
 ## Notes
 

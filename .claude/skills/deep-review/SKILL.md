@@ -96,3 +96,6 @@ pushing significant changes or creating pull requests.
 
 [READY TO PUSH / NEEDS FIXES / NEEDS DISCUSSION]
 ```
+
+`READY TO PUSH` only when no Critical Issue or Warning is listed; either one makes it `NEEDS FIXES` (fix, then review
+again - "Fix what the reviews find" in `.claude/rules/commit-review-gate.md`).

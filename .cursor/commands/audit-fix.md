@@ -16,7 +16,9 @@ The first run was the 2026-11-08 umbrella BT-751: 22 tickets, 22 ticket PRs plus
   Subagents run on `model: "opus"` unless the ticket names another model (project memory: Fable subagents drain the
   budget).
 - `review <package>` and `ponytail:ponytail-review` run before EVERY commit, docs and one-liners included. Only a
-  generated-output commit (`_api-history.json`, `sync:cursor-commands`, /shots captures) is exempt.
+  generated-output commit (`_api-history.json`, `sync:cursor-commands`, /shots captures) is exempt. What they find that
+  should be fixed is fixed and both reviews re-run before the commit, never committed past ("Fix what the reviews find"
+  in `.claude/rules/commit-review-gate.md`); an item that cannot be fixed in the session goes to the user.
 - The implementer pushes, opens the PR, gets CI green and merges with `gh pr merge --merge` without asking.
 - Stop and tell the user only when something is off: an owner decision, a gate the implementer may not move (bundle
   size), a broken rule.
@@ -96,7 +98,9 @@ Never tell the user a ticket is done from the report alone.
    Claude Code: a commit inside a shell string (`bash -c "git commit ..."`), behind a wrapper with its own options, or
    from outside Claude Code passes unchecked. So if a report says the gate blocked a commit, check the implementer
    re-ran both reviews rather than working around it, and grep the transcript for `bash -c` or `sh -c` around a commit.
-   A workaround is a broken rule: tell the user, and offer the post-hoc remedy (Step 4).
+   The gate cannot see findings either: check the last review pair before each commit reported no stop item, or that the
+   report lists each one left with the reason it could not be fixed. A workaround is a broken rule: tell the user, and
+   offer the post-hoc remedy (Step 4).
 
 2. **Verify Linear**: `get_issue` with `fields: ["status"]` must say Done (the GitHub integration closes the issue when
    a PR whose branch carries the ID merges).

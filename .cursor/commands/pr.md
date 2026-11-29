@@ -31,6 +31,10 @@ The description after the package argument becomes the commit subject.
 - Run `/review <package>` and `/ponytail:ponytail-review` after the last edit: the commit review gate refuses a Claude
   Code commit whose content both did not see, and the same gate refuses `gh pr create` unless both saw the branch's
   final content (`.claude/rules/commit-review-gate.md`). Present them as two full reports, not one merged summary
+- Review, fix, review again: any `/review` Critical Issue or Warning, or any ponytail "Must fix" or "Should fix", is
+  fixed before step 4, then both reviews run again on the new content - repeat until neither reports one. A stop item
+  that cannot be fixed in this session goes to the user with the reason, and you ask before committing. List any
+  Suggestions or "Nice to have" items left in the PR body. Full rule: "Fix what the reviews find" in that same file
 
 4. Create commit
 
