@@ -4,6 +4,27 @@ Every `git commit` and every `gh pr create` a Claude Code session runs in this r
 refused unless `/review` and `/ponytail:ponytail-review` both saw exactly the content being committed or proposed
 (BT-815). Commands you type in your own terminal are not affected.
 
+## Fix what the reviews find
+
+Running both reviews is not the goal; acting on them is. A finding that should be fixed stops the commit (and the PR)
+until it is fixed:
+
+- **Stop items.** In `/review`: every Critical Issue and every Warning. In `/ponytail:ponytail-review`: every "Must fix"
+  and every "Should fix".
+- **The loop.** Fix them, then run BOTH reviews again on the new content, and repeat until neither reports a stop item.
+  Only then commit. Any edit invalidating the earlier reviews is the expected cost of this loop - never a reason to
+  commit past a finding.
+- **The only exception** is a stop item that cannot be fixed in this session: it needs a tool, account or machine that
+  is not available here, or a decision only the maintainer can make. List each one to the maintainer with that reason
+  and ask before committing - never decide alone to commit past it. A finding you disagree with is not an exception:
+  check it against the code, and if it is wrong, say why in the report rather than leaving it silently.
+- **Suggestions and "Nice to have"** may be left, but list them as left (in the report and the PR body), not dropped.
+- **Not enforced in code.** The gate below only snapshots the tree when a review runs; it cannot read what either review
+  reported (`/ponytail:ponytail-review` is a third-party plugin skill), so this section is a process rule the agent
+  owns.
+
+## How the gate works
+
 - **Pull requests.** `gh pr create` (and its alias `gh pr new`, with `-R/--repo` before or after `pr`) is found with the
   same tokenizer, wrapper and `cd` handling as `git commit`; other `gh` commands (`gh pr view`, `gh pr edit`,
   `gh issue create`) and quoted mentions are ignored. A PR is usually clean and already committed, so its changed paths
