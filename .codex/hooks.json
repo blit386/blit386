@@ -6,7 +6,8 @@
           {
             "type": "command",
             "command": "sh -c 'd=$PWD; while [ -n \"$d\" ] && [ ! -f \"$d/.codex/hooks/format-file.cjs\" ]; do d=${d%/*}; done; [ -n \"$d\" ] || exit 0; node \"$d/.codex/hooks/format-file.cjs\"'",
-            "timeout": 30
+            "timeout": 30,
+            "commandWindows": "node -e \"const fs=require('fs'),p=require('path');let i='',d,s=1;try{i=fs.readFileSync(0);d=JSON.parse(i).cwd}catch(e){}d=typeof d==='string'?d:process.cwd();for(;;){const f=p.join(d,'.codex','hooks','format-file.cjs');if(fs.existsSync(f)){s=require('child_process').spawnSync(process.execPath,[f],{input:i,stdio:['pipe','inherit','inherit']}).status;break}const u=p.dirname(d);if(u===d)break;d=u}\""
           }
         ],
         "matcher": "apply_patch"
@@ -18,7 +19,9 @@
           {
             "type": "command",
             "command": "sh -c 'd=$PWD; while [ -n \"$d\" ] && [ ! -f \"$d/.codex/hooks/codex-guard.cjs\" ]; do d=${d%/*}; done; node \"$d/.codex/hooks/codex-guard.cjs\" shell; s=$?; [ $s = 0 ] || [ $s = 2 ] || { echo \"[BLOCKED] The blit386 guard could not run, so the request was blocked.\" >&2; s=2; }; exit $s'",
-            "timeout": 10
+            "onFailure": "block",
+            "timeout": 10,
+            "commandWindows": "node -e \"const fs=require('fs'),p=require('path');let i='',d,s=1;try{i=fs.readFileSync(0);d=JSON.parse(i).cwd}catch(e){}d=typeof d==='string'?d:process.cwd();for(;;){const f=p.join(d,'.codex','hooks','codex-guard.cjs');if(fs.existsSync(f)){s=require('child_process').spawnSync(process.execPath,[f,'shell'],{input:i,stdio:['pipe','inherit','inherit']}).status;break}const u=p.dirname(d);if(u===d)break;d=u}if(s===0||s===2)process.exit(s);console.error('[BLOCKED] The blit386 guard could not run, so the request was blocked.');process.exit(2)\""
           }
         ],
         "matcher": "Bash"
@@ -28,7 +31,9 @@
           {
             "type": "command",
             "command": "sh -c 'd=$PWD; while [ -n \"$d\" ] && [ ! -f \"$d/.codex/hooks/codex-guard.cjs\" ]; do d=${d%/*}; done; node \"$d/.codex/hooks/codex-guard.cjs\" patch; s=$?; [ $s = 0 ] || [ $s = 2 ] || { echo \"[BLOCKED] The blit386 guard could not run, so the request was blocked.\" >&2; s=2; }; exit $s'",
-            "timeout": 10
+            "onFailure": "block",
+            "timeout": 10,
+            "commandWindows": "node -e \"const fs=require('fs'),p=require('path');let i='',d,s=1;try{i=fs.readFileSync(0);d=JSON.parse(i).cwd}catch(e){}d=typeof d==='string'?d:process.cwd();for(;;){const f=p.join(d,'.codex','hooks','codex-guard.cjs');if(fs.existsSync(f)){s=require('child_process').spawnSync(process.execPath,[f,'patch'],{input:i,stdio:['pipe','inherit','inherit']}).status;break}const u=p.dirname(d);if(u===d)break;d=u}if(s===0||s===2)process.exit(s);console.error('[BLOCKED] The blit386 guard could not run, so the request was blocked.');process.exit(2)\""
           }
         ],
         "matcher": "apply_patch"
@@ -39,8 +44,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'd=$PWD; while [ -n \"$d\" ] && [ ! -f \"$d/.codex/hooks/session-start.sh\" ]; do d=${d%/*}; done; [ -n \"$d\" ] || exit 0; cd \"$d\" && BLIT_PM_INSTALL=\"pnpm install\" sh .codex/hooks/session-start.sh'",
-            "timeout": 300
+            "command": "sh -c 'd=$PWD; while [ -n \"$d\" ] && [ ! -f \"$d/.codex/hooks/session-start.cjs\" ]; do d=${d%/*}; done; [ -n \"$d\" ] || exit 0; node \"$d/.codex/hooks/session-start.cjs\" \"pnpm install\"'",
+            "timeout": 300,
+            "commandWindows": "node -e \"const fs=require('fs'),p=require('path');let i='',d,s=1;try{i=fs.readFileSync(0);d=JSON.parse(i).cwd}catch(e){}d=typeof d==='string'?d:process.cwd();for(;;){const f=p.join(d,'.codex','hooks','session-start.cjs');if(fs.existsSync(f)){s=require('child_process').spawnSync(process.execPath,[f,'pnpm install'],{input:i,stdio:['pipe','inherit','inherit']}).status;break}const u=p.dirname(d);if(u===d)break;d=u}\""
           }
         ],
         "matcher": "startup"

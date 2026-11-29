@@ -210,12 +210,37 @@ export function readHooksManifest(contentRoot: string): HooksManifest {
     return JSON.parse(readFileSync(join(contentRoot, 'hooks.manifest.json'), 'utf8')) as HooksManifest;
 }
 
+/**
+ * Biome's `lineWidth` in a generated game. A copy of `formatter.lineWidth` in
+ * `packages/create-blit386/templates/base/biome.json.tmpl`, which this package cannot import;
+ * `packages/create-blit386/test/format-check.test.mjs` fails when a generated file stops matching Biome's output.
+ */
+const GAME_LINE_WIDTH = 120;
+
+/**
+ * A config object as the JSON text Biome would leave alone in a game: two-space indent, and a list of strings on one
+ * line while it fits the line width. A game's `format:check` runs Biome over its root-level JSON (`opencode.json`,
+ * `.mcp.json`), so both the generators and the `blit agents add` merge print through here.
+ */
+export function stringifyConfigJson(value: unknown): string {
+    const text = JSON.stringify(value, null, 2);
+    const joined = text.replace(/\[\n\s+("[^[\]]*")\n\s+\]/g, (array: string, items: string, offset: number) => {
+        const oneLine = `[${items.replace(/,\n\s+/g, ', ')}]`;
+        const column = offset - (text.lastIndexOf('\n', offset) + 1);
+
+        // One more column for the comma that may follow the list.
+        return column + oneLine.length + 1 <= GAME_LINE_WIDTH ? oneLine : array;
+    });
+
+    return `${joined}\n`;
+}
+
 /** A sibling `.cjs` a hook script loads with `require('./name.cjs')` (`guard-core.cjs`, `bootstrap-core.cjs`, ...). */
 const LOCAL_REQUIRE = /require\(\s*['"]\.\/([\w.-]+\.cjs)['"]\s*\)/g;
 
 /**
- * Basenames of hook scripts (e.g. `session-start.sh`, `shell-safety.cjs`) that one adapter's manifest entries
- * actually invoke, extracted from each entry's `command` string, plus every sibling `.cjs` those scripts `require()`
+ * Basenames of hook scripts (e.g. `session-start.cjs`, `shell-safety.cjs`) that one adapter's manifest entries
+ * actually invoke, extracted from each entry's `command` and `args`, plus every sibling `.cjs` those scripts `require()`
  * (so `protect-files.cjs` never ships without `guard-core.cjs`). A script absent from this set is not wired into that
  * adapter's settings/hooks file, so the adapter must not emit it.
  */
@@ -239,7 +264,10 @@ function referencedHookScripts(manifest: HooksManifest, agent: HookedAgent, hook
             continue;
         }
 
-        for (const match of block.command.matchAll(/([\w.-]+\.(?:sh|cjs))\b/g)) {
+        // The script is named in the command itself, or in `args` for Claude Code's exec form.
+        for (const match of [block.command, ...('args' in block ? (block.args ?? []) : [])]
+            .join(' ')
+            .matchAll(/([\w.-]+\.cjs)\b/g)) {
             const scriptName = match[1];
             if (scriptName) {
                 names.add(scriptName);
@@ -249,10 +277,6 @@ function referencedHookScripts(manifest: HooksManifest, agent: HookedAgent, hook
 
     // A Set iterates entries added during the loop, so dependencies of dependencies are followed too.
     for (const name of names) {
-        if (!name.endsWith('.cjs')) {
-            continue;
-        }
-
         for (const match of readFileSync(join(hooksDir, name), 'utf8').matchAll(LOCAL_REQUIRE)) {
             if (match[1]) {
                 names.add(match[1]);
@@ -265,7 +289,7 @@ function referencedHookScripts(manifest: HooksManifest, agent: HookedAgent, hook
 
 /**
  * Every hook script one adapter wires up, copied verbatim under `destDir`. Only scripts the adapter's manifest entries
- * reference (and their `require()` siblings) ship - a script some adapters never wire up (e.g. `session-start.sh`, which
+ * reference (and their `require()` siblings) ship - a script some adapters never wire up (e.g. `session-start.cjs`, which
  * Cursor has no event for) must not land as dead weight in their projects.
  */
 export function collectHookScripts(
@@ -330,6 +354,19 @@ interface HookManifestCursorBlock extends CursorHookEntry {
 export interface ClaudeHookCommand {
     type: 'command';
     command: string;
+
+    /**
+     * Codex: replaces `command` on Windows, where hooks run through cmd.exe or PowerShell, not `sh`. The field exists
+     * from 0.131.0, but a quoted command only survives cmd.exe from 0.145.0 (openai/codex#33926). Built by
+     * `codexWindowsCommand` in `codex.ts`.
+     */
+    commandWindows?: string;
+
+    /** Claude Code's exec form: with `args`, `command` is an executable spawned directly, with no shell on any OS. */
+    args?: string[];
+
+    /** Claude Code and Codex: `block` turns a hook that cannot start, or exits other than 0 or 2, into a blocked call. */
+    onFailure?: 'block';
     timeout?: number;
 }
 
@@ -348,6 +385,16 @@ export interface ClaudeSettingsJson {
 interface HookManifestCommandBlock {
     event: string;
     command: string;
+
+    /**
+     * Codex only: the hook script and its arguments, which `codexWindowsCommand` (`codex.ts`) turns into the handler's
+     * `commandWindows`. Not a handler field itself.
+     */
+    windowsRun?: string[];
+
+    /** Claude Code and Codex handler fields, copied through as they are (see `ClaudeHookCommand`). */
+    args?: string[];
+    onFailure?: 'block';
     matcher?: string;
     timeout?: number;
 }
@@ -390,6 +437,14 @@ export interface HooksManifest {
 /** One manifest command block as a command handler, template vars rendered. */
 export function commandHandler(block: HookManifestCommandBlock, vars: TemplateVars): ClaudeHookCommand {
     const handler: ClaudeHookCommand = { type: 'command', command: render(block.command, vars) };
+
+    if (block.args !== undefined) {
+        handler.args = block.args.map((arg) => render(arg, vars));
+    }
+
+    if (block.onFailure !== undefined) {
+        handler.onFailure = block.onFailure;
+    }
 
     if (block.timeout !== undefined) {
         handler.timeout = block.timeout;

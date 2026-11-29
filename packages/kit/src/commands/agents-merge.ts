@@ -7,6 +7,7 @@
 import { isDeepStrictEqual } from 'node:util';
 
 import { MCP_SERVER_NAME } from '../adapters';
+import { stringifyConfigJson } from '../adapters/shared';
 import {
     ANTIGRAVITY_MCP_JSON,
     CODEX_CONFIG_TOML,
@@ -104,7 +105,7 @@ function tryMergeJsonConfig(existingContent: string, generatedContent: string): 
 
     const merged = mergeJsonObjects(existing, JSON.parse(generatedContent) as Record<string, unknown>);
 
-    return merged === null ? null : `${JSON.stringify(merged, null, 2)}\n`;
+    return merged === null ? null : stringifyConfigJson(merged);
 }
 
 /**

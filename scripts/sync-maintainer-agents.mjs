@@ -94,9 +94,9 @@ export const MAINTAINER_TEMPLATE_VARS = { pmInstall: 'pnpm install' };
  * @returns {string | null}
  */
 export function symlinkHookBasename(relPath, content, readKitHookContents) {
-    // Kit hook scripts are only `.cjs` / `.sh` under an agent's `hooks/` directory.
+    // Kit hook scripts are only `.cjs` under an agent's `hooks/` directory.
     // Settings, TOML, and rendered TypeScript (kit-guard) are always written.
-    const match = /\/hooks\/([^/]+\.(?:cjs|sh))$/u.exec(relPath);
+    const match = /\/hooks\/([^/]+\.cjs)$/u.exec(relPath);
 
     if (!match) {
         return null;

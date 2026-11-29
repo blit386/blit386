@@ -30,7 +30,8 @@ const OPENCODE_FILES = [
     'opencode.json',
     '.opencode/plugins/kit-guard.ts',
     '.opencode/hooks/guard-core.cjs',
-    '.opencode/hooks/session-start.sh',
+    '.opencode/hooks/bootstrap-core.cjs',
+    '.opencode/hooks/session-start.cjs',
 ];
 
 test('an OpenCode-only scaffold ships opencode.json, the guard plugin, and the shared skills - nothing else agent-shaped', () => {

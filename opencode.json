@@ -2,23 +2,10 @@
   "$schema": "https://opencode.ai/config.json",
   "formatter": {
     "biome": {
-      "extensions": [
-        ".js",
-        ".cjs",
-        ".mjs",
-        ".ts",
-        ".json",
-        ".jsonc"
-      ]
+      "extensions": [".js", ".cjs", ".mjs", ".ts", ".json", ".jsonc"]
     },
     "prettier": {
-      "extensions": [
-        ".md",
-        ".mdx",
-        ".mdc",
-        ".yml",
-        ".yaml"
-      ]
+      "extensions": [".md", ".mdx", ".mdc", ".yml", ".yaml"]
     }
   },
   "permission": {

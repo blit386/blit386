@@ -10,7 +10,7 @@
 //      request, it blocks, and if the guard core itself will not load (missing, or crashing as it loads), it blocks
 //      every shell, edit, and patch call. opencode.json holds the same rules as a permission list; this adds what a
 //      list of patterns cannot catch, like `bash -c "git reset --hard"` or an edit made through a patch.
-//   2. When you open a session (not a subagent's) it runs .opencode/hooks/session-start.sh, which installs
+//   2. When you open a session (not a subagent's) it runs .opencode/hooks/session-start.cjs, which installs
 //      dependencies if they are missing and runs `blit doctor`. Output is discarded and a failure never stops the
 //      session.
 //
@@ -199,18 +199,9 @@ export const KitGuard: Plugin = async ({ $, directory }) => {
         event: async ({ event }) => {
             // A subagent's session has a parent; only the session the person opened needs the bootstrap.
             if (event.type === 'session.created' && event.properties.info.parentID === undefined) {
-                // Bun's shell types every variable as a string. An unset variable is not an own property of
-                // `process.env`, so copying only strings keeps the script's environment. The install command
-                // is set first so a variable of the same name already in the environment does not replace it.
-                const env: Record<string, string> = { BLIT_PM_INSTALL: 'pnpm install' };
-
-                for (const [key, value] of Object.entries(process.env)) {
-                    if (value !== undefined && key !== 'BLIT_PM_INSTALL') {
-                        env[key] = value;
-                    }
-                }
-
-                await $`sh .opencode/hooks/session-start.sh`.cwd(directory).env(env).quiet().throws(false);
+                // Node, not `sh`: Windows has no `sh` unless Git Bash is installed. Bun's shell passes the
+                // interpolated install command as one argument.
+                await $`node .opencode/hooks/session-start.cjs ${'pnpm install'}`.cwd(directory).quiet().throws(false);
             }
         },
     };

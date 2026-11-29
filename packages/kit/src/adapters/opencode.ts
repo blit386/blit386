@@ -15,6 +15,7 @@ import {
     MCP_SERVER_URL,
     readHooksManifest,
     render,
+    stringifyConfigJson,
 } from './shared';
 
 /**
@@ -216,7 +217,7 @@ function openCodeConfigFile(): GeneratedFile {
         mcp: { [MCP_SERVER_NAME]: { type: 'remote', url: MCP_SERVER_URL, enabled: true } },
     };
 
-    return { path: OPENCODE_JSON, content: `${JSON.stringify(config, null, 2)}\n` };
+    return { path: OPENCODE_JSON, content: stringifyConfigJson(config) };
 }
 
 /**

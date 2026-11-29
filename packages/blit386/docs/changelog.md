@@ -34,6 +34,29 @@ notes, including dependency bumps and CI changes omitted here for brevity.
   running. The game starts with one console warning, later preference changes are not reported, and
   `BT.isReducedMotionPreferred` reads as not preferred. The game loop now starts only after wake lock, orientation and
   reduced motion attach, so a failure in any of them can never leave a game running under the error panel.
+- `@blit386/kit`: the assistant hooks in a game now work on Windows without Git Bash. Claude Code's guards, formatter,
+  and session bootstrap were `sh` commands, which PowerShell cannot run, so every tool call showed a hook error and
+  nothing was guarded. They now start Node directly, cover the PowerShell tool as well as Bash, and block the call when
+  a guard cannot run (Claude Code 2.1.295 or newer). Codex gets a Windows form of each hook command (a Codex from late
+  July 2026 or newer), and the session bootstrap for Claude Code, Codex, Gemini CLI, and OpenCode is a Node script,
+  `session-start.cjs`, in place of `session-start.sh`. Run `npx blit agents sync` in an existing game to get them; the
+  old `session-start.sh` files can then be deleted. In Codex, open `/hooks` afterwards and approve the hooks again,
+  since their commands changed.
+- `@blit386/kit`: the shell guard now reads a PowerShell line continuation. A destructive git command split over two
+  lines with a backtick was let through.
+- `@blit386/kit`: a failed install at session start now shows the last lines the package manager printed, and the
+  checkup also runs in a game Bun installed on Windows.
+- `@blit386/kit`: `npx blit agents add` into a game that already has an `opencode.json` or `.mcp.json` now writes it the
+  way the game's formatter expects.
+- `create-blit386`: a new game passes its own `format:check` whichever package manager made it. With npm, yarn, or bun
+  one skill file came out wrapped differently than Prettier wants, and a game with OpenCode had an `opencode.json` Biome
+  wanted to reformat, so the check (and the optional CI workflow) failed on a game nobody had touched yet.
+- `create-blit386`: flags typed without the `--` npm needs (`npm create blit386@latest my-game --ts`) are no longer lost
+  under npm 10 and 11. `--ts`, `--agent`, `--no-install`, and `--no-git` are read back from what npm hands over, with
+  `--agent` before or after the folder name, once or repeated. `--yes` still needs the `--`, because npm has a `--yes`
+  of its own.
+- `create-blit386`: a folder name Windows cannot create (`my:game`, `what?`, `aux`, a name ending in a dot), anywhere in
+  the path, now gets a plain message asking for a different name, in place of a raw `ENOENT ... mkdir` error.
 
 ## 1.9.2 - 2026-11-27
 

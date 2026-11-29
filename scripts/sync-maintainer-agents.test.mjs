@@ -58,7 +58,7 @@ describe('sync-maintainer-agents', () => {
     describe('planMaintainerEntries', () => {
         const kit = new Map([
             ['guard-core.cjs', 'core\n'],
-            ['session-start.sh', 'start\n'],
+            ['session-start.cjs', 'start\n'],
         ]);
         const readKit = (name) => kit.get(name) ?? null;
 
@@ -70,7 +70,7 @@ describe('sync-maintainer-agents', () => {
                     { path: '.codex/hooks/guard-core.cjs', content: 'core\n' },
                     { path: '.codex/hooks.json', content: '{"hooks":{}}\n' },
                     { path: '.opencode/plugins/kit-guard.ts', content: 'export {}\n' },
-                    { path: '.opencode/hooks/session-start.sh', content: 'start\n' },
+                    { path: '.opencode/hooks/session-start.cjs', content: 'start\n' },
                 ],
                 readKit,
             );
@@ -80,7 +80,7 @@ describe('sync-maintainer-agents', () => {
                 [
                     ['.codex/hooks.json', 'write'],
                     ['.codex/hooks/guard-core.cjs', 'symlink'],
-                    ['.opencode/hooks/session-start.sh', 'symlink'],
+                    ['.opencode/hooks/session-start.cjs', 'symlink'],
                     ['.opencode/plugins/kit-guard.ts', 'write'],
                 ],
             );

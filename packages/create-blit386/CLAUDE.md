@@ -77,6 +77,8 @@ Prefer `create-blit386` for the CLI and templates; `release` is for lockstep ver
 | What does the scaffolder generate? | `src/scaffold.ts`, `templates/` |
 | Template layout and rename rules | `.claude/rules/template-structure.md` |
 | Starter game vs the empty skeleton `blit clean` writes | `templates/{js,ts}/src/game.*` (Catcher, with `testState()`) vs `packages/kit/content/templates/game.{js,ts}` - two files by design, see `.claude/rules/template-structure.md` |
+| Why a fresh game passes its own `format:check` under every package manager | `test/format-check.test.mjs` - scaffolds one game per manager with every assistant and CI, then runs Biome and Prettier with the game's own config. A kit skill whose prose re-wraps once `{{pmRunDev}}` renders shorter, or a generated root JSON file Biome would reformat, fails it |
+| Flags npm keeps when the `--` is missing, and the folder-name check | `npmKeptFlags` and `folderNameProblem` in `src/env.ts`, `test/env.test.mjs` |
 | Optional CI workflow and why it has no pnpm pin | `templates/optional/ci/github/workflows/ci.yml` (Corepack + `packageManager`), `.claude/rules/template-structure.md` |
 | Engine API names for generated games | `packages/blit386/CLAUDE.md`, `packages/blit386/docs/api-core.md` |
 | What does the `blit` CLI do, and how are agent files generated? | `packages/kit/CLAUDE.md` |

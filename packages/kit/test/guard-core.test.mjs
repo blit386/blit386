@@ -23,6 +23,22 @@ describe('isDangerousCommand', () => {
         }
     });
 
+    it('reads a backtick the PowerShell way too, as an escape and a line continuation', () => {
+        // Claude Code's PowerShell tool and Copilot's `powershell` reach the same guard. Not in SHELL_CASES: the Zed
+        // snippet and the git differential read that table as `sh` commands.
+        for (const [command, expected] of [
+            ['git reset `\n    --hard', 'deny'],
+            ['git reset `\r\n--hard', 'deny'],
+            ['git re`set --hard', 'deny'],
+            ['git checkout `\n-- src/game.js', 'deny'],
+            ['git push origin main `\n    --force', 'ask'],
+            ['git status `\n    --short', 'allow'],
+            ['echo `date`', 'allow'],
+        ]) {
+            assert.equal(isDangerousCommand(command)?.decision ?? 'allow', expected, JSON.stringify(command));
+        }
+    });
+
     it('stays fast on a long run of options, so a hook timeout cannot be provoked', () => {
         const started = performance.now();
 

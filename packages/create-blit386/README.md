@@ -61,6 +61,13 @@ npm create blit386@latest my-game -- --no-install  # do not install dependencies
 npm create blit386@latest my-game -- --no-git      # do not initialize a git repository
 ```
 
+npm needs the `--` before the flags; pnpm, yarn, and bun do not. If you leave it out, npm 10 and 11 keep the flags for
+themselves, and the scaffolder still picks them up (all but `--yes`, which npm uses itself). npm 12 stops with "Unknown
+cli flags" instead, so add the `--`.
+
+The folder name has to work on every computer, so a name with a character Windows does not allow (`< > : " | ? *`), or
+one that ends with a dot or a space, is refused with a message.
+
 Without an interactive terminal - an AI assistant or a CI job running the command - there is nobody to answer the
 prompts, so the scaffolder behaves as if you passed `--yes` and says so once. `--ts` and `--agent` still apply. Pass
 `--yes` yourself to silence the notice.

@@ -54,7 +54,7 @@
           {
             "name": "session-start-bootstrap",
             "type": "command",
-            "command": "BLIT_PM_INSTALL='pnpm install' sh .gemini/hooks/session-start.sh",
+            "command": "node .gemini/hooks/session-start.cjs \"pnpm install\"",
             "timeout": 300000
           }
         ],

@@ -7,6 +7,7 @@
       "codex": {
         "event": "PostToolUse",
         "command": "sh -c 'd=$PWD; while [ -n \"$d\" ] && [ ! -f \"$d/.codex/hooks/format-file.cjs\" ]; do d=${d%/*}; done; [ -n \"$d\" ] || exit 0; node \"$d/.codex/hooks/format-file.cjs\"'",
+        "windowsRun": ["format-file.cjs"],
         "matcher": "apply_patch",
         "timeout": 30
       },
@@ -19,7 +20,8 @@
       },
       "claude": {
         "event": "PostToolUse",
-        "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/format-file.cjs\"",
+        "command": "node",
+        "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/format-file.cjs"],
         "matcher": "Edit|MultiEdit|Write",
         "timeout": 30
       },
@@ -48,6 +50,8 @@
       "codex": {
         "event": "PreToolUse",
         "command": "sh -c 'd=$PWD; while [ -n \"$d\" ] && [ ! -f \"$d/.codex/hooks/codex-guard.cjs\" ]; do d=${d%/*}; done; node \"$d/.codex/hooks/codex-guard.cjs\" shell; s=$?; [ $s = 0 ] || [ $s = 2 ] || { echo \"[BLOCKED] The blit386 guard could not run, so the request was blocked.\" >&2; s=2; }; exit $s'",
+        "windowsRun": ["codex-guard.cjs", "shell"],
+        "onFailure": "block",
         "matcher": "Bash",
         "timeout": 10
       },
@@ -59,8 +63,10 @@
       },
       "claude": {
         "event": "PreToolUse",
-        "command": "sh -c 'node \"$CLAUDE_PROJECT_DIR/.claude/hooks/shell-safety.cjs\"; s=$?; [ $s = 0 ] || [ $s = 2 ] || { echo \"[BLOCKED] The blit386 guard could not run, so the request was blocked.\" >&2; s=2; }; exit $s'",
-        "matcher": "Bash",
+        "command": "node",
+        "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/shell-safety.cjs"],
+        "onFailure": "block",
+        "matcher": "Bash|PowerShell",
         "timeout": 10
       },
       "antigravity": {
@@ -92,12 +98,16 @@
       "codex": {
         "event": "PreToolUse",
         "command": "sh -c 'd=$PWD; while [ -n \"$d\" ] && [ ! -f \"$d/.codex/hooks/codex-guard.cjs\" ]; do d=${d%/*}; done; node \"$d/.codex/hooks/codex-guard.cjs\" patch; s=$?; [ $s = 0 ] || [ $s = 2 ] || { echo \"[BLOCKED] The blit386 guard could not run, so the request was blocked.\" >&2; s=2; }; exit $s'",
+        "windowsRun": ["codex-guard.cjs", "patch"],
+        "onFailure": "block",
         "matcher": "apply_patch",
         "timeout": 10
       },
       "claude": {
         "event": "PreToolUse",
-        "command": "sh -c 'node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-files.cjs\"; s=$?; [ $s = 0 ] || [ $s = 2 ] || { echo \"[BLOCKED] The blit386 guard could not run, so the request was blocked.\" >&2; s=2; }; exit $s'",
+        "command": "node",
+        "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-files.cjs"],
+        "onFailure": "block",
         "matcher": "Edit|MultiEdit|Write",
         "timeout": 10
       },
@@ -129,13 +139,15 @@
       "intent": "Install dependencies and run a checkup when a fresh remote/web session starts, so the game works without manual setup",
       "codex": {
         "event": "SessionStart",
-        "command": "sh -c 'd=$PWD; while [ -n \"$d\" ] && [ ! -f \"$d/.codex/hooks/session-start.sh\" ]; do d=${d%/*}; done; [ -n \"$d\" ] || exit 0; cd \"$d\" && BLIT_PM_INSTALL=\"{{pmInstall}}\" sh .codex/hooks/session-start.sh'",
+        "command": "sh -c 'd=$PWD; while [ -n \"$d\" ] && [ ! -f \"$d/.codex/hooks/session-start.cjs\" ]; do d=${d%/*}; done; [ -n \"$d\" ] || exit 0; node \"$d/.codex/hooks/session-start.cjs\" \"{{pmInstall}}\"'",
+        "windowsRun": ["session-start.cjs", "{{pmInstall}}"],
         "matcher": "startup",
         "timeout": 300
       },
       "claude": {
         "event": "SessionStart",
-        "command": "cd \"$CLAUDE_PROJECT_DIR\" && BLIT_PM_INSTALL='{{pmInstall}}' sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.sh\"",
+        "command": "node",
+        "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/session-start.cjs", "{{pmInstall}}"],
         "matcher": "startup|resume|clear|compact|fork",
         "timeout": 300
       },
@@ -146,13 +158,13 @@
       },
       "gemini": {
         "event": "SessionStart",
-        "command": "BLIT_PM_INSTALL='{{pmInstall}}' sh .gemini/hooks/session-start.sh",
+        "command": "node .gemini/hooks/session-start.cjs \"{{pmInstall}}\"",
         "matcher": "startup",
         "timeout": 300000
       },
       "opencode": {
         "event": "session.created",
-        "scripts": ["session-start.sh"]
+        "scripts": ["session-start.cjs"]
       },
       "copilot": {
         "event": "sessionStart",

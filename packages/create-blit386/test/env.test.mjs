@@ -8,7 +8,7 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 
-import { meetsNodeFloor, NODE_FLOOR, quoteIfSpaced } from '../dist/env.js';
+import { folderNameProblem, meetsNodeFloor, NODE_FLOOR, npmKeptFlags, quoteIfSpaced } from '../dist/env.js';
 
 test('meetsNodeFloor accepts the floor and newer versions', () => {
     assert.equal(meetsNodeFloor(NODE_FLOOR), true, 'exact floor must pass');
@@ -41,4 +41,81 @@ test('quoteIfSpaced quotes only paths that contain whitespace', () => {
     assert.equal(quoteIfSpaced('my-game'), 'my-game');
     assert.equal(quoteIfSpaced('My Game'), '"My Game"');
     assert.equal(quoteIfSpaced('a\tb'), '"a\tb"');
+});
+
+test('npmKeptFlags recovers the flags npm 10 and 11 keep when no -- comes before them', () => {
+    const none = { ts: false, noInstall: false, noGit: false, positionals: ['my-game'] };
+
+    assert.deepEqual(npmKeptFlags({}, ['my-game']), none);
+
+    // What `npm create blit386 my-game --ts --no-install --no-git --agent claude,cursor` hands over.
+    assert.deepEqual(
+        npmKeptFlags(
+            {
+                npm_config_ts: 'true',
+                npm_config_install: '',
+                npm_config_git: 'false',
+                npm_config_agent: 'true',
+            },
+            ['my-game', 'claude,cursor'],
+        ),
+        { ts: true, noInstall: true, noGit: true, agent: 'claude,cursor', positionals: ['my-game'] },
+    );
+
+    // npm's own `git` setting is the git command, never the word false, unless `--no-git` was typed. Its own `yes`
+    // (`npx -y`) means "install without asking" and must not skip the wizard, so it is never read.
+    assert.deepEqual(npmKeptFlags({ npm_config_git: 'git', npm_config_yes: 'true' }, ['my-game']), none);
+});
+
+test('npmKeptFlags finds the --agent names wherever npm left them', () => {
+    /** The recovered names and the positionals left for the folder. */
+    const kept = (agent, positionals) => {
+        const { agent: names, positionals: rest } = npmKeptFlags({ npm_config_agent: agent }, positionals);
+
+        return [names, rest];
+    };
+
+    // `--agent=claude` carries the name in the variable and leaves the positionals alone.
+    assert.deepEqual(kept('claude', ['my-game']), ['claude', ['my-game']]);
+
+    // `--agent claude`: the name is a leftover positional, after the folder or before it.
+    assert.deepEqual(kept('true', ['my-game', 'claude']), ['claude', ['my-game']]);
+    assert.deepEqual(kept('true', ['claude', 'my-game']), ['claude', ['my-game']]);
+
+    // No folder at all: the name is not mistaken for one, so the folder question (or the default) still applies.
+    assert.deepEqual(kept('true', ['claude']), ['claude', []]);
+
+    // A folder that happens to be called like an assistant stays the folder when a name follows it.
+    assert.deepEqual(kept('true', ['claude', 'cursor']), ['cursor', ['claude']]);
+
+    // A repeated flag arrives as its values joined by a blank line, in both spellings.
+    assert.deepEqual(kept('true\n\ntrue', ['my-game', 'claude', 'cursor']), ['cursor,claude', ['my-game']]);
+    assert.deepEqual(kept('claude\n\ncursor', ['my-game']), ['claude,cursor', ['my-game']]);
+
+    // `--agent` with nothing after it: an empty name, which the CLI reports as "needs an assistant name".
+    assert.deepEqual(kept('true', ['my-game']), ['', ['my-game']]);
+});
+
+test('folderNameProblem rejects names Windows cannot create', () => {
+    for (const name of ['my-game', 'My Game!', 'naïve-game', 'game.v2', 'console', 'com10']) {
+        assert.equal(folderNameProblem(name), null, name);
+    }
+
+    for (const name of [
+        'bad:name',
+        'what?',
+        'a*b',
+        'a|b',
+        'a<b>',
+        'say "hi"',
+        'back\\slash',
+        'game.',
+        'game ',
+        'aux',
+        'CON',
+        'nul.txt',
+        'com1',
+    ]) {
+        assert.equal(typeof folderNameProblem(name), 'string', name);
+    }
 });
