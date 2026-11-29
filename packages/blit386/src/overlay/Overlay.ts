@@ -107,13 +107,16 @@ function createTimingChart(
  * {@link HardwareSettings#isOverlayEnabled} and {@link BT.activeBackend} instead.
  */
 export class Overlay {
-    /** Display layout fixed at construction. */
-    readonly #layout: OverlayLayout;
+    /** Display layout; replaced by {@link setLayout} when a responsive display resizes. */
+    #layout: OverlayLayout;
 
     readonly #topLeftLabel: string;
 
-    /** Composed `backend|WxH` label, fixed at construction. */
-    readonly #topRightLabel: string;
+    /** Backend started by BTAPI, kept for the `backend|WxH` label. */
+    readonly #activeBackend: Backend;
+
+    /** Composed `backend|WxH` label, re-composed by {@link setLayout}. */
+    #topRightLabel: string;
 
     readonly #targetFps: number;
 
@@ -226,6 +229,7 @@ export class Overlay {
         const style = settings.overlayStyle;
 
         this.#layout = layout;
+        this.#activeBackend = activeBackend;
         this.#topLeftLabel = topLeftLabel;
         this.#targetFps = targetFps;
         this.#fps = new FpsSampler(targetFps);
@@ -276,6 +280,22 @@ export class Overlay {
      */
     get isTrackingPaletteUsage(): boolean {
         return this.#paletteView.isEnabled && this.#toggle.isBodyVisible;
+    }
+
+    /**
+     * Swaps in the layout for a new display size (responsive display mode), keeping the toggle state and samples.
+     * The timing chart restarts at the new width, since its history is one column per pixel.
+     *
+     * @param layout - Layout from `createOverlayLayout` for the new display size.
+     * @param currentTick - Current fixed-update tick, for the restarted timing chart.
+     */
+    setLayout(layout: OverlayLayout, currentTick: number): void {
+        this.#layout = layout;
+        this.#topRightLabel = `${this.#activeBackend}|${layout.displayWidth}x${layout.displayHeight}`;
+
+        if (this.#timingChart.isEnabled) {
+            this.#timingChart.reset(layout.displayWidth, currentTick);
+        }
     }
 
     /**

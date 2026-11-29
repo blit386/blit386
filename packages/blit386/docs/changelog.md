@@ -21,6 +21,17 @@ notes, including dependency bumps and CI changes omitted here for brevity.
 
 ## Unreleased
 
+### Added
+
+- A responsive display mode for games that should fill a wide space, such as a full-width band or an embed. Return
+  `responsiveDisplay: { height }` from `configure()` (plus an optional `minWidth` and `maxWidth`) instead of
+  `displaySize`. The logical height stays fixed, and the width follows the canvas's parent element at a whole-number
+  pixel scale. When the parent resizes, the engine waits for it to settle, rebuilds its render targets, overlay layout
+  and pointer mapping, and calls the new optional `IBTDemo.onDisplayResize(size)` hook. Games that do not opt in behave
+  as before. See [Responsive display](api-core.md#responsive-display).
+- `@blit386/kit`: the basics guide now covers the responsive display mode, including what a game must recompute in
+  `onDisplayResize`.
+
 ### Fixed
 
 - A game now starts in a page that blocks gamepad access, such as the Claude.ai artifact preview. Its Permissions Policy

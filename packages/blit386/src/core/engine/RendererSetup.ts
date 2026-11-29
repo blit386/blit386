@@ -15,6 +15,7 @@ import type { BTAPI } from '../BTAPI';
 import type { Backend, HardwareSettings, IBTDemo } from '../IBTDemo';
 import { defaultConfig, MAX_AUDIO_VOICES, mergeHardwareSettings } from '../mergeHardwareSettings';
 import { initWebGPU } from '../WebGPUContext';
+import { findResponsiveDisplayError } from './ResponsiveDisplay';
 
 /** Reads hardware settings and builds the renderer for {@link BTAPI#init}. */
 export class RendererSetup {
@@ -29,18 +30,31 @@ export class RendererSetup {
      * Reads and validates demo `configure()` output into resolved hardware settings.
      *
      * @param demo - Demo implementing {@link IBTDemo}.
-     * @returns `false` when hardware settings are invalid (bad dimensions, targetFPS, audioVoices, or overlay numbers).
+     * @returns `false` when hardware settings are invalid (bad dimensions, responsiveDisplay, targetFPS, audioVoices, or
+     *   overlay numbers).
      */
     public loadHardwareSettings(demo: IBTDemo): boolean {
+        let configured: Partial<HardwareSettings> | undefined;
+
         try {
-            this.engine.hwSettings = mergeHardwareSettings(demo.configure?.());
+            configured = demo.configure?.();
+            this.engine.hwSettings = mergeHardwareSettings(configured);
         } catch (error) {
             console.error('[BT] demo.configure() threw; falling back to defaultConfig()', error);
 
+            configured = undefined;
             this.engine.hwSettings = defaultConfig();
         }
 
         this.applyBackendQueryOverride();
+
+        const responsiveDisplayError = findResponsiveDisplayError(configured);
+
+        if (responsiveDisplayError) {
+            console.error(`[BT] ${responsiveDisplayError}`);
+
+            return false;
+        }
 
         const renderDimensionError = validateDimensions(this.engine.hwSettings);
 
@@ -91,11 +105,17 @@ export class RendererSetup {
      * @returns `true` when the renderer is ready; `false` on failure.
      */
     public async initRenderer(canvas: HTMLCanvasElement, hw: HardwareSettings): Promise<boolean> {
-        applyCanvasLayoutStyles(canvas, {
-            displaySize: hw.displaySize,
-            maxCanvasSize: hw.maxCanvasSize ?? new Vector2i(DEFAULT_MAX_CANVAS_SIZE.x, DEFAULT_MAX_CANVAS_SIZE.y),
-            ...(hw.drawingBufferSize === undefined ? {} : { drawingBufferSize: hw.drawingBufferSize }),
-        });
+        if (hw.responsiveDisplay) {
+            if (!this.engine.responsive.sizeAtInit(canvas, hw.responsiveDisplay)) {
+                return false;
+            }
+        } else {
+            applyCanvasLayoutStyles(canvas, {
+                displaySize: hw.displaySize,
+                maxCanvasSize: hw.maxCanvasSize ?? new Vector2i(DEFAULT_MAX_CANVAS_SIZE.x, DEFAULT_MAX_CANVAS_SIZE.y),
+                ...(hw.drawingBufferSize === undefined ? {} : { drawingBufferSize: hw.drawingBufferSize }),
+            });
+        }
 
         const requestedBackend = hw.backend ?? 'webgpu';
 

@@ -134,6 +134,8 @@ export class Lifecycle {
         this.engine.reducedMotion?.detach();
         this.engine.reducedMotion = null;
 
+        this.engine.responsive.detach();
+
         this.engine.capture.isFrameCaptureShortcutInFlight = false;
         this.engine.capture.frameCaptureShortcutGeneration++;
     }
@@ -151,6 +153,8 @@ export class Lifecycle {
      *
      * The orientation and reduced-motion listeners need no rebinding: they forward through
      * {@link BTAPI#demo} at call time, so they reach the new instance as soon as it is installed.
+     * A responsive display resize applied while the candidate's `init()` ran reached the previous
+     * instance instead, so the candidate gets its own {@link IBTDemo#onDisplayResize} once installed.
      *
      * @param newDemo - Freshly constructed candidate demo instance.
      * @returns `true` when `newDemo.init()` succeeds and {@link BTAPI#demo} was swapped to it.
@@ -164,6 +168,9 @@ export class Lifecycle {
 
             return false;
         }
+
+        // A responsive resize that lands while init() runs goes to the previous instance; caught up below.
+        const sizeAtInit = this.engine.hwSettings?.displaySize.clone();
 
         try {
             const ok = await newDemo.init();
@@ -182,6 +189,12 @@ export class Lifecycle {
         }
 
         this.installDemo(newDemo);
+
+        const size = this.engine.hwSettings?.displaySize;
+
+        if (sizeAtInit && size && !size.isEqual(sizeAtInit)) {
+            newDemo.onDisplayResize?.(size.clone());
+        }
 
         return true;
     }
@@ -384,6 +397,7 @@ export class Lifecycle {
         );
 
         this.engine.subsystems.attachReducedMotion();
+        this.engine.responsive.attach(canvas);
 
         this.engine.loop.start();
 

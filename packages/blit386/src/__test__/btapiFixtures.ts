@@ -68,6 +68,7 @@ export function makeMockCanvas(): HTMLCanvasElement {
 
         addEventListener: vi.fn(),
         removeEventListener: vi.fn(),
+        removeAttribute: vi.fn(),
     } as unknown as HTMLCanvasElement;
 
     return canvas;

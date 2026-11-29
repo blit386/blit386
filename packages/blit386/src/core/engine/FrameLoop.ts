@@ -32,6 +32,7 @@ export class FrameLoop {
      * The loop's update callback.
      */
     public update(): void {
+        this.engine.responsive.applyPending();
         const updateStartMs = performance.now();
         this.commitPendingCameraReset();
         this.engine.updating = true;
@@ -96,6 +97,7 @@ export class FrameLoop {
      * The loop's render callback.
      */
     public render(): void {
+        this.engine.responsive.applyPending();
         const frameStartMs = performance.now();
         let renderMs = 0;
 

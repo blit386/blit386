@@ -29,6 +29,7 @@ function makeMockCanvas(): HTMLCanvasElement {
         getContext: () => null,
         addEventListener: vi.fn(),
         removeEventListener: vi.fn(),
+        removeAttribute: vi.fn(),
     } as unknown as HTMLCanvasElement;
 }
 
@@ -213,6 +214,7 @@ describe('hasHardReloadDiff', () => {
             displaySize: new Vector2i(320, 240),
             drawingBufferSize: new Vector2i(640, 480),
             maxCanvasSize: new Vector2i(1920, 1080),
+            responsiveDisplay: { height: 240 },
             targetFPS: 60,
             outputUpscaleFilter: 'nearest',
             isDetectingDroppedFrames: false,
@@ -899,5 +901,28 @@ describe('hotSwapDemo after a runtime throw (BT-725)', () => {
         expect(await hotSwapDemo(FailsInit as unknown as DemoConstructor)).toBe(false);
         expect(raf).not.toHaveBeenCalled();
         expect(loop.isHaltedOnError()).toBe(true);
+    });
+});
+
+describe('hasHardReloadDiff with responsiveDisplay', () => {
+    const responsive = (displaySize: Vector2i, height = 150): HardwareSettings =>
+        ({ displaySize, targetFPS: 60, responsiveDisplay: { height } }) as unknown as HardwareSettings;
+
+    it('ignores the measured displaySize when both sides are responsive', () => {
+        expect(hasHardReloadDiff(responsive(new Vector2i(640, 150)), responsive(new Vector2i(1, 150)))).toBe(false);
+    });
+
+    it('is true when the candidate returns an explicit displaySize that is not the placeholder', () => {
+        expect(hasHardReloadDiff(responsive(new Vector2i(640, 150)), responsive(new Vector2i(320, 150)))).toBe(true);
+    });
+
+    it('is true when the responsive settings change', () => {
+        expect(hasHardReloadDiff(responsive(new Vector2i(640, 150)), responsive(new Vector2i(1, 120), 120))).toBe(true);
+    });
+
+    it('is true when a game switches between responsive and fixed size', () => {
+        const fixed = { displaySize: new Vector2i(640, 150), targetFPS: 60 } as unknown as HardwareSettings;
+
+        expect(hasHardReloadDiff(responsive(new Vector2i(640, 150)), fixed)).toBe(true);
     });
 });

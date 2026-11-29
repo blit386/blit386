@@ -238,6 +238,29 @@ export class PostProcessChain {
     }
 
     /**
+     * Changes the chain's render size, re-creating any offscreen texture that exists at the new size. Effects stay
+     * registered; they read the size each frame through {@link Effect#updateUniforms}.
+     *
+     * @param chainSize - New render target resolution in pixels for this tier.
+     */
+    resize(chainSize: Vector2i): void {
+        this.size.copyFrom(chainSize);
+
+        const hadPrimary = this.texA !== null;
+        const hadSecondary = this.texB !== null;
+
+        this.releaseTextures();
+
+        if (hadPrimary) {
+            this.allocatePrimary();
+        }
+
+        if (hadSecondary) {
+            this.allocateSecondary();
+        }
+    }
+
+    /**
      * Releases every GPU resource owned by the chain.
      *
      * Disposes each registered effect, destroys the offscreen textures, and

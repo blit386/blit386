@@ -170,6 +170,27 @@ export class WebGPURenderer implements IRenderer, OverlayDrawTarget {
     }
 
     /**
+     * Changes the logical display size, keeping the 1:1 drawing buffer. Writes the new size into the one size object
+     * the overlay, capture and post-process parts share, rewrites the pipelines' viewport uniforms, drops the
+     * size-dependent frame textures (they are re-created lazily), and resizes the canvas. Effects, sprite textures and
+     * the palette stay.
+     *
+     * @param displaySize - New logical display size.
+     */
+    resize(displaySize: Vector2i): void {
+        this.displaySize.copyFrom(displaySize);
+        this.scene.resize(this.displaySize);
+        this.overlay.resize();
+        this.captures.resize();
+        this.post.resize();
+
+        const canvas = this.context.canvas;
+
+        canvas.width = this.displaySize.x;
+        canvas.height = this.displaySize.y;
+    }
+
+    /**
      * Rejects every pending capture and releases the palette buffer, effect chains, resolve
      * pass, and frame textures. Called on every {@link init} and when the engine drops the renderer.
      */

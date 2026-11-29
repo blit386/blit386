@@ -114,6 +114,20 @@ export class PrimitivePipeline {
     }
 
     /**
+     * Points clip-space conversion and culling at a new render target size, keeping the pipeline and buffers.
+     *
+     * @param displaySize - New render target resolution in pixels.
+     */
+    resize(displaySize: Vector2i): void {
+        this.viewportWidth = displaySize.x;
+        this.viewportHeight = displaySize.y;
+
+        if (this.device && this.uniformBuffer) {
+            this.device.queue.writeBuffer(this.uniformBuffer, 0, new Float32Array([displaySize.x, displaySize.y]));
+        }
+    }
+
+    /**
      * Sets the camera offset applied to all drawing operations.
      *
      * @param offset - Camera position in pixels.

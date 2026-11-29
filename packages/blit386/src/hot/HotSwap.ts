@@ -11,7 +11,7 @@
 import { BTAPI } from '../core/BTAPI';
 import { getBackendQueryOverride } from '../core/engine/RendererSetup';
 import type { HardwareSettings, IBTDemo } from '../core/IBTDemo';
-import { mergeHardwareSettings } from '../core/mergeHardwareSettings';
+import { mergeHardwareSettings, responsivePlaceholderSize } from '../core/mergeHardwareSettings';
 import type { DemoConstructor } from '../utils/Bootstrap';
 import type { Vector2i } from '../utils/Vector2i';
 import { announce, nextGeneration, requestHardReload } from './HotRuntime';
@@ -55,8 +55,13 @@ const HARD_RELOAD_OVERLAY_FLAG_FIELDS = [
     'overlayAudioMeterHeight',
 ] as const;
 
-/** HardwareSettings style-object fields compared by JSON projection. */
-const HARD_RELOAD_STYLE_FIELDS = ['overlayStyle', 'overlayTimingChartStyle', 'overlayAudioMeterStyle'] as const;
+/** HardwareSettings object-valued fields (overlay styles, the responsive display mode) compared by JSON projection. */
+const HARD_RELOAD_STYLE_FIELDS = [
+    'overlayStyle',
+    'overlayTimingChartStyle',
+    'overlayAudioMeterStyle',
+    'responsiveDisplay',
+] as const;
 
 /**
  * HardwareSettings fields deliberately left out of the reload comparison: the splash plays once
@@ -108,7 +113,23 @@ function isVectorFieldEqual(previous: Vector2i | undefined, next: Vector2i | und
  */
 export function hasHardReloadDiff(previous: HardwareSettings, next: HardwareSettings): boolean {
     /* eslint-disable security/detect-object-injection -- fields are literal keyof HardwareSettings, not external input */
+    // A responsive game's running displaySize was measured from its container, and the candidate's is the merge
+    // placeholder, so they never match; the responsiveDisplay comparison below covers that case instead. A candidate
+    // displaySize that is not the placeholder was set by the game itself, which BT.init() rejects: reload to show it.
+    const placeholder =
+        previous.responsiveDisplay !== undefined && next.responsiveDisplay !== undefined
+            ? responsivePlaceholderSize(next.responsiveDisplay)
+            : null;
+
     for (const field of HARD_RELOAD_VECTOR_FIELDS) {
+        if (placeholder && field === 'displaySize') {
+            if (!next.displaySize.isEqual(placeholder)) {
+                return true;
+            }
+
+            continue;
+        }
+
         if (!isVectorFieldEqual(previous[field], next[field])) {
             return true;
         }

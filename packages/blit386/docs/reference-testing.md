@@ -331,6 +331,9 @@ What the harness gives you:
   display 1:1, so `clientX` is the display x
 - `pad(player, pressed)` - plugs in a standard-mapping pad with those button indices held (`null` unplugs it); the
   engine polls once per rendered frame
+- `startEngine({ ..., parent: { width, height } })` - gives the canvas a parent of that CSS size for responsive display
+  tests: drops the default `displaySize`, stubs `ResizeObserver` and `getComputedStyle`, and makes the canvas rect
+  follow the CSS size the engine sets; `resizeParent(width, height)` then resizes it and notifies the observers
 - `dispose()` - stops the loop, resets the `BTAPI` singleton, and removes every stub; call it in `afterEach`
 
 <Callout type="warn">
@@ -411,7 +414,7 @@ regenerates its docs from there.
 | `quality-engine` | engine | `lint`, `typecheck`, `spellcheck`, `knip`, `sync:doc-banners:check`, `api:since:check`, `api:history:check`, `api:deprecations:check`, `api:getters:check`, `jsdoc:links:check`, `system-font:check`, `splash-logo:check`, and the `scripts/` Node suites (`test:declarations`, `test:api-getters`, `test:jsdoc-links`, `test:api-deprecations`, `test:bench-compare`, `test:check-bench-coverage`, `test:bmfont`, `test:system-font`, `test:splash-logo`) |
 | `visual-parity` | engine `src/`, `tests/visual/`, `playwright.config.ts`, `package.json`, or shared | `test:visual:parity` under SwiftShader WebGPU, retries off - only the baseline-free WebGPU-vs-software parity tests (see [What runs in CI](#what-runs-in-ci)) |
 | `build-engine` | engine | `pnpm run build`, declaration tooling check, uploads `dist/` artifact |
-| `bundle-size` | engine | Downloads the `build-engine` artifact, gzipped ESM size gate (94 KB) |
+| `bundle-size` | engine | Downloads the `build-engine` artifact, gzipped ESM size gate (98 KB) |
 | `test-engine` | engine | `test:unit:coverage` with Codecov upload, `test:api-history`, `test:security-preflight` |
 | `quality-demos` | demos | `lint`, `spellcheck`, `knip`, `check:demo-registry`, `check:demo-comment-links`, `test` |
 | `build-demos` | demos | Builds the engine first (workspace dependency), then the demos bundle |

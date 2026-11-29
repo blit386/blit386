@@ -60,7 +60,9 @@ export interface Effect {
      *   tier, swap-chain format for the display tier) so ping-pong textures match the
      *   effect pipelines.
      * @param displaySize - Chain attachment dimensions in pixels for this pass
-     *   (logical size for the pixel tier, output size for the display tier).
+     *   (logical size for the pixel tier, output size for the display tier). Under
+     *   `HardwareSettings.responsiveDisplay` the size can change later without `init`
+     *   running again, so size anything per frame from `updateUniforms`'s `sourceSize`.
      */
     init(device: GPUDevice, format: GPUTextureFormat, displaySize: Vector2i): void;
 

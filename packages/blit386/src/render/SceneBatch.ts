@@ -58,6 +58,16 @@ export class SceneBatch {
     }
 
     /**
+     * Points both pipelines at a new logical render resolution.
+     *
+     * @param displaySize - New logical render resolution.
+     */
+    resize(displaySize: Vector2i): void {
+        this.primitives.resize(displaySize);
+        this.sprites.resize(displaySize);
+    }
+
+    /**
      * Returns the primitive pipeline for the next draw, opening a primitive segment if a sprite one is open.
      *
      * @returns The primitive pipeline.

@@ -100,6 +100,34 @@ export interface HotReloadContext {
 }
 
 /**
+ * Responsive display mode for {@link HardwareSettings#responsiveDisplay}: the logical height stays fixed and the
+ * logical width follows the canvas's parent element.
+ *
+ * The engine picks the largest whole-number scale `s` at which `height * s` fits the parent's height and
+ * `(minWidth ?? 1) * s` fits its width, then sets the logical width to `floor(parentWidth / s)`, clamped to
+ * `[minWidth, maxWidth]`. The canvas is shown at `width * s` by `height * s` CSS pixels. When even `s = 1` does not
+ * fit, the canvas is shrunk to fit and keeps its aspect ratio.
+ *
+ * All values are positive whole numbers of logical pixels, no larger than `8192`; `minWidth` must not exceed
+ * `maxWidth`.
+ *
+ * @since 1.10.0
+ */
+export interface ResponsiveDisplaySettings {
+    /** Logical height in pixels. Never changes while the game runs. */
+    height: number;
+
+    /** Smallest logical width the game accepts. Defaults to `1`. */
+    minWidth?: number;
+
+    /**
+     * Largest logical width the game accepts. Past it the canvas stops growing; center it with page CSS. Defaults to
+     * `8192`.
+     */
+    maxWidth?: number;
+}
+
+/**
  * Engine-facing hardware configuration returned by `configure()` when a demo
  * implements that optional hook, or by {@link defaultConfig} otherwise.
  *
@@ -115,6 +143,7 @@ export interface HotReloadContext {
  * @changed 1.5.0 Added {@link HardwareSettings#splashColorLight}.
  * @changed 1.7.0 Added {@link HardwareSettings#isFrameCaptureShortcutEnabled}.
  * @changed 1.8.0 Added {@link HardwareSettings#keyboardLayout}.
+ * @changed 1.10.0 Added {@link HardwareSettings#responsiveDisplay}.
  */
 export interface HardwareSettings {
     /**
@@ -126,6 +155,10 @@ export interface HardwareSettings {
      * `maxTextureDimension2D` limit (typically `8192` or `16384` depending on
      * the GPU); compare both the numeric caps above and
      * `GPUAdapter.limits.maxTextureDimension2D` when choosing dimensions.
+     *
+     * With {@link HardwareSettings#responsiveDisplay} set, leave this out: the engine derives it from the canvas's
+     * parent element before `init()` and changes the width while the game runs (see
+     * {@link IBTDemo#onDisplayResize}).
      */
     displaySize: Vector2i;
 
@@ -164,6 +197,26 @@ export interface HardwareSettings {
      * `GPUAdapter.limits.maxTextureDimension2D` when choosing dimensions.
      */
     maxCanvasSize?: Vector2i;
+
+    /**
+     * Opts into the responsive display mode: the logical height stays at `height` and the logical width follows the
+     * canvas's parent element, at a whole-number pixel scale. See {@link ResponsiveDisplaySettings} for how the size
+     * is picked.
+     *
+     * The canvas's parent must have a definite height (for example a fixed-height band, or `100dvh`); `init()`
+     * measures it with the canvas left out and fails when that is `0`. Do not combine with
+     * {@link HardwareSettings#displaySize}, {@link HardwareSettings#drawingBufferSize} or
+     * {@link HardwareSettings#maxCanvasSize}: `init()` fails when `configure()` returns any of them alongside this
+     * (even as `null`). The drawing buffer always matches the logical size, so display-tier post-process effects
+     * cannot be added in this mode; `BT.effectAdd` reports an error for one.
+     *
+     * When the parent resizes, the engine waits for the size to settle, then rebuilds its render targets, overlay
+     * layout and pointer mapping, and calls {@link IBTDemo#onDisplayResize}. Anything the game built from the old
+     * size - positions, cameras, cached layouts - is the game's to update.
+     *
+     * @since 1.10.0
+     */
+    responsiveDisplay?: ResponsiveDisplaySettings;
 
     /**
      * Magnification filter applied between the pixel chain and the display
@@ -666,6 +719,7 @@ export interface TestStateSnapshot {
  * @changed 1.4.0 Added optional {@link IBTDemo#onHotReload} hook.
  * @changed 1.7.0 Added optional {@link IBTDemo#onReducedMotionChange} hook.
  * @changed 1.8.0 Added optional {@link IBTDemo#testState} hook.
+ * @changed 1.10.0 Added optional {@link IBTDemo#onDisplayResize} hook.
  */
 export interface IBTDemo {
     /**
@@ -788,6 +842,20 @@ export interface IBTDemo {
      * @param prefersReduced - `true` when reduced motion is now preferred.
      */
     onReducedMotionChange?(prefersReduced: boolean): void;
+
+    /**
+     * Optional hook called when the responsive display mode ({@link HardwareSettings#responsiveDisplay}) changes
+     * the logical size, after the parent element's size has settled.
+     *
+     * It never fires at start: the size is final before `init()` runs, so read {@link BT.displaySize} there. It is
+     * called at a frame boundary, before the next `update()` or `render()`, and {@link BT.displaySize} already
+     * reads the new size. Recompute what the game built from the old size here - positions, cameras, cached
+     * layouts. Never called for a game that does not set `responsiveDisplay`.
+     *
+     * @since 1.10.0
+     * @param size - The new logical display size (a copy; the height never changes).
+     */
+    onDisplayResize?(size: Vector2i): void;
 
     /**
      * Optional hook called after a hot reload swaps in new code for this demo.

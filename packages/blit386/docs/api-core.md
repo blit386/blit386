@@ -48,6 +48,7 @@ the class itself, typed `DemoConstructor`, and constructs it once the engine is 
     testState: { type: '() => unknown', description: 'Optional. Plain-JSON game state for automated play-testing, read on demand through BT.testState(); never called by the loop' },
     onOrientationChange: { type: '(type: string) => void', description: 'Optional. Called when screen.orientation changes, after a successful init()' },
     onReducedMotionChange: { type: '(prefersReduced: boolean) => void', description: 'Optional. Called when prefers-reduced-motion changes, after a successful init()' },
+    onDisplayResize: { type: '(size: Vector2i) => void', description: 'Optional. Called when the responsive display mode changes the logical size; never at start. See Responsive display below' },
     onHotReload: { type: '(context: HotReloadContext) => void', description: 'Optional, dev server only. Called after a hot reload swaps in new code; see below' },
   }} />
 
@@ -240,6 +241,91 @@ the loop). See [Which size?](api-rendering.md#which-size).
 
 </Callout>
 
+### Responsive display
+
+<Since symbol="ResponsiveDisplaySettings" />
+
+Set `responsiveDisplay` instead of `displaySize` when the game should fill a wide space: a full-width band, an embed, a
+window the player resizes. The logical height stays fixed; the logical width follows the canvas's parent element, at a
+whole-number pixel scale so pixels stay crisp.
+
+```ts twoslash
+import { BT, type HardwareSettings, type IBTDemo, Rect2i, type Vector2i } from 'blit386';
+
+class Runner implements IBTDemo {
+  private ground = new Rect2i(0, 0, 0, 0);
+
+  configure(): Partial<HardwareSettings> {
+    return { responsiveDisplay: { height: 150, minWidth: 200, maxWidth: 640 } };
+  }
+
+  async init(): Promise<boolean> {
+    this.layout(BT.displaySize);
+
+    return true;
+  }
+
+  onDisplayResize(size: Vector2i): void {
+    this.layout(size);
+  }
+
+  update(): void {}
+
+  render(): void {
+    BT.clear(0);
+    BT.drawRectFill(this.ground, 1);
+  }
+
+  // Everything sized from the display is rebuilt here, at start and after every resize.
+  private layout(size: Vector2i): void {
+    this.ground = new Rect2i(0, size.y - 10, size.x, 10);
+  }
+}
+```
+
+How the size is picked:
+
+- The scale is the largest whole number at which `height` fits the parent's height and `minWidth` fits its width.
+- The logical width is the parent's width divided by that scale, rounded down and clamped to `minWidth` and `maxWidth`.
+  Past `maxWidth` the canvas stops growing and the page centers it.
+- When even 1× does not fit (a parent shorter than `height`, or narrower than `minWidth`), the canvas is shrunk to fit
+  and keeps its aspect ratio. Only this case is not a whole-number scale.
+
+For example, `height: 150` in a `1280×300` CSS band runs at 2× with a `640×150` logical display. On a `375` px wide
+phone in the same band it runs at 2× with `187×150`.
+
+What the engine does on a resize:
+
+- It waits until the parent's size has settled for 150 ms, so dragging a window rebuilds once, not every frame.
+- At the next frame boundary, before `update()` or `render()`, it resizes its render targets, the overlay layout and the
+  pointer mapping, then calls `onDisplayResize(size)`. `BT.displaySize` already reads the new size.
+- `onDisplayResize` never fires at start: the size is final before `init()`, so read `BT.displaySize` there.
+
+<Callout title="The game owns everything it built from the old size">
+
+Positions, cameras and camera bounds, cached layouts, tilemap viewports, anything sized from `BT.displaySize` - the
+engine cannot know what they mean, so it leaves them alone. Recompute them in `onDisplayResize`. Effects, sprites, the
+palette, audio and the overlay's open state carry over.
+
+</Callout>
+
+Rules and limits:
+
+- The canvas's parent must have a definite height, such as `height: 300px` or `height: 100dvh`. The engine measures the
+  parent with the canvas left out, so a parent whose height comes only from its content measures 0, and `init()` fails
+  with a console message saying so. A canvas with no parent element fails the same way.
+- `responsiveDisplay` cannot be combined with `displaySize`, `drawingBufferSize` or `maxCanvasSize`; `init()` fails when
+  `configure()` returns any of them alongside it, even as `null`.
+- The drawing buffer always matches the logical size, so display-tier post-process effects (CRT and similar) cannot be
+  added in this mode: `BT.effectAdd` throws for one. Pixel-tier effects work.
+- Pointer positions are re-mapped to the new size when a resize applies, so a pointer that has not moved reads its new
+  logical position with zero delta.
+- The canvas gets `data-display-mode="responsive"` and an exact CSS width and height, so page CSS can tell the modes
+  apart.
+- A parent that measures 0 later (hidden with `display: none`) keeps the last size until it is visible again.
+- `BT.renderAt` replays at the current size. A resize waits until a seek finishes, and while `BT.renderAt` keeps the
+  game parked it waits until `BT.resume()`. A replay matches live play only at the size it was recorded at.
+
 ### Hardware settings
 
 <Since symbol="HardwareSettings" />
@@ -258,6 +344,7 @@ Resolved after `configure()`; the hook may return a partial object.
 | `displaySize` | `Vector2i` | `320×240` | Logical render resolution |
 | `drawingBufferSize` | `Vector2i` | `640×480` | Drawing buffer size; enables display-tier effects when set |
 | `maxCanvasSize` | `Vector2i` | `960×720` | CSS cap - maximum on-screen canvas size |
+| `responsiveDisplay` | `ResponsiveDisplaySettings` | _unset_ | Fixed logical `height`, width following the canvas's parent, optional `minWidth` / `maxWidth`. Replaces the three sizes above; see [Responsive display](#responsive-display) |
 | `targetFPS` | `number` | `60` | Fixed `update()` rate (simulation ticks per second) |
 | `backend` | `'webgpu' \| 'software'` | `'webgpu'` | Force rendering backend |
 | `audioVoices` | `number` | `16` | Max simultaneous SFX voices, `1`-`64`; sizes the fixed SFX voice pool (when full, a new sound steals an eligible voice, or is dropped when no eligible voice exists) |
