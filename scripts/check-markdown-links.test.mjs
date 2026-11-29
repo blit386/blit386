@@ -225,7 +225,10 @@ describe('deadLinks', () => {
     });
 
     test('reports a relative link into the generated docs mirror', () => {
-        const dir = mkdtempSync(join(tmpdir(), 'docs-links-mirror-'));
+        // Under the (gitignored) root node_modules, not tmpdir(): on Windows a temp dir on another
+        // drive makes relative() return an absolute `X:\...` path, whose drive letter reads as a URL
+        // scheme, so the link is never checked.
+        const dir = mkdtempSync(join(ROOT, 'node_modules', '.docs-links-mirror-'));
 
         try {
             const page = join(dir, 'page.md');

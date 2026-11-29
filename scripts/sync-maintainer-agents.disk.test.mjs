@@ -11,7 +11,7 @@ import {
     writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
@@ -81,7 +81,10 @@ describe('sync-maintainer-agents disk side', () => {
 
             assert.equal(run({ generated, isCheck: false, root, readKit }).code, 0);
             assert.equal(readFileSync(join(root, 'opencode.json'), 'utf8'), '{"a":1}\n');
-            assert.equal(readlinkSync(join(root, '.codex/hooks/guard.cjs')), symlinkEntry.linkTarget);
+            assert.equal(
+                readlinkSync(join(root, '.codex/hooks/guard.cjs')).split(sep).join('/'),
+                symlinkEntry.linkTarget,
+            );
             assert.equal(existsSync(join(root, '.gemini/hooks/sub/stale.cjs')), false);
             assert.equal(entryMatchesDisk(root, symlinkEntry), true);
             assert.equal(run({ generated, isCheck: true, root, readKit }).code, 0);

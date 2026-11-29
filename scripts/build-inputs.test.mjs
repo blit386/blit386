@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { getSourceMtimeMs, isBuilt } from './build-lock.mjs';
@@ -58,7 +58,7 @@ describe('isBuilt with several freshness sources', () => {
 
 describe('package build inputs', () => {
     it('list each package config beside its src tree', () => {
-        const tails = (paths) => paths.map((path) => path.split('/packages/')[1]);
+        const tails = (paths) => paths.map((path) => path.split(sep).join('/').split('/packages/')[1]);
 
         assert.deepEqual(tails(resolveEngineBuildInputs()), [
             'blit386/src',

@@ -4,8 +4,26 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, readdirSync, realpathSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 
+import { gitEnv } from '../git-env.mjs';
 import { readFileIfExists, realpathSyncIfExists } from './fs.mjs';
 import { isPathIgnoredByGit, PROJECT_MCP_SERVER_NAME, PROJECT_MCP_SERVER_URL } from './mcp.mjs';
+
+/**
+ * The POSIX shell Claude Code runs hook commands through: `sh` on PATH, or on Windows, where none
+ * is on PATH, Git for Windows' own - `git --exec-path` is `<Git>/<toolchain>/libexec/git-core`.
+ *
+ * @returns {string}
+ */
+function hookShell() {
+    if (process.platform !== 'win32') {
+        return 'sh';
+    }
+
+    const execPath = spawnSync('git', ['--exec-path'], { encoding: 'utf8', env: gitEnv() }).stdout?.trim() ?? '';
+    const gitSh = join(execPath, '..', '..', '..', 'bin', 'sh.exe');
+
+    return execPath !== '' && existsSync(gitSh) ? gitSh : 'sh';
+}
 
 /**
  * Hook directories whose kit symlinks are maintained by hand, so no sync script byte-checks them:
@@ -373,9 +391,10 @@ export function checkClaudeProtectFilesHook(root) {
     }
 
     const payload = JSON.stringify({ tool_name: 'Write', tool_input: { file_path: join(root, '.env'), content: 'x' } });
+    const shell = hookShell();
     const statuses = commands.map(
         (command) =>
-            spawnSync('sh', ['-c', command], {
+            spawnSync(shell, ['-c', command], {
                 input: payload,
                 encoding: 'utf8',
                 env: { ...process.env, CLAUDE_PROJECT_DIR: root },
@@ -428,9 +447,10 @@ export function checkClaudeShellSafetyHook(root) {
         tool_name: 'Bash',
         tool_input: { command: 'git reset --hard' },
     });
+    const shell = hookShell();
     const statuses = commands.map(
         (command) =>
-            spawnSync('sh', ['-c', command], {
+            spawnSync(shell, ['-c', command], {
                 input: payload,
                 encoding: 'utf8',
                 env: { ...process.env, CLAUDE_PROJECT_DIR: root },

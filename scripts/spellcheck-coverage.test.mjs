@@ -19,13 +19,15 @@
  */
 
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { test } from 'node:test';
 
-const REPO_ROOT = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
+import { gitEnv } from './lib/git-env.mjs';
+
+const REPO_ROOT = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8', env: gitEnv() }).trim();
 
 const PACKAGES_WITH_SPELLCHECK = ['blit386', 'demos', 'website'];
 
@@ -35,11 +37,13 @@ function filesCheckedCount(scriptString, cwd) {
     // redirected to a file rather than captured through node's own pipe: cspell can call
     // process.exit() before an async pipe write flushes, silently truncating captured stdout - a
     // real shell redirect to a file does not race that way.
-    const env = { ...process.env, PATH: `${join(cwd, 'node_modules', '.bin')}:${process.env.PATH}` };
+    // execSync's default shell is the one pnpm itself runs scripts with: /bin/sh, or cmd.exe on
+    // Windows (where the env key is `Path`, but child_process prefers the sorted-first `PATH`).
+    const env = { ...process.env, PATH: `${join(cwd, 'node_modules', '.bin')}${delimiter}${process.env.PATH}` };
     const outDir = mkdtempSync(join(tmpdir(), 'bt-460-cspell-out-'));
     const outFile = join(outDir, 'output.txt');
     try {
-        execFileSync('sh', ['-c', `${scriptString} > "${outFile}" 2>&1`], { cwd, env, stdio: 'ignore' });
+        execSync(`${scriptString} > "${outFile}" 2>&1`, { cwd, env, stdio: 'ignore' });
     } catch {
         // cspell exits 1 both on spelling issues and on "0 files checked" - the count we want is
         // still in the redirected output either way, so a nonzero exit alone isn't fatal here.
