@@ -80,7 +80,7 @@ const isPidAlive = (pid) => {
     }
 };
 
-/** Start time of `pid` as `ps` prints it, or `null` where it can't be read (Windows, no `ps`). */
+/** Start time of `pid` as `ps` prints it, or `null` where it can't be read. */
 const getProcessStart = (pid) => {
     const result = spawnSync('ps', ['-o', 'lstart=', '-p', String(pid)], {
         encoding: 'utf8',

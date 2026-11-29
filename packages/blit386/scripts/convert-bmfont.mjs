@@ -188,8 +188,7 @@ function getTextureValue(embedTexture, textureFilename, fntDir, outputPath) {
             fail(`Error: The texture file was not found: ${resolvedTexturePath}`);
         }
 
-        // Forward slashes so a .btfont written on Windows still loads as a URL path.
-        textureValue = relative(outputDir, resolvedTexturePath).replace(/\\/g, '/');
+        textureValue = relative(outputDir, resolvedTexturePath);
 
         console.log(`Texture reference: ${textureValue}`);
     }

@@ -21,7 +21,7 @@
  */
 
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildRegistry } from '../../demos/plugins/demo-registry.js';
 import { extractTitleAndBody, transformBody } from './sync-docs-from-engine.mjs';
@@ -86,9 +86,7 @@ const versionLabel = ({ published, unreleased }) =>
         : `> Written for blit386 ${unreleased}, which is not on npm yet. The newest release is ${published}, so ` +
           `an API on this page may be missing from the version npm installs until ${unreleased} ships.`;
 
-/** Repo-relative path with forward slashes, so generated output matches on every platform. */
-const toPosix = (path, separator = sep) => path.split(separator).join('/');
-const repoRel = (path) => toPosix(relative(REPO_ROOT, path));
+const repoRel = (path) => relative(REPO_ROOT, path);
 
 /** Quote a frontmatter scalar. JSON strings are valid YAML double-quoted scalars. */
 const yamlString = (value) => JSON.stringify(value);
@@ -447,7 +445,6 @@ export {
     renderMdx,
     shorten,
     splitFrontmatter,
-    toPosix,
     versionLabel,
     SECTION,
 };

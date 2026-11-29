@@ -39,7 +39,7 @@ import {
     symlinkSync,
     writeFileSync,
 } from 'node:fs';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { ensureKitBuilt } from './ensure-kit-built.mjs';
@@ -116,11 +116,7 @@ export function symlinkHookBasename(relPath, content, readKitHookContents) {
  * @returns {string} Relative path using forward slashes (portable for git).
  */
 export function kitHookLinkTarget(destRelPath, basename) {
-    const destDir = dirname(destRelPath.split('/').join(sep));
-    const targetAbs = join(KIT_HOOKS_DIR_REL.split('/').join(sep), basename);
-    const rel = relative(destDir, targetAbs);
-
-    return rel.split(sep).join('/');
+    return relative(dirname(destRelPath), join(KIT_HOOKS_DIR_REL, basename));
 }
 
 /**
@@ -217,7 +213,7 @@ export function listOwnedSurfacePaths(root = ROOT) {
         }
 
         for (const relativePath of readdirSync(absDir, { recursive: true, withFileTypes: false })) {
-            const rel = `${dir}${String(relativePath).split(sep).join('/')}`;
+            const rel = `${dir}${relativePath}`;
             const abs = join(root, rel);
 
             try {
@@ -252,7 +248,7 @@ export function entryMatchesDisk(root, entry) {
                 return false;
             }
 
-            const current = readlinkSync(abs).split(sep).join('/');
+            const current = readlinkSync(abs);
 
             return current === entry.linkTarget;
         }

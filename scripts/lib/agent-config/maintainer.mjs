@@ -20,7 +20,7 @@ const HAND_MAINTAINED_HOOK_DIRS = ['.cursor/hooks'];
  * `sync-maintainer-agents.mjs --check`; this only asserts shape.
  * `format` defaults to `'json'`.
  *
- * `wholeLines` matches `text` as complete lines, so a commented-out copy cannot satisfy it; CRLF is normalized first.
+ * `wholeLines` matches `text` as complete lines, so a commented-out copy cannot satisfy it.
  *
  * @typedef {{ text: string, missing: string, wholeLines?: boolean }} MaintainerNeedle
  * @typedef {{
@@ -196,7 +196,7 @@ export function findMaintainerConfigFailures(spec, content, disk = {}) {
 
     for (const needle of spec.needles ?? []) {
         const found = needle.wholeLines
-            ? `\n${content.replaceAll('\r\n', '\n')}\n`.includes(`\n${needle.text}\n`)
+            ? `\n${content}\n`.includes(`\n${needle.text}\n`)
             : content.includes(needle.text);
 
         if (!found) {

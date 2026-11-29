@@ -12,8 +12,7 @@ import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { hooksDir } from './hook-harness.mjs';
 
-// POSIX only: Gemini runs these through `bash -c` there; the session-start command is POSIX-only anyway.
-describe("the manifest's Gemini CLI format and session-start commands", { skip: process.platform === 'win32' }, () => {
+describe("the manifest's Gemini CLI format and session-start commands", () => {
     const manifest = JSON.parse(readFileSync(join(hooksDir, '..', 'hooks.manifest.json'), 'utf8'));
     const commandFor = (id) => manifest.hooks.find((hook) => hook.gemini?.command.includes(id)).gemini.command;
     const formatCommand = commandFor('format-file.cjs');

@@ -25,18 +25,16 @@ const STATUS = Object.freeze({
 });
 
 /**
- * Normalizes a Vitest file path so reports recorded in different checkouts match: separators become forward slashes
- * and everything up to the last `packages/blit386/` segment (the checkout prefix) is dropped. Paths without that
+ * Normalizes a Vitest file path so reports recorded in different checkouts match: everything up to the last `packages/blit386/` segment (the checkout prefix) is dropped. Paths without that
  * segment, such as the relative paths in test fixtures, are kept as they are.
  *
  * @param {string} filepath File path from a Vitest report.
  * @returns {string} Checkout-independent path.
  */
 function normalizeFilepath(filepath) {
-    const posix = filepath.replaceAll('\\', '/');
-    const markerIndex = posix.lastIndexOf(PACKAGE_MARKER);
+    const markerIndex = filepath.lastIndexOf(PACKAGE_MARKER);
 
-    return markerIndex === -1 ? posix : posix.slice(markerIndex + PACKAGE_MARKER.length);
+    return markerIndex === -1 ? filepath : filepath.slice(markerIndex + PACKAGE_MARKER.length);
 }
 
 /**

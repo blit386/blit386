@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { contentRouteOf, deadAnchors, deadLinks, isIgnoredFile, normalizeRelSep } from './check-markdown-links.mjs';
+import { contentRouteOf, deadAnchors, deadLinks, isIgnoredFile } from './check-markdown-links.mjs';
 
 // ROOT as computed by check-markdown-links.mjs: resolve(dirname(scriptUrl), '..')
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -38,15 +38,6 @@ describe('isIgnoredFile', () => {
     test('does not ignore README.md at the repo root', () => {
         const path = join(ROOT, 'README.md');
         assert.equal(isIgnoredFile(path), false);
-    });
-
-    test('handles Windows-style backslash normalization', () => {
-        // On Windows, path.relative() returns backslash-separated paths;
-        // isIgnoredFile delegates to normalizeRelSep before matching.
-        // path.relative() never produces backslashes on POSIX, so we test
-        // normalizeRelSep directly - the helper that isIgnoredFile calls.
-        const windowsRel = 'packages\\website\\content\\docs\\api\\renderer\\index.mdx';
-        assert.equal(normalizeRelSep(windowsRel), 'packages/website/content/docs/api/renderer/index.mdx');
     });
 });
 
