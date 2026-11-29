@@ -88,6 +88,15 @@ export class WebGPUFrameCaptures {
     }
 
     /**
+     * Drops the logical capture target after a display resize, so the next logical capture allocates it at the new
+     * size. Pending captures stay pending and settle from the next frame.
+     */
+    resize(): void {
+        this.target?.texture.destroy();
+        this.target = null;
+    }
+
+    /**
      * Records the readbacks for every pending slot into the frame's encoder. Without a
      * resolve pass (renderer not initialized) the logical captures reject instead of hanging.
      *

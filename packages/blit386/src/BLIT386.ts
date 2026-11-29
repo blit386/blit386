@@ -61,6 +61,7 @@ import type {
     PreferredOrientation,
     RenderAtFrom,
     RenderAtOptions,
+    ResponsiveDisplaySettings,
     TestStateSnapshot,
 } from './core/IBTDemo';
 import { defaultConfig, mergeHardwareSettings } from './core/mergeHardwareSettings';
@@ -264,6 +265,7 @@ export type {
     PreferredOrientation,
     RenderAtFrom,
     RenderAtOptions,
+    ResponsiveDisplaySettings,
     SoundParamSetOptions,
     SoundPlayOptions,
     SoundRef,

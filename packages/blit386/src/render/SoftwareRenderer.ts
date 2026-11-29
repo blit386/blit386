@@ -144,16 +144,37 @@ export class SoftwareRenderer implements IRenderer, OverlayDrawTarget {
         }
 
         this.logicalCtx.imageSmoothingEnabled = false;
-
-        if ('createImageData' in this.logicalCtx) {
-            this.imageData = this.logicalCtx.createImageData(this.displaySize.x, this.displaySize.y);
-        } else {
-            this.imageData = new ImageData(this.displaySize.x, this.displaySize.y);
-        }
-
-        this.raster.attach(this.imageData);
+        this.attachFrameBuffer(this.logicalCtx);
 
         return true;
+    }
+
+    /**
+     * Resizes the output canvas, the logical canvas and the RGBA frame to a new 1:1 display size.
+     *
+     * @param displaySize - New logical display size.
+     */
+    resize(displaySize: Vector2i): void {
+        // In place: the raster holds this same object.
+        this.displaySize.copyFrom(displaySize);
+        this.outputSize.copyFrom(displaySize);
+
+        // Setting a canvas size resets its 2D context state, smoothing included.
+        this.canvas.width = this.outputSize.x;
+        this.canvas.height = this.outputSize.y;
+
+        if (this.outputCtx) {
+            this.outputCtx.imageSmoothingEnabled = false;
+        }
+
+        if (!this.logicalCanvas || !this.logicalCtx) {
+            return;
+        }
+
+        this.logicalCanvas.width = this.displaySize.x;
+        this.logicalCanvas.height = this.displaySize.y;
+        this.logicalCtx.imageSmoothingEnabled = false;
+        this.attachFrameBuffer(this.logicalCtx);
     }
 
     /**
@@ -659,6 +680,19 @@ export class SoftwareRenderer implements IRenderer, OverlayDrawTarget {
         if (width > 0 && height > 0) {
             this.primitiveSubmittedVertices += SoftwareRenderer.QUAD_VERTEX_COUNT;
         }
+    }
+
+    /**
+     * Creates the RGBA frame at the logical display size and hands it to the raster.
+     *
+     * @param ctx - The logical canvas context.
+     */
+    private attachFrameBuffer(ctx: Canvas2D): void {
+        this.imageData =
+            'createImageData' in ctx
+                ? ctx.createImageData(this.displaySize.x, this.displaySize.y)
+                : new ImageData(this.displaySize.x, this.displaySize.y);
+        this.raster.attach(this.imageData);
     }
 
     /**

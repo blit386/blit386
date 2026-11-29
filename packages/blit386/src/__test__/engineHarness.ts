@@ -45,6 +45,13 @@ type EngineHarnessOptions<T> = {
 
     /** Replaces the harness's `navigator.getGamepads` stub (its `pad()` then has no effect). */
     getGamepads?: () => (Gamepad | null)[];
+
+    /**
+     * Gives the canvas a parent element with this content-box size (CSS pixels), for responsive display tests.
+     * Also drops the harness's default `displaySize`, stubs `ResizeObserver` and `getComputedStyle`, and makes the
+     * canvas client rect follow the CSS size the engine sets.
+     */
+    parent?: { width: number; height: number };
 };
 
 /** Handle returned by {@link startEngine}. */
@@ -84,6 +91,13 @@ type EngineHarness<T> = {
      */
     pad: (player: number, pressed: readonly number[] | null) => void;
 
+    /**
+     * Resizes the {@link EngineHarnessOptions#parent} element and notifies its `ResizeObserver`s. With
+     * `contentRect`, the observer entry carries that (possibly fractional) content box, as a browser's does;
+     * without it the entry list is empty.
+     */
+    resizeParent: (width: number, height: number, contentRect?: { width: number; height: number }) => void;
+
     /** Stops the loop, resets the `BTAPI` singleton, and removes every stub the harness installed. */
     dispose: () => void;
 };
@@ -106,7 +120,9 @@ export async function startEngine<T>(options: EngineHarnessOptions<T>): Promise<
     const updates: T[] = [];
     const renders: T[] = [];
     const nowSpy: MockInstance = vi.spyOn(performance, 'now').mockImplementation(() => clock);
-    const canvas = makeCanvas();
+    const parent = options.parent ? { clientWidth: options.parent.width, clientHeight: options.parent.height } : null;
+    const observers: ResizeObserverCallback[] = [];
+    const canvas = makeCanvas(parent);
     let lastClient = { clientX: 0, clientY: 0 };
 
     vi.stubGlobal(
@@ -118,6 +134,27 @@ export async function startEngine<T>(options: EngineHarnessOptions<T>): Promise<
 
     vi.stubGlobal('OffscreenCanvas', FakeOffscreenCanvas);
 
+    if (parent) {
+        vi.stubGlobal(
+            'ResizeObserver',
+            class {
+                constructor(callback: ResizeObserverCallback) {
+                    observers.push(callback);
+                }
+
+                observe(): void {}
+
+                disconnect(): void {}
+            },
+        );
+        vi.stubGlobal('getComputedStyle', () => ({
+            paddingLeft: '0',
+            paddingRight: '0',
+            paddingTop: '0',
+            paddingBottom: '0',
+        }));
+    }
+
     Object.defineProperty(globalThis.navigator, 'getGamepads', {
         configurable: true,
         value: options.getGamepads ?? (() => pads),
@@ -128,7 +165,7 @@ export async function startEngine<T>(options: EngineHarnessOptions<T>): Promise<
             backend: 'software',
             isSplashEnabled: false,
             isOverlayEnabled: false,
-            displaySize: DISPLAY_SIZE,
+            ...(parent ? {} : { displaySize: DISPLAY_SIZE }),
             targetFPS: 60,
             ...options.configure,
         }),
@@ -227,6 +264,21 @@ export async function startEngine<T>(options: EngineHarnessOptions<T>): Promise<
             pads[player] = pressed === null ? null : makePad(player, pressed);
         },
 
+        resizeParent: (width, height, contentRect) => {
+            if (!parent) {
+                throw new Error('engineHarness: resizeParent() needs the parent option.');
+            }
+
+            parent.clientWidth = width;
+            parent.clientHeight = height;
+
+            const entries = contentRect ? [{ contentRect } as ResizeObserverEntry] : [];
+
+            for (const callback of observers) {
+                callback(entries, {} as ResizeObserver);
+            }
+        },
+
         dispose,
     };
 }
@@ -263,34 +315,43 @@ function make2DContext(): object {
 
 /**
  * Builds the fake canvas: a real `EventTarget` (so every engine listener fires on dispatch) with
- * the canvas members the engine touches, and a client rect matching the display 1:1.
+ * the canvas members the engine touches, and a client rect matching the display 1:1 - or, with a
+ * parent, matching the CSS width and height the engine sets.
  *
+ * @param parent - Fake parent element for responsive display tests, or `null`.
  * @returns The fake canvas.
  */
-function makeCanvas(): EventTarget {
+function makeCanvas(parent: { clientWidth: number; clientHeight: number } | null): EventTarget {
+    const css = new Map<string, string>();
+    const rectSize = (property: string, fallback: number): number =>
+        parent ? Number.parseFloat(css.get(property) ?? '0') : fallback;
+
     return Object.assign(new EventTarget(), {
         width: 0,
         height: 0,
+        parentElement: parent,
 
         style: {
             width: '',
             height: '',
             touchAction: '',
             cursor: '',
-            setProperty: () => undefined,
-            getPropertyValue: () => '',
+            setProperty: (property: string, value: string) => css.set(property, value),
+            getPropertyValue: (property: string) => css.get(property) ?? '',
+            getPropertyPriority: () => '',
         },
+
+        setAttribute: () => undefined,
+        removeAttribute: () => undefined,
 
         getContext: (type: string) => (type === '2d' ? make2DContext() : null),
 
-        getBoundingClientRect: () => ({
-            left: 0,
-            top: 0,
-            right: DISPLAY_SIZE.x,
-            bottom: DISPLAY_SIZE.y,
-            width: DISPLAY_SIZE.x,
-            height: DISPLAY_SIZE.y,
-        }),
+        getBoundingClientRect: () => {
+            const width = rectSize('width', DISPLAY_SIZE.x);
+            const height = rectSize('height', DISPLAY_SIZE.y);
+
+            return { left: 0, top: 0, right: width, bottom: height, width, height };
+        },
 
         setPointerCapture: () => undefined,
         releasePointerCapture: () => undefined,

@@ -62,6 +62,12 @@ export interface Slot {
     /** Last known position in display coordinates (mutated in place by event handlers). */
     pos: Vector2i;
 
+    /** Viewport `clientX` `pos` was mapped from, kept so a display resize can re-map it. */
+    clientX: number;
+
+    /** Viewport `clientY` `pos` was mapped from, kept so a display resize can re-map it. */
+    clientY: number;
+
     /** Snapshot of `pos` taken at `endFrame()`; used to compute the per-frame delta. */
     prevPos: Vector2i;
 
@@ -143,6 +149,8 @@ export function createEmptySlot(): Slot {
         pointerId: null,
         isActive: false,
         pos: new Vector2iImpl(0, 0),
+        clientX: 0,
+        clientY: 0,
         prevPos: new Vector2iImpl(0, 0),
         down: createButtons(),
         prevDown: createButtons(),
@@ -165,6 +173,8 @@ export function resetSlot(slot: Slot): void {
     slot.pointerId = null;
     slot.isActive = false;
     slot.pos.set(0, 0);
+    slot.clientX = 0;
+    slot.clientY = 0;
     slot.prevPos.set(0, 0);
     slot.down.fill(false);
     slot.prevDown.fill(false);

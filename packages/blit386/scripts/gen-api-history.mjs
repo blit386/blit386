@@ -45,7 +45,7 @@ const UNRELEASED_VERSION = '1.9.3';
  * Versions past `UNRELEASED_VERSION` a tag may name on purpose. Each entry is a release already
  * planned on a milestone; drop it once `UNRELEASED_VERSION` catches up.
  */
-const ALLOWED_FUTURE_VERSIONS = [];
+const ALLOWED_FUTURE_VERSIONS = ['1.10.0'];
 
 /** A tag version is a plain `major.minor.patch` - no `v` prefix, no pre-release suffix. */
 const PLAIN_SEMVER = /^\d+\.\d+\.\d+$/u;

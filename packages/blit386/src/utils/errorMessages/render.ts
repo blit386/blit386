@@ -121,6 +121,65 @@ export function renderDimensionGPULimitError(field: string, size: string, maxTex
     );
 }
 
+/**
+ * Returns the error message for `configure()` returning `responsiveDisplay` together with a fixed-size field.
+ *
+ * @param field - The fixed-size hardware settings field that was also set.
+ * @returns User-facing error string.
+ */
+export function responsiveDisplayConflictError(field: string): string {
+    return (
+        `responsiveDisplay picks the display size itself, so it can't be combined with ${field}. ` +
+        `Remove ${field} from configure(), or remove responsiveDisplay to use a fixed size`
+    );
+}
+
+/**
+ * Returns the error message for a `responsiveDisplay` value that is not a positive whole number within the limit.
+ *
+ * @param field - The `responsiveDisplay.*` path that holds the bad value.
+ * @param value - Rejected value.
+ * @param max - Largest accepted value.
+ * @returns User-facing error string.
+ */
+export function responsiveDisplayValueError(field: string, value: unknown, max: number): string {
+    return `${field} must be a whole number from 1 to ${max} (got ${String(value)}). Update configure() to return a valid value`;
+}
+
+/**
+ * Returns the error message for a `responsiveDisplay` whose `minWidth` is larger than its `maxWidth`.
+ *
+ * @param minWidth - Configured minimum logical width.
+ * @param maxWidth - Configured maximum logical width.
+ * @returns User-facing error string.
+ */
+export function responsiveDisplayRangeError(minWidth: number, maxWidth: number): string {
+    return (
+        `responsiveDisplay.minWidth (${minWidth}) is larger than responsiveDisplay.maxWidth (${maxWidth}). ` +
+        'Make minWidth the smaller of the two'
+    );
+}
+
+/**
+ * Message for a responsive display whose canvas parent has no height to fill.
+ *
+ * Shown when `init()` measures the canvas's parent element with the canvas left out and finds a height or width of
+ * `0` - a parent whose size comes only from its content (the canvas).
+ */
+export const RESPONSIVE_DISPLAY_NO_HEIGHT_MESSAGE =
+    "responsiveDisplay needs the canvas's parent element to have a size of its own, but without the canvas it " +
+    'measured 0. Give the parent a fixed height in CSS (for example height: 300px or height: 100dvh)';
+
+/** Thrown by `BT.effectAdd` for a display-tier effect in the responsive display mode, which has no drawing buffer. */
+export const RESPONSIVE_DISPLAY_TIER_EFFECT_MESSAGE =
+    'Display-tier effects (CRT and similar) are not available with responsiveDisplay: the drawing buffer always ' +
+    'matches the logical size. Use pixel-tier effects, or a fixed displaySize with drawingBufferSize';
+
+/** Shown when `init()` runs in the responsive display mode on a canvas that is not inside any element. */
+export const RESPONSIVE_DISPLAY_NO_PARENT_MESSAGE =
+    'responsiveDisplay sizes the canvas from its parent element, but the canvas has none. ' +
+    'Put the canvas inside an element with a fixed height before BT.init()';
+
 /** A capture was still waiting for a frame when its renderer was destroyed or re-initialized (BT.init restart). */
 export const RENDERER_RESET_MESSAGE =
     "Can't capture frame: renderer was reset before the frame rendered. Call BT.captureFrame() again once BT.init() has resolved";

@@ -8,7 +8,12 @@ import { DEFAULT_MAX_CANVAS_SIZE } from '../utils/CanvasLayoutStyles';
 import type { Color32 } from '../utils/Color32';
 import { keyboardLayoutUnknownWarning } from '../utils/errorMessages';
 import { Vector2i } from '../utils/Vector2i';
-import { type HardwareSettings, KEYBOARD_LAYOUTS, type KeyboardLayout } from './IBTDemo';
+import {
+    type HardwareSettings,
+    KEYBOARD_LAYOUTS,
+    type KeyboardLayout,
+    type ResponsiveDisplaySettings,
+} from './IBTDemo';
 
 /** Default SFX voice slot count; read by {@link defaultConfig} and the audio attach fallback in `Subsystems.attachAudioSubsystem`. */
 export const DEFAULT_AUDIO_VOICES = 16;
@@ -94,6 +99,7 @@ const FIELD_PICK_KINDS = {
     displaySize: 'vector',
     drawingBufferSize: 'vector',
     maxCanvasSize: 'vector',
+    responsiveDisplay: 'record',
     outputUpscaleFilter: 'value',
     targetFPS: 'value',
     isDetectingDroppedFrames: 'value',
@@ -282,6 +288,9 @@ function applyKeyboardLayoutScrollCapture(
  * When `displaySize` is provided, only fields present in `partial` are applied;
  * omitted optionals such as `drawingBufferSize` remain unset so the drawing buffer
  * can match logical resolution. `isOverlayEnabled` defaults to `true` when omitted.
+ * When `responsiveDisplay` is provided, the explicit path applies too, and `displaySize` (unless `configure()`
+ * set it, which `BT.init()` then rejects) starts as a `minWidth x height` placeholder that init replaces with
+ * the size measured from the canvas's parent.
  *
  * @since 1.0.5
  * @param partial - Optional partial settings from `configure()`.
@@ -296,6 +305,19 @@ export function mergeHardwareSettings(partial?: Partial<HardwareSettings>): Hard
 
     const normalized = normalizeDeprecatedHardwareSettings(partial);
     const picked = pickDefinedHardwareSettings(normalized);
+    const responsive = picked.responsiveDisplay;
+
+    if (responsive !== undefined) {
+        // No default drawing buffer or CSS cap is inherited: responsive mode is 1:1 and sized by its container.
+        // The placeholder displaySize is replaced by the measured size before the renderer is built.
+        const placeholder = { displaySize: responsivePlaceholderSize(responsive) };
+
+        return applyKeyboardLayoutScrollCapture(
+            { ...explicitProfileBase(defaults), ...placeholder, ...picked },
+            picked,
+        );
+    }
+
     const base = normalized.displaySize === undefined ? defaults : explicitProfileBase(defaults);
 
     return applyKeyboardLayoutScrollCapture({ ...base, ...picked }, picked);
@@ -309,6 +331,18 @@ type TimingChartDiagnosticsSettings = {
     readonly overlayTimingChartDiagnostics?: OverlayTimingChartDiagnosticsMode | undefined;
     readonly isOverlayTimingChartEnabled?: boolean | undefined;
 };
+
+/**
+ * The `displaySize` a responsive game's merged settings start with, `minWidth x height`, before `BT.init()` replaces it
+ * with the size measured from the canvas's parent. `HotSwap` compares against it to tell the placeholder from a
+ * `displaySize` the game set itself.
+ *
+ * @param settings - The game's responsive display settings.
+ * @returns A new placeholder size.
+ */
+export function responsivePlaceholderSize(settings: ResponsiveDisplaySettings): Vector2i {
+    return new Vector2i(settings.minWidth ?? 1, settings.height);
+}
 
 /**
  * Resolves {@link HardwareSettings#overlayTimingChartDiagnostics} for runtime overlay/chart code.

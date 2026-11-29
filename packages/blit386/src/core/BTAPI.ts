@@ -15,6 +15,7 @@ import type { IRenderer } from '../render/IRenderer';
 import type { SplashState } from '../splash';
 import type { Splash } from '../splash';
 import { isDevMode } from '../utils/devMode';
+import * as errorMessages from '../utils/errorMessages';
 import { Random } from '../utils/Random';
 import { Vector2i } from '../utils/Vector2i';
 import { AudioCommands } from './engine/AudioCommands';
@@ -24,6 +25,7 @@ import { FrameLoop } from './engine/FrameLoop';
 import { Lifecycle } from './engine/Lifecycle';
 import { OverlayDiagnostics } from './engine/OverlayDiagnostics';
 import { PaletteController } from './engine/PaletteController';
+import { ResponsiveDisplay } from './engine/ResponsiveDisplay';
 import { Seek } from './engine/Seek';
 import { Subsystems } from './engine/Subsystems';
 import type { GameLoop } from './GameLoop';
@@ -355,6 +357,9 @@ export class BTAPI {
 
     /** Init, stop and hot replace, and the demo-init helpers the splash and seek parts call. */
     public readonly lifecycle = new Lifecycle(this);
+
+    /** The responsive display mode: initial sizing, the parent resize watch, and settled resizes. */
+    public readonly responsive = new ResponsiveDisplay(this);
 
     /**
      * Private constructor to enforce singleton access via `BTAPI.instance`.
@@ -744,15 +749,19 @@ export class BTAPI {
      *
      * `'pixel'` effects run on the logical `r8uint` index buffer at
      * `displaySize`. `'display'` effects run on the RGBA upscale output and
-     * require `drawingBufferSize` in hardware settings. Effects run in
-     * registration order within each tier.
+     * require `drawingBufferSize` in hardware settings, so the responsive display mode cannot take them. Effects run
+     * in registration order within each tier.
      *
      * @param effect - Effect instance to append.
-     * @throws Error if the renderer has not been initialized.
+     * @throws Error if the renderer has not been initialized, or for a `'display'` effect in the responsive mode.
      */
     public effectAdd(effect: Effect): void {
         if (!this.renderer) {
             throw new Error('Cannot add effect: renderer not initialized.');
+        }
+
+        if (effect.tier === 'display' && this.hwSettings?.responsiveDisplay) {
+            throw new Error(errorMessages.RESPONSIVE_DISPLAY_TIER_EFFECT_MESSAGE);
         }
 
         this.renderer.addEffect(effect);

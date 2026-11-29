@@ -103,6 +103,19 @@ export class WebGPUPostProcess {
     }
 
     /**
+     * Resizes both chains and drops the scene framebuffer (re-created at the new size on the next frame) for a new
+     * 1:1 display size. The renderer has already written the new size into the shared `displaySize`.
+     */
+    resize(): void {
+        this.outputSize.copyFrom(this.displaySize);
+        this.pixelChain?.resize(this.displaySize);
+        this.displayChain?.resize(this.outputSize);
+        this.sceneTex?.destroy();
+        this.sceneTex = null;
+        this.sceneTexView = null;
+    }
+
+    /**
      * Appends an effect to the chain matching its {@link Effect#tier}.
      *
      * @param effect - Effect instance to append.

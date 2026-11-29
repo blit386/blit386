@@ -370,6 +370,26 @@ export class PointerInput {
     }
 
     /**
+     * Re-maps every active slot from its last client position after the display size or the canvas's CSS size
+     * changed (the responsive display mode). Positions are mapped when each event arrives, so without this a pointer
+     * that does not move keeps a position from the old size. Both clocks' deltas restart at the new position, so the
+     * resize never reads as movement.
+     */
+    public remapAfterResize(): void {
+        this.isRectDirty = true;
+
+        for (const slot of this.slots) {
+            if (!slot.isActive) {
+                continue;
+            }
+
+            this.updateSlotPosition(slot, slot.clientX, slot.clientY);
+            slot.prevPos.copyFrom(slot.pos);
+            slot.updatePrevPos.copyFrom(slot.pos);
+        }
+    }
+
+    /**
      * Returns the position of the pointer in slot `slot` in display coordinates.
      *
      * Returns a new `(0, 0)` when the slot index is out of `[0, POINTER_SLOT_COUNT - 1]`.
@@ -715,6 +735,9 @@ export class PointerInput {
      * @param clientY - DOM `clientY` from the source event.
      */
     private updateSlotPosition(slot: Slot, clientX: number, clientY: number): void {
+        slot.clientX = clientX;
+        slot.clientY = clientY;
+
         const displaySize = this.displaySize;
 
         if (displaySize === null) {

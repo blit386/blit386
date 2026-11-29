@@ -36,6 +36,7 @@ src/
       FrameLoop.ts         # GameLoop update / render callbacks, tick clock, deferred camera reset (field frameLoop) - per-frame hot path
       Subsystems.ts        # Attach / clear input, audio, overlay, reduced motion during init (field subsystems)
       AudioCommands.ts     # Bus volume and mute, sound effects, music: the engine side of src/bt/audio.ts (field audioCommands)
+      ResponsiveDisplay.ts # HardwareSettings.responsiveDisplay: size picking (computeResponsiveSize), configure() checks, parent ResizeObserver + settle debounce, frame-boundary resize -> renderer.resize, overlay.setLayout, IBTDemo.onDisplayResize (field responsive)
       Lifecycle.ts         # init / stop / Tier 2 hot replace, runInit and releaseRenderer, the runDemoInit / drainInputEdges / installDemo helpers SplashBoot and Seek call; owns RendererSetup and SplashBoot (field lifecycle)
     IBTDemo.ts             # Demo interface (incl. optional testState() hook) + HardwareSettings (keyboardLayout, KEYBOARD_LAYOUTS) + TestStateSnapshot
     mergeHardwareSettings.ts # defaultConfig(), the configure() merge into HardwareSettings, audio voice default/cap, overlay diagnostics switches

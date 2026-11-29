@@ -331,6 +331,9 @@ What the harness gives you:
   display 1:1, so `clientX` is the display x
 - `pad(player, pressed)` - plugs in a standard-mapping pad with those button indices held (`null` unplugs it); the
   engine polls once per rendered frame
+- `startEngine({ ..., parent: { width, height } })` - gives the canvas a parent of that CSS size for responsive display
+  tests: drops the default `displaySize`, stubs `ResizeObserver` and `getComputedStyle`, and makes the canvas rect
+  follow the CSS size the engine sets; `resizeParent(width, height)` then resizes it and notifies the observers
 - `dispose()` - stops the loop, resets the `BTAPI` singleton, and removes every stub; call it in `afterEach`
 
 <Callout type="warn">

@@ -18,7 +18,8 @@
     "1.8.0": "2026-10-18T19:19:24+02:00",
     "1.9.0": "2026-11-23T19:32:03+01:00",
     "1.9.2": "2026-11-27T08:11:13+01:00",
-    "1.9.3": null
+    "1.9.3": null,
+    "1.10.0": null
   },
   "symbols": {
     "AssetLoader": {
@@ -1709,6 +1710,10 @@
         {
           "version": "1.8.0",
           "note": "Added {@link HardwareSettings#keyboardLayout}."
+        },
+        {
+          "version": "1.10.0",
+          "note": "Added {@link HardwareSettings#responsiveDisplay}."
         }
       ],
       "deprecated": null,
@@ -1747,6 +1752,10 @@
         {
           "version": "1.8.0",
           "note": "Added optional {@link IBTDemo#testState} hook."
+        },
+        {
+          "version": "1.10.0",
+          "note": "Added optional {@link IBTDemo#onDisplayResize} hook."
         }
       ],
       "deprecated": null,
@@ -1946,6 +1955,13 @@
       "changes": [],
       "deprecated": null,
       "status": "stable"
+    },
+    "ResponsiveDisplaySettings": {
+      "kind": "interface",
+      "since": "1.10.0",
+      "changes": [],
+      "deprecated": null,
+      "status": "unreleased"
     },
     "RollLine": {
       "kind": "class",
@@ -2419,6 +2435,7 @@
       "PreferredOrientation",
       "RenderAtFrom",
       "RenderAtOptions",
+      "ResponsiveDisplaySettings",
       "SplashState",
       "TestStateSnapshot",
       "bootstrap",

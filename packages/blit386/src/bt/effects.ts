@@ -19,7 +19,7 @@ export const effects = {
      * - `tier='pixel'` -> pixel chain (logical resolution).
      * - `tier='display'` -> display chain (output resolution); requires
      *   `drawingBufferSize` in effective hardware settings (`configure()` or
-     *   `defaultConfig()`).
+     *   `defaultConfig()`), so it is not available with `responsiveDisplay`.
      *
      * Effects run in registration order within each tier. The pixel chain runs
      * first, followed by the upscale pass, followed by the display chain. Each

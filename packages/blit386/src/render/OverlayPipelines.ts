@@ -91,6 +91,16 @@ export class OverlayPipelines {
     }
 
     /**
+     * Points every allocated tier at the new logical size, which the renderer has already written into the shared
+     * `displaySize`. Tiers allocated later read it at their own init.
+     */
+    resize(): void {
+        for (const pipeline of this.tiers) {
+            pipeline?.resize(this.displaySize);
+        }
+    }
+
+    /**
      * Returns the overlay bar pipeline, allocating it on first use.
      *
      * @returns Overlay bar pipeline.

@@ -31,6 +31,15 @@ export interface IRenderer {
     init(): Promise<boolean>;
 
     /**
+     * Changes the logical display size between frames (the responsive display mode), keeping the 1:1 drawing buffer:
+     * resizes the canvas and the size-dependent frame targets, and keeps pipelines, effects, textures and the
+     * palette. Only called for a renderer built without a separate drawing-buffer size.
+     *
+     * @param displaySize - New logical display size, in whole pixels within the render limits.
+     */
+    resize(displaySize: Vector2i): void;
+
+    /**
      * Sets the active palette used for all color lookups this frame and beyond.
      *
      * @param palette - Palette to activate.

@@ -99,6 +99,45 @@ you want to react mid-session. The BLIT386 splash already tones itself down on i
 your drawing for you. Screen shake, flashing, and long swooping transitions are the things worth toning down; the game
 itself moving is fine.
 
+## Filling a wide space (blit386 1.10.0+)
+
+For a game that should fill a wide band, an embed, or a window the player resizes, return `responsiveDisplay` from
+`configure()` instead of `displaySize`. The height stays fixed; the width follows the space the canvas sits in, at a
+whole-number pixel scale, so pixels stay crisp:
+
+```js
+configure() {
+    // Always 150 pixels tall; 200 to 640 pixels wide, depending on the space.
+    return { responsiveDisplay: { height: 150, minWidth: 200, maxWidth: 640 } };
+}
+
+async init() {
+    this.layout(BT.displaySize);
+    return true;
+}
+
+// Called after the space changes size (never at start). BT.displaySize already has the new size.
+onDisplayResize(size) {
+    this.layout(size);
+}
+
+layout(size) {
+    this.groundY = size.y - 10;
+    this.scoreX = size.x - 40; // HUD placed from the right edge
+}
+```
+
+The engine resizes its own parts and the pointer mapping. Anything your game worked out from the old size is yours to
+recompute in `onDisplayResize`: positions near the right edge, camera bounds, menus and HUD placed by width, spawn
+ranges. Keep that work in one `layout(size)` method and call it from both `init()` and `onDisplayResize`.
+
+Three rules:
+
+- The element around the canvas needs a fixed height (`height: 300px` or `height: 100dvh` in CSS). Without one, the game
+  does not start and the console says why.
+- Do not also return `displaySize`, `drawingBufferSize`, or `maxCanvasSize`; the game does not start if you do.
+- CRT-style display effects cannot be added in this mode; `BT.effectAdd` throws for one. Pixel effects work.
+
 ## Drawing between two steps
 
 `update()` runs at a fixed speed (60 times a second), but the screen often draws faster than that - 120 or 144 times a

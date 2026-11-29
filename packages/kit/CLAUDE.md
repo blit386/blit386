@@ -77,7 +77,7 @@ here - review in the same pass, not later. Run `/kit-audit` to walk the checklis
 | Kit file | Review when |
 | --- | --- |
 | `content/docs/getting-started.md` | Install/run flow, `npx blit run` / `doctor`, first-edit hot reload |
-| `content/docs/basics.md` | `configure()`, loop timing getters, bootstrap flow, orientation, `loadingAssetsCount`, the splash and its off switch, `BT.isReducedMotionPreferred` / `onReducedMotionChange` |
+| `content/docs/basics.md` | `configure()`, loop timing getters, bootstrap flow, orientation, `loadingAssetsCount`, the splash and its off switch, `BT.isReducedMotionPreferred` / `onReducedMotionChange`, `responsiveDisplay` / `onDisplayResize` |
 | `content/docs/drawing.md` | `BT.clear`, primitives, text APIs |
 | `content/docs/input.md` | `BT.isDown`, edges, keyboard, pointer, gamepad, scroll-capture / touch-action |
 | `content/docs/palette.md` | `paletteCreate`, slots, `Color32`, `Palette.fillBlock`, the two whole-screen fades |
