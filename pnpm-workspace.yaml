@@ -32,6 +32,13 @@ overrides:
   # (packages/website, fumadocs), which the docs site build uses, but `security:audit` covers
   # dev + prod, so it fails CI. 2.1.6 is the patch.
   '@hono/node-server@>=2.0.0 <2.1.6': ^2.1.8
+  # GHSA-ghv9-86vm-4v8m (critical): cross-spawn command injection on Windows when spawning batch
+  # files. Dev-only, reached through eslint, cross-env, and @opencode-ai/sdk, so it never enters a
+  # runtime bundle - but `security:audit` covers dev + prod, so it fails CI. 7.1.0 is the patch.
+  cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
+  # GHSA-37g9-w4hg-h9qr (high): ws. miniflare (wrangler, packages/website deploy tooling) pins
+  # ws to exactly 8.21.0, so a lockfile refresh cannot lift that copy. 8.23.0 is the patch.
+  ws@>=8.0.0 <8.23.0: ^8.23.0
   # @opencode-ai/plugin is a type-only devDependency of packages/kit. It declares
   # effect@4.0.0-beta.83, which trustPolicy rejects, and the published root .d.ts
   # never imports effect. Drop that one edge instead of installing either pin.
@@ -58,6 +65,9 @@ minimumReleaseAge: 10080
 blockExoticSubdeps: true
 strictDepBuilds: true
 minimumReleaseAgeExclude:
+  # Security patch younger than minimumReleaseAge (GHSA-ghv9-86vm-4v8m): delete on or after
+  # 2026-12-06, when 7.1.2 clears the 7-day gate on its own.
+  - cross-spawn@7.1.2
   # Routine tool updates, not security patches: delete every entry on or after 2026-11-19.
   - '@biomejs/biome@2.6.7'
   - '@biomejs/cli-android-arm64@2.6.7'
