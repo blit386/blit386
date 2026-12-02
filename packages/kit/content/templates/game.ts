@@ -9,7 +9,8 @@
 //                 read it, so a test or an AI assistant can check your game as numbers instead of pixels.
 //
 // Other optional hooks you can add later: configure() for screen settings or to turn off the BLIT386
-// splash, onHotReload() to keep state across init() edits while the Vite plugin hot-reloads.
+// splash, onDisplayResize() for a screen that grows and shrinks with the window, onHotReload() to keep state
+// across init() edits while the Vite plugin hot-reloads.
 //
 // We do not write a configure() method, so we get the default screen: 320 by 240 pixels at 60 frames per second.
 // Want to learn more? Read AGENTS.md or the docs/ folder at the top of your game folder.

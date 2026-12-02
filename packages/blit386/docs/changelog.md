@@ -31,6 +31,9 @@ notes, including dependency bumps and CI changes omitted here for brevity.
   as before. See [Responsive display](api-core.md#responsive-display).
 - `@blit386/kit`: the basics guide now covers the responsive display mode, including what a game must recompute in
   `onDisplayResize`.
+- `create-blit386`: the starter game keeps its size-dependent setup in one `layout(size)` method and carries a
+  commented-out responsive-display alternative (`configure()` plus `onDisplayResize`) beside the fixed-size
+  `configure()` example. A new game is still fixed-size until you uncomment it.
 
 ### Fixed
 

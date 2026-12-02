@@ -101,3 +101,24 @@ test('a mouse that moves steers the paddle', async () => {
 
     assert.equal(game.paddlePos.x, 60 - 24);
 });
+
+test('layout() resizes the screen the paddle is kept inside', async () => {
+    const game = await freshGame();
+    game.items = [new Vector2i(495, 20), new Vector2i(505, 20)];
+    game.layout(new Vector2i(500, 150));
+    input.keys.add(BT.BTN_RIGHT);
+
+    assert.deepEqual(
+        game.items.map((item) => item.x),
+        [495],
+        'a block still partly on screen stays; one wholly past the new right edge is dropped',
+    );
+
+    for (let step = 0; step < 200; step++) {
+        game.update();
+    }
+
+    assert.equal(game.screen.x, 500);
+    assert.equal(game.paddlePos.y, 150 - 8 - 6, 'the paddle moves to the new bottom');
+    assert.equal(game.paddlePos.x, 500 - 48, 'the paddle reaches the new right edge and stops there');
+});
