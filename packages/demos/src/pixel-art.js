@@ -68,7 +68,7 @@ import { applyTheme, ui } from './shared/ui.js';
 /** @typedef {import('blit386').Palette} Palette */
 
 // Every color used for drawing gets a numbered slot in the palette, like a numbered paint
-// jar. Slot 0 is always transparent, so our own colors start at 1.
+// jar. Slot 0 is always transparent, so the demo's own colors start at 1.
 const C_BG = 2; // deep gray-blue: fills the screen background
 const C_TAG = 3; // pale blue-white: overlay bar
 
@@ -81,7 +81,7 @@ const C_CHECKER_A = 10; // dynamic: slides between red and yellow
 const C_CHECKER_B = 11; // dynamic: slides between cyan and blue
 
 // HEART_GRID is an 8 by 8 table of small whole numbers. Think of graph paper: each cell
-// is one tiny part of the picture. 0 means "leave empty" (we skip drawing there so the
+// is one tiny part of the picture. 0 means "leave empty" (drawing skips it so the
 // background shows through); 1 and 2 pick palette slots from HEART_PALETTE_MAP below.
 const HEART_GRID = [
     [0, 1, 1, 0, 0, 1, 1, 0],
@@ -99,8 +99,8 @@ const HEART_GRID = [
 // These are palette slot numbers, not Color32 objects; the palette knows the real colors.
 const HEART_PALETTE_MAP = [null, C_HEART_OUTLINE, C_HEART_FILL];
 
-// Looks up the palette slot for a paint code. The grid only holds small numbers we wrote
-// ourselves, not user input, but this is still the one place that checks them: 0 (empty)
+// Looks up the palette slot for a paint code. The grid only holds small numbers written
+// in this file, not user input, but this is still the one place that checks them: 0 (empty)
 // and anything outside the map both come back as null, so callers need just one check.
 function indexFromPaletteMap(paletteMap, code) {
     if (code < 1 || code >= paletteMap.length) {
@@ -129,8 +129,8 @@ class Demo {
     // draw. Building a new one per square would make 64 objects every frame.
     cellRect = new Rect2i();
 
-    // Optional engine settings. We keep the default 320x240 screen, open the overlay from
-    // the start, and show its palette grid at 16 swatches per row so our 32-slot palette
+    // Optional engine settings: keep the default 320x240 screen, open the overlay from
+    // the start, and show its palette grid at 16 swatches per row so the 32-slot palette
     // appears as two neat rows.
     configure() {
         return {
@@ -168,8 +168,8 @@ class Demo {
         this.palette.set(C_CHECKER_B, new Color32(0, 0, 255)); // starts blue
 
         // Install the shared UI theme the captions draw with. It writes 12 colors
-        // starting at the slot we pass - 20 through 31 here, which stays clear of the
-        // artwork colors (2-11) and fills the top of our 32-slot palette exactly. Must
+        // starting at the slot passed in - 20 through 31 here, which stays clear of the
+        // artwork colors (2-11) and fills the top of the 32-slot palette exactly. Must
         // happen before BT.paletteSet().
         this.theme = applyTheme(this.palette, 20);
 
@@ -221,7 +221,7 @@ class Demo {
     // inner `for` walks col = 0, 1, 2... inside that row (left to right). Finish one
     // whole row before moving down, like reading a page.
     //
-    // BT.drawPixel() paints exactly one screen pixel. To make each grid cell bigger we
+    // BT.drawPixel() paints exactly one screen pixel. To make each grid cell bigger,
     // use two more small loops (dx and dy) that stamp a scale-by-scale block of pixels.
     // Another valid way is BT.drawRectFill() with width and height equal to scale: same
     // math, one call per cell.
@@ -238,7 +238,7 @@ class Demo {
 
                 // Ask the helper which palette slot this code means. It answers
                 // null for code 0 ("no ink here") and for any code outside the
-                // map, so this one check is all the guarding we need: skip, and
+                // map, so this one check is all the guarding needed: skip, and
                 // the background stays visible.
                 const paletteIndex = indexFromPaletteMap(paletteMap, code);
 
@@ -305,8 +305,8 @@ class Demo {
                 // and C_CHECKER_B this tick.
                 const fill = (row + col) % 2 === 0 ? C_CHECKER_A : C_CHECKER_B;
 
-                // A Rect2i is (x, y, width, height): a solid rectangle in pixels. We
-                // reuse one rectangle and move it with set() instead of building 64 new
+                // A Rect2i is (x, y, width, height): a solid rectangle in pixels. This
+                // reuses one rectangle and moves it with set() instead of building 64 new
                 // ones every frame.
                 const x = startX + col * cellSize;
                 const y = startY + row * cellSize;

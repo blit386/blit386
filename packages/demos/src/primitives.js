@@ -66,15 +66,15 @@ TRY THIS
 import { bootstrap, BT, Color32, Rect2i, Vector2i } from 'blit386';
 
 // The shared demo UI kit: applyTheme() installs the series' standard UI colors into the
-// palette, and ui.caption() prints the section captions with them. We met the kit in the
+// palette, and ui.caption() prints the section captions with them. The kit is introduced in the
 // Basics demo: https://demos.blit386.dev/basics
 import { applyTheme, ui } from './shared/ui.js';
 
 /** @typedef {import('blit386').Palette} Palette */
 
-// Every color we draw with is registered first in a numbered palette slot. Think of each
+// Every color the demo draws with is registered first in a numbered palette slot. Think of each
 // slot as a labeled jar of paint on a shelf. Slot 0 is always transparent (invisible), so
-// our colors start at 1. Slot 3 is left unused.
+// the demo's colors start at 1. Slot 3 is left unused.
 const C_WHITE = 1; // pure white: the spinning line and the overlay bar
 const C_BG = 2; // dark blue-gray: background and the clearRect erase color
 const C_RED = 4; // red: first rectangle in each row
@@ -107,7 +107,7 @@ class Demo {
     /** @type {Palette | null} */
     palette = null;
 
-    // Optional engine settings. We keep the default 320x240 screen, open the overlay from
+    // Optional engine settings: keep the default 320x240 screen, open the overlay from
     // the start, and show its palette grid with 24 chips per row and 3 visible rows.
     configure() {
         return {
@@ -128,7 +128,7 @@ class Demo {
 
     // Runs once when the demo starts and sets up the palette.
     async init() {
-        // We pick all the colors we need BEFORE drawing anything - like an artist
+        // Pick all the colors needed BEFORE drawing anything - like an artist
         // squeezing paint onto a palette before picking up the brush.
         this.palette = BT.paletteCreate(256);
 
@@ -151,7 +151,7 @@ class Demo {
         }
 
         // Install the shared UI theme. It writes the series' twelve standard UI
-        // colors into high palette slots (240-251), far from our scene slots (1-11)
+        // colors into high palette slots (240-251), far from the scene slots (1-11)
         // and the animated rainbow slots (20-69). The section captions draw with
         // these colors. This must happen BEFORE BT.paletteSet() below so the colors
         // go live with the palette.
@@ -165,7 +165,7 @@ class Demo {
 
     // Runs at a fixed rate, 60 times per second (the engine default). See the Basics demo
     // for the full explanation: https://demos.blit386.dev/basics
-    // We count ticks AND pre-compute the rainbow pixel colors here so
+    // Count ticks AND pre-compute the rainbow pixel colors here so
     // render() stays fast.
     update() {
         // Add 1 each time update() runs. animTicks counts update ticks, not screen
@@ -173,7 +173,7 @@ class Demo {
         this.animTicks++;
 
         // Pre-compute the rainbow pixel colors. Each pixel gets a different hue, and the
-        // whole rainbow shifts forward by animTicks so it cycles over time. We do the
+        // whole rainbow shifts forward by animTicks so it cycles over time. Do the
         // color math here and store the result in the palette, so render() can just say
         // "use slot 20", "use slot 21", and so on. This keeps ALL color math out of
         // render() - the "palette animation" technique.
@@ -210,7 +210,7 @@ class Demo {
         this.renderCombined();
     }
 
-    // Shows BT.drawPixel(): one colored dot. We scatter fifty dots, each in a different
+    // Shows BT.drawPixel(): one colored dot. It scatters fifty dots, each in a different
     // rainbow color. The colors shift over time because update() rotates them each tick.
     renderPixel() {
         const anchor = new Vector2i(10, 7);
@@ -220,8 +220,8 @@ class Demo {
         ui.caption(anchor.x, anchor.y, 'Pixels');
 
         // Draw the dots scattered across a small area. Their colors were already
-        // computed in update() and stored in palette slots 20-69, so here we only
-        // pass slot numbers.
+        // computed in update() and stored in palette slots 20-69, so this loop only
+        // passes slot numbers.
         for (let i = 0; i < PIXEL_COUNT; i++) {
             // A formula spreads the dots out so they do not all overlap. Multiplying by
             // 13 and 7 scatters them without an obvious pattern; % 60 and % 20 keep them
@@ -311,8 +311,8 @@ class Demo {
         BT.drawRectFill(new Rect2i(slideX, anchor.y + 15, 20, 20), C_YELLOW);
     }
 
-    // Shows BT.clearRect(): erases a rectangle back to one color. We draw a grid of
-    // steel-blue squares, then erase a moving rectangular chunk, which shows the
+    // Shows BT.clearRect(): erases a rectangle back to one color. It draws a grid of
+    // steel-blue squares, then erases a moving rectangular chunk, which shows the
     // background color underneath. Like drawRect(), it takes the rectangle first and the
     // slot second - it just paints over instead of drawing an outline or fill.
     renderClearRect() {

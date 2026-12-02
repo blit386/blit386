@@ -238,7 +238,7 @@ class Demo {
     /** @type {Palette | null} */
     night = null;
 
-    // Which phase of the day/night cycle we are in - a key of PHASE_TRANSITIONS.
+    // Which phase of the day/night cycle is current - a key of PHASE_TRANSITIONS.
     phase = 'day';
 
     // Tick when the current phase started.

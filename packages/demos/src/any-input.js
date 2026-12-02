@@ -98,7 +98,7 @@ const REPEAT_MIN = 1;
 const REPEAT_MAX = 30;
 const REPEAT_DEFAULT = 10;
 
-// The one specific key we compare against "any key". KeyboardEvent.code strings name the
+// The one specific key compared against "any key". KeyboardEvent.code strings name the
 // physical key, so this is the A key on any keyboard layout.
 const WATCHED_KEY = 'KeyA';
 
@@ -151,7 +151,7 @@ class Demo {
     /** @type {ReturnType<typeof applyTheme> | null} */
     theme = null;
 
-    // Which screen of the little gate game we are on.
+    // Which screen of the little gate game is showing.
     stage = STAGE_TITLE;
 
     // Key presses so far in the play stage.
@@ -337,7 +337,7 @@ class Demo {
         ui.kv('Hits', `${this.playHits}/${HITS_TO_FINISH}`);
         ui.kv('Overlap', this.overlapPresses);
 
-        // The last row depends on where we are: a touch warning, or a hint for the stage.
+        // The last row depends on the situation: a touch warning, or a hint for the stage.
         if (ui.hasTouch()) {
             // Touch screens have no keyboard, so say so instead of staying silent.
             ui.label('Needs a keyboard', { color: 'warm' });

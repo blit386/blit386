@@ -138,7 +138,8 @@ never just restating it.
 - Use analogies where they help ("like looking through a window" for camera offset)
 - Never assume the reader knows what a function does from its name
 - Short sentences. No jargon unless you explain it immediately
-- Reference earlier demos when a concept was already covered: "We learned about X in the Basics demo:
+- Write in the imperative, or address the reader as "you". Never "we", "our" or "let's"
+- Reference earlier demos when a concept was already covered: "See the Basics demo for X:
   <https://demos.blit386.dev/basics>"
 
 Do this:

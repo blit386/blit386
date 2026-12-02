@@ -50,7 +50,7 @@ TRY THIS
 //   - Vector2i: a 2D point using whole numbers (x, y) - here, where the text goes.
 import { bootstrap, BT, Color32, Vector2i } from 'blit386';
 
-// Palette slots. Slot 0 is always transparent, so our colors start at 1.
+// Palette slots. Slot 0 is always transparent, so your colors start at 1.
 const C_BG = 1;
 const C_TEXT = 2;
 
@@ -99,5 +99,5 @@ class Demo {
 }
 
 // Hand the Demo class to the engine. bootstrap() creates the canvas, calls init(), and
-// starts calling update() and render() for us.
+// starts calling update() and render() for you.
 bootstrap(Demo);

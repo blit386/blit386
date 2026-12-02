@@ -102,8 +102,8 @@ const NEAR_COUNT = 10;
 // Near stars are drawn as a small solid square this many pixels wide and tall.
 const NEAR_STAR_SIZE = 2;
 
-// Where in the palette we start registering individual star colors. Each star gets its
-// own slot so brightness variety is preserved exactly. We have 30 + 20 + 10 = 60 stars,
+// Where in the palette to start registering individual star colors. Each star gets its
+// own slot so brightness variety is preserved exactly. There are 30 + 20 + 10 = 60 stars,
 // using slots 10 to 69.
 const SLOT_START = 10;
 
@@ -130,8 +130,8 @@ class Demo {
     mediumLayer = [];
     nearLayer = [];
 
-    // Shooting star: not an array - only one at a time, or none. When active is false, we
-    // ignore the numbers until we spawn again. prevHeadX/prevHeadY remember the head
+    // Shooting star: not an array - only one at a time, or none. When active is false,
+    // the numbers are ignored until the next spawn. prevHeadX/prevHeadY remember the head
     // position at the START of the most recent update() tick, before this tick's
     // movement. render() blends between them and headX/headY using BT.renderAlpha so the
     // streak glides smoothly between ticks instead of hopping in 14-pixel jumps.
@@ -198,7 +198,7 @@ class Demo {
         this.mediumLayer = this.createLayerData(MEDIUM_COUNT, 0.8, 1.2, 150, 200);
         this.nearLayer = this.createLayerData(NEAR_COUNT, 1.5, 2.5, 220, 255);
 
-        // Step 3: register each star's color in the palette. We walk all three layers in
+        // Step 3: register each star's color in the palette. Walk all three layers in
         // one pass, giving each star its own slot number. new Color32(b, b, b) makes a
         // neutral gray: equal red, green, and blue.
         let slot = SLOT_START;
@@ -392,7 +392,7 @@ class Demo {
         const hx = Math.floor(this.streak.prevHeadX + (this.streak.headX - this.streak.prevHeadX) * alpha);
         const hy = Math.floor(this.streak.prevHeadY + (this.streak.headY - this.streak.prevHeadY) * alpha);
 
-        // The tail sits to the right and a little up because we move left and down.
+        // The tail sits to the right and a little up because the streak moves left and down.
         const tailX = hx + 14;
         const tailY = hy - 4;
 
@@ -426,7 +426,7 @@ class Demo {
     }
 
     // Explains the three layers with the shared UI kit (drawn last so the text stays
-    // readable). We skip ui.panel() on purpose: without it the group is just floating
+    // readable). It skips ui.panel() on purpose: without it the group is just floating
     // text, which keeps the sky visible behind the caption instead of covering it with a
     // box.
     drawLabels() {

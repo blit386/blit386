@@ -32,7 +32,7 @@ async function canvasToImage(canvas) {
     const url = URL.createObjectURL(blob);
 
     try {
-        // Image loading is callback-based, so we wrap it in a Promise:
+        // Image loading is callback-based, so wrap it in a Promise:
         // resolve when the image finishes loading, reject if it fails.
         return await new Promise((resolve, reject) => {
             const img = new Image();

@@ -165,8 +165,8 @@ const C_FIRE_BASE = 30;
 // Water gradient: slots 50-57 (8 slots).
 const C_WATER_BASE = 50;
 
-// Fills a run of palette slots with a smooth gradient. For each slot we compute
-// t = i / (count - 1): think of t as "how far along the gradient are we?" - the first
+// Fills a run of palette slots with a smooth gradient. For each slot, compute
+// t = i / (count - 1): think of t as "how far along the gradient is this slot?" - the first
 // slot gets t = 0 (the start), the last slot gets t = 1 (the end), and the slots between
 // get evenly spaced fractions like 0.25 or 0.5 (exactly halfway). The `colorAt` callback
 // turns that fraction into the actual Color32 for the slot, so each gradient only has to
@@ -188,7 +188,7 @@ class Demo {
     // theme.bg, theme.dim, and friends are palette indices ready for BT draw calls.
     theme = null;
 
-    // Tick of the last swap, so we know when the next one is due.
+    // Tick of the last swap, so the demo knows when the next one is due.
     lastSwapTick = 0;
 
     // How many swaps have happened so far. The next pair is picked from it.

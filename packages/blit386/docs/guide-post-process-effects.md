@@ -293,8 +293,8 @@ Single-pass 5×5 box blur (25 taps) mixed with the original color.
     glow: { type: 'number', default: '0.18', description: 'Mix factor between original sample and blurred neighbors' },
   }} />
 
-A future optimization would be a two-pass separable Gaussian (5+5 = 10 taps); we will revisit when GPU perf tests demand
-it.
+A future optimization would be a two-pass separable Gaussian (5+5 = 10 taps); I will revisit it when GPU perf tests
+demand it.
 
 ## Presets
 
@@ -444,7 +444,7 @@ codebase derive from the same shader.
 
 The glitch / flicker / roll-line / chromatic-aberration extensions and the uniform set the pre-decomposition
 `PipBoyEffect` replicated come from a community PipBoy fork written for p5.js's `createFilterShader`. The fork's source
-URL and author are unknown to us at the time of writing, and no license has been confirmed - the only header it carried
+URL and author are unknown to me at the time of writing, and no license has been confirmed - the only header it carried
 was a Fallout-themed "RobCo Industries (Unlicensed Wasteland Fork)" comment, which is character flavour rather than a
 license grant. Treat the upstream provenance as unverified; do not assume permissive rights for the borrowed extensions
 until the upstream source and license have been identified.

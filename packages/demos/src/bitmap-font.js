@@ -218,7 +218,7 @@ class Demo {
         // character's "advance" - how many pixels the font says to move before the next
         // letter. PragmataPro is monospaced, so every step is 7 here; a proportional font
         // would give each letter its own step, and this loop would still work. If a
-        // character has no glyph, we fall back to 7 pixels.
+        // character has no glyph, fall back to 7 pixels.
         let charX = RAINBOW_ORIGIN_X;
 
         for (const char of RAINBOW_TEXT) {
@@ -303,7 +303,7 @@ class Demo {
         // section.
         y += systemLineHeight + 4;
 
-        // Draw each section in order, updating y as we go so nothing overlaps.
+        // Draw each section in order, updating y along the way so nothing overlaps.
         y = this.renderColoredText(y, bitmapLineHeight);
         y = this.renderRainbowText(y, bitmapLineHeight);
         y = this.renderPulsingText(y, bitmapLineHeight);
@@ -352,7 +352,7 @@ class Demo {
         // init() worked out from the font's advances.
         for (let i = 0; i < RAINBOW_TEXT.length; i++) {
             // The offset for character i is C_RAINBOW_BASE + i - 1, because offset N
-            // draws slot 1 + N and we want slot C_RAINBOW_BASE + i.
+            // draws slot 1 + N and the target is slot C_RAINBOW_BASE + i.
             BT.printFont(this.font, this.textPos.set(this.rainbowX[i], y), RAINBOW_TEXT[i], C_RAINBOW_BASE - 1 + i);
         }
 

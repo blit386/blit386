@@ -206,7 +206,7 @@ class UiInput {
         // the mailbox and waits for the widget to pick it up during the next render.
         this.watchedKeys.forEach(this.watchVisitor);
 
-        // Track per-slot pointer state and derive our own per-tick press/release edges from
+        // Track per-slot pointer state and derive its own per-tick press/release edges from
         // the held level, which is safe to read on every tick.
         for (let slot = 0; slot < POINTER_SLOTS; slot++) {
             const rec = this.tickPointer[slot];
@@ -216,7 +216,7 @@ class UiInput {
             rec.released = !down && rec.wasDown;
             rec.down = down;
 
-            // While the pointer is down we keep its latest position. On release the engine
+            // While the pointer is down, keep its latest position. On release the engine
             // may already report the slot as inactive, so the last stored position doubles
             // as the release position (used by the swipe recognizer).
             if (down) {
@@ -235,7 +235,7 @@ class UiInput {
             rec.wasDown = down;
         }
 
-        // Slots 1-3 are touch contacts; seeing one means we are on a touch device.
+        // Slots 1-3 are touch contacts; seeing one means this is a touch device.
         this.touchSeen ||= BT.isPointerActive(1) || BT.isPointerActive(2) || BT.isPointerActive(3);
 
         this.tickCount++;

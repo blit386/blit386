@@ -123,7 +123,7 @@ const PANEL_PAD = 9;
 // Half the length of each cursor crosshair arm, in pixels.
 const CURSOR_ARM = 5;
 
-// Multi-touch and mouse paint demo. The "canvas" we paint onto is a flat array of palette
+// Multi-touch and mouse paint demo. The "canvas" strokes paint onto is a flat array of palette
 // indices, one entry per display pixel. Each frame, render() copies that array onto the
 // screen as thin filled rectangles so strokes persist between frames. Stroke input comes
 // from checking BT.isPointerActive() / BT.isDown() / BT.pointerPos() on each of the four
@@ -133,7 +133,7 @@ class Demo {
     palette = null;
 
     // Palette slot map for the shared UI theme, filled in by applyTheme() in init().
-    // Gives us named slots like this.theme.bg for our own drawing.
+    // Gives named slots like this.theme.bg for the demo's own drawing.
     theme = null;
 
     // Painting layer: one palette index per display pixel. 0 means "blank" (the
@@ -162,7 +162,7 @@ class Demo {
     lastPosX = [0, 0, 0, 0];
     lastPosY = [0, 0, 0, 0];
 
-    // True while we should be painting from this slot. For the mouse this is
+    // True while this slot should be painting. For the mouse this is
     // BTN_POINTER_A held. For touch this is "slot is active" (contact down).
     painting = [false, false, false, false];
 
@@ -232,14 +232,14 @@ class Demo {
 
     // Per-tick: read input from each slot and write strokes into the layer.
     update() {
-        // Let the UI kit do its per-tick housekeeping (touch tracking) before we read any
-        // input ourselves. Always the first line of update().
+        // Let the UI kit do its per-tick housekeeping (touch tracking) before the demo reads any
+        // input itself. Always the first line of update().
         ui.tick();
 
         // Mouse shortcuts: right-click (button B) clears the canvas and middle-click
         // (button C) cycles the brush size. The Clear and Brush buttons in the kit panel
         // (see renderPanel()) call the exact same helper methods, so mouse and touch
-        // users get identical features. We use isPressed (an edge) so a single click
+        // users get identical features. Use isPressed (an edge) so a single click
         // triggers exactly once.
         if (BT.isPressed(BT.BTN_POINTER_B, 0)) {
             this.clearCanvas();
@@ -372,7 +372,7 @@ class Demo {
     // Copies the persistent paint layer onto the screen. Pixels with palette index 0 are
     // skipped so the background color shows through. Drawing one pixel at a time would
     // use up the engine's per-frame drawing budget once a lot of the canvas is painted.
-    // Instead we walk each row and draw every run of same-colored pixels as ONE thin
+    // Instead, walk each row and draw every run of same-colored pixels as ONE thin
     // rectangle, which costs the same no matter how long the run is.
     renderLayer() {
         for (let y = 0; y < DISPLAY_H; y++) {
@@ -460,7 +460,7 @@ class Demo {
 
         // The Brush button cycles the size - the touch equivalent of the middle-click
         // shortcut in update(). Its label changes with the brush, and the kit normally
-        // recognizes a widget by its label, so we give it a stable id to keep it the
+        // recognizes a widget by its label, so give it a stable id to keep it the
         // "same" button across frames.
         if (ui.button(`Brush: ${name}`, { id: 'brush', width: buttonW })) {
             this.cycleBrush();

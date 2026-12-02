@@ -97,21 +97,21 @@ TRY THIS
 import { bootstrap, BT, Color32, SpriteSheet, Vector2i } from 'blit386';
 
 // The shared demo UI kit. Every demo in this series uses it for on-screen text and panels
-// so they all look the same. applyTheme() installs the kit's colors into our palette, and
+// so they all look the same. applyTheme() installs the kit's colors into the palette, and
 // ui.* draws things like the hint label in the top-left corner.
 import { applyTheme, ui, UI_ANCHORS } from './shared/ui.js';
 
-// These @typedef lines tell code editors what we mean by Palette and Rect2i, two engine
-// types we use but never import. They do not change how the demo runs.
+// These @typedef lines tell code editors what Palette and Rect2i are - two engine
+// types this demo uses but never imports. They do not change how the demo runs.
 /** @typedef {import('blit386').Palette} Palette */
 /** @typedef {import('blit386').Rect2i} Rect2i */
 
 // BLIT386 uses a "palette": a numbered list of colors you choose BEFORE drawing. Think of
 // an artist squeezing paints onto a tray before starting a painting. Each color gets a
-// number (an "index"), and when we draw we say "use color number 1" instead of spelling
+// number (an "index"), and when you draw you say "use color number 1" instead of spelling
 // out the color every time.
 //
-// Index 0 is always transparent (completely invisible). Our own colors start at 1.
+// Index 0 is always transparent (completely invisible). The demo's own colors start at 1.
 const C_BG = 1; // almost-black with a faint green tint: the screen background
 const C_OVERLAY_BAR = 2; // slightly lighter bar behind the overlay text
 const C_OVERLAY_GREEN = 3; // bright green for the position row in the overlay
@@ -119,7 +119,7 @@ const C_OVERLAY_AMBER = 4; // amber (warm yellow) for the bounce count in the ov
 const C_OVERLAY_ERROR = 5; // red the timing chart uses when a frame is badly late
 
 // Where the sprite's own colors begin in the palette. Slots 1-5 hold the background and
-// overlay colors. Starting the sprite at 10 leaves slots 6-9 free, so we could add more
+// overlay colors. Starting the sprite at 10 leaves slots 6-9 free, so you could add more
 // scene colors later without renumbering the sprite slots.
 const SPRITE_BASE = 10;
 
@@ -139,7 +139,7 @@ const SPRITE_URL = '/sprites/logo-1.png';
 //
 //   2. init() - called once after the renderer is ready. This is where you load
 //      images, set up colors, and pick starting positions. It is "async" because
-//      loading files takes time and we need to wait for them to finish, like waiting
+//      loading files takes time and the demo needs to wait for them to finish, like waiting
 //      for a web page to load.
 //
 //   3. update() - called at the targetFPS rate (30 per second in this demo). This is
@@ -181,22 +181,22 @@ class Demo {
     // it going up.
     bounces = 0;
 
-    // "palette" holds the list of colors the engine draws with. We create it in init().
+    // "palette" holds the list of colors the engine draws with. init() creates it.
     /** @type {Palette | null} */
     palette = null;
 
-    // "spriteSheet" is the loaded image we draw. It stays null until init() finishes
+    // "spriteSheet" is the loaded image to draw. It stays null until init() finishes
     // loading the PNG.
     /** @type {SpriteSheet | null} */
     spriteSheet = null;
 
     // "spriteRect" tells the engine WHICH rectangular piece of the image to draw. A
-    // sprite sheet can hold many sprites in one big picture. Our PNG holds just one, so
+    // sprite sheet can hold many sprites in one big picture. This demo's PNG holds just one, so
     // the rectangle covers the whole image.
     /** @type {Rect2i | null} */
     spriteRect = null;
 
-    // Reused every frame for the engine overlay (position and bounces). We keep one
+    // Reused every frame for the engine overlay (position and bounces). Keep one
     // array and rewrite the text strings in place, so no new objects are created on
     // every screen refresh.
     overlayRowData = [
@@ -209,7 +209,7 @@ class Demo {
     // drawing buffer); it only slows update() down and turns on helpful overlay
     // tools for learning.
     configure() {
-        // We only change the settings listed below. Everything else comes from
+        // Change only the settings listed below. Everything else comes from
         // the engine's defaultConfig().
         return {
             // How often update() should run. 30 times per second is slower than the
@@ -233,7 +233,7 @@ class Demo {
             overlayTimingChartHeight: 32,
 
             // Which palette slots the overlay bars use: the top rows, the bottom strip,
-            // and the bar behind our custom rows.
+            // and the bar behind the custom rows.
             overlayStyle: {
                 barPaletteIndex: C_OVERLAY_BAR,
                 textPaletteIndex: C_OVERLAY_GREEN,
@@ -241,7 +241,7 @@ class Demo {
             },
 
             // Colors for the timing chart: green for update, amber for render, amber
-            // again for "a bit late", red for "badly late", and green for our H/V tags.
+            // again for "a bit late", red for "badly late", and green for the H/V tags.
             overlayTimingChartStyle: {
                 updateBarPaletteIndex: C_OVERLAY_GREEN,
                 renderBarPaletteIndex: C_OVERLAY_AMBER,
@@ -255,7 +255,7 @@ class Demo {
     // Called once after the renderer is ready, with the settings from configure() merged
     // over the engine defaults. Sets up the palette, loads the sprite, and centers it.
     //
-    // The "async" keyword lets us use "await" inside this method. "await" pauses until
+    // The "async" keyword lets you use "await" inside this method. "await" pauses until
     // something slow finishes (like loading an image from the server) and then continues
     // with the result. Returns true when everything is ready; returning false would tell
     // the engine that something went wrong.
@@ -293,24 +293,24 @@ class Demo {
         // many games, but file order means the slots match the PNG layout if you peek at
         // the overlay palette grid.
         //
-        // We "await" because reading the PNG takes a moment.
+        // Use "await" because reading the PNG takes a moment.
         const indexed = await SpriteSheet.loadIndexed(SPRITE_URL, this.palette, SPRITE_BASE, { sort: 'none' });
         this.spriteSheet = indexed.sheet;
         this.spriteRect = indexed.srcRect;
 
         // Step 3: install the shared UI theme. applyTheme() writes the series' twelve
-        // standard UI colors into high palette slots (240-251 by default, far from our
+        // standard UI colors into high palette slots (240-251 by default, far from the
         // low scene slots), so the kit's hint label in render() has colors to draw with.
         // It must run BEFORE BT.paletteSet() below so those colors go live with the
         // palette. (It also returns a map of slot names, which this demo does not need.)
         applyTheme(this.palette);
 
         // Step 4: activate the palette. This tells the engine "use this palette from now
-        // on." We do it AFTER adding the sprite and UI colors so they are all included.
+        // on." Do it AFTER adding the sprite and UI colors so they are all included.
         BT.paletteSet(this.palette);
 
         // Step 5: remember the sprite's pixel size. The sheet exposes its dimensions
-        // through .size; we copy them into our own vector so the bounce checks use the
+        // through .size; copy them into the demo's own vector so the bounce checks use the
         // real image size, not the 16x16 guess from above.
         this.size = new Vector2i(this.spriteSheet.size.x, this.spriteSheet.size.y);
 
@@ -337,7 +337,7 @@ class Demo {
     // scores. Never draw anything here - that belongs in render().
     //
     // update() may run 0 to 8 times between screen refreshes:
-    //   - Usually about 30 times per second (our targetFPS). On a 60 Hz monitor that is
+    //   - Usually about 30 times per second (this demo's targetFPS). On a 60 Hz monitor that is
     //     one update for every two screen refreshes.
     //   - If the computer is slow, it runs several times in a row to catch up.
     //   - If you switch to another browser tab, it pauses completely.
@@ -357,10 +357,10 @@ class Demo {
         this.pos = this.pos.add(this.speed);
 
         // Wall test for left and right. pos is the sprite's TOP-LEFT corner, so its right
-        // edge is at pos.x + size.x. We compare against displaySize.x - size.x: the
+        // edge is at pos.x + size.x. Compare against displaySize.x - size.x: the
         // farthest right the corner may go while the whole sprite still fits on screen.
         //
-        // We only flip the speed here - we do not push the sprite back. With a speed of 1
+        // Only flip the speed here - do not push the sprite back. With a speed of 1
         // the corner lands exactly on the edge, and the speed flips on that same tick. A
         // faster speed could step past the edge before it flips; for a simple bounce like
         // this one, that is fine.
@@ -411,9 +411,9 @@ class Demo {
     //
     // THE FIX: BT.renderAlpha. Think of a movie: update() ticks are the film frames (one
     // every two screen refreshes here), and render() is a projector that can run faster
-    // than the film advances. BT.renderAlpha says how far along we are between the last
+    // than the film advances. BT.renderAlpha says how far along render() is between the last
     // film frame and the next one: a fraction from 0 (the last update() just finished) up
-    // to just under 1 (the next update() is about to happen). We use it to blend prevPos
+    // to just under 1 (the next update() is about to happen). Use it to blend prevPos
     // (where the sprite WAS) toward pos (where it IS), so every render() draws the sprite
     // at its true in-between position.
     render() {
@@ -431,7 +431,7 @@ class Demo {
         // Draw the bouncing sprite at its smoothed position. BT.drawSprite takes (sheet,
         // sourceRect, destinationPosition, paletteOffset):
         //   - sheet: the loaded image to draw from.
-        //   - sourceRect: WHICH part of the image to draw. Our sprite fills the whole
+        //   - sourceRect: WHICH part of the image to draw. This sprite fills the whole
         //     image, so spriteRect is the full image bounds.
         //   - destinationPosition: WHERE on screen to draw it (the top-left corner).
         //   - paletteOffset: a number added to every pixel's palette index. 0 keeps the
@@ -451,8 +451,8 @@ class Demo {
         ui.end();
 
         // The live stats (position, bounce count) come from overlayRows() in the engine
-        // overlay. The overlay also shows FPS, the backend, and this demo's title, so we
-        // do not duplicate those here.
+        // overlay. The overlay also shows FPS, the backend, and this demo's title, so do
+        // not duplicate those here.
     }
 
     // Optional hook: feeds extra text rows into the engine overlay (not the game canvas).
@@ -461,7 +461,7 @@ class Demo {
     // chart, palette grid, and these custom rows. Toggle it with the backquote key or by
     // clicking or tapping the symbol in the bottom-left corner. The engine calls this
     // once per frame while the overlay is open. Each row is plain text plus a palette
-    // index for its color. We reuse overlayRowData every frame and only rewrite the
+    // index for its color. Reuse overlayRowData every frame and only rewrite the
     // strings - no new arrays.
     overlayRows() {
         this.overlayRowData[0].leftText = `Position (${this.pos.x}, ${this.pos.y})`;

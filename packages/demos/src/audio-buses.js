@@ -298,7 +298,7 @@ class Demo {
     // One bus's panel at column `x`: what the bus carries, a volume slider, and a mute
     // checkbox. `row` is a BUSES entry.
     //
-    // The engine itself is the single source of truth here - every frame we read the
+    // The engine itself is the single source of truth here - every frame, read the
     // current volume and mute state back from the audio system, show them, and only write
     // a new value when the widget reports a change. That way the UI can never drift out
     // of sync with what the engine is actually doing (for example during the alert duck).

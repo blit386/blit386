@@ -78,7 +78,7 @@ to its software renderer elsewhere.
         Vector2i,
       } from 'https://cdn.jsdelivr.net/npm/blit386@1.9.2/dist/blit386.js';
 
-      // Color slot numbers. Slot 0 is always transparent, so we start at 1.
+      // Color slot numbers. Slot 0 is always transparent, so start at 1.
       const COLOR_BACKGROUND = 1;
       const COLOR_PADDLE = 2;
       const COLOR_ITEM = 3;

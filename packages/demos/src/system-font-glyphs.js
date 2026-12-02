@@ -128,17 +128,17 @@ function hitTestGlyphCell(localX, localY, glyphCount) {
         return -1;
     }
 
-    // Dividing by the pitch and rounding down tells which column and row we landed in,
+    // Dividing by the pitch and rounding down tells which column and row the pointer landed in,
     // like working out which square of a checkerboard a finger is over.
     const col = Math.floor(localX / CELL_PITCH);
     const row = Math.floor(localY / CELL_PITCH);
 
-    // A column past the last one means we are off the right edge of the grid.
+    // A column past the last one means the pointer is off the right edge of the grid.
     if (col >= GRID_COLS) {
         return -1;
     }
 
-    // How far into this column's pitch did we land? Past CELL_SIZE means the pointer is
+    // How far into this column's pitch did the pointer land? Past CELL_SIZE means the pointer is
     // in the gap between two cells, not on a cell. Then the same check for the row.
     if (localX - col * CELL_PITCH >= CELL_SIZE) {
         return -1;
@@ -226,7 +226,7 @@ class Demo {
         BT.paletteSet(this.palette);
 
         // BT.systemFont hands back the exact BitmapFont object BT.systemPrint() draws
-        // with - a real object we can ask questions of. codePoints is the point of this
+        // with - a real object you can ask questions of. codePoints is the point of this
         // demo: it lists every Unicode character the font can draw, live, so the grid
         // stays accurate even if the font's glyph set changes later.
         this.font = BT.systemFont;
@@ -286,7 +286,7 @@ class Demo {
         const index = hitTestGlyphCell(pos.x - this.gridOriginX, pos.y - GRID_ORIGIN_Y, this.codePoints.length);
 
         if (index !== -1) {
-            // `void` tells readers (and linters) we are deliberately not waiting for this
+            // `void` tells readers (and linters) that the code is deliberately not waiting for this
             // promise before update() moves on - copyGlyph() updates copyStatus itself
             // once the clipboard write settles.
             void this.copyGlyph(index);
@@ -387,7 +387,7 @@ class Demo {
 
     // Draws every glyph cell: a kit button face (lighter under the pointer, with a
     // colored rim right after a copy) and the glyph itself via BT.printFont() with the
-    // font BT.systemFont handed us. `hoveredIndex` is the cell under the pointer, or -1.
+    // font BT.systemFont handed back. `hoveredIndex` is the cell under the pointer, or -1.
     drawGrid(hoveredIndex) {
         for (let index = 0; index < this.codePoints.length; index++) {
             const col = index % GRID_COLS;

@@ -653,7 +653,7 @@ class Demo {
     // top. Any young particle overlapping an old one simply paints over it, which is the
     // correct layering, and no sort of the particle array is needed.
     renderParticles() {
-        // How far we are between the last physics tick and the next (renderSparks()
+        // How far along it is between the last physics tick and the next (renderSparks()
         // below explains the blend). Both passes use the same fraction.
         const alpha = BT.renderAlpha;
 
@@ -722,7 +722,7 @@ class Demo {
     // Drawing larger shapes first and smaller shapes on top is how layered "glow" effects
     // are built without any blending or transparency.
     renderSparks() {
-        // How far we are, right now, between the last completed physics tick and the next
+        // How far along it is, right now, between the last completed physics tick and the next
         // one (0 = just completed, just under 1 = next tick about to happen). Blending
         // prevX/prevY toward x/y by this fraction gives each spark's position at this
         // render moment instead of only its last-tick position.

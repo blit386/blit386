@@ -73,7 +73,7 @@ import { applyTheme, ui, UI_ANCHORS } from './shared/ui.js';
 /** @typedef {import('blit386').Palette} Palette */
 
 // Every color used for drawing lives in a numbered palette slot. Slot 0 is always
-// transparent, so our own colors start at 1.
+// transparent, so your own colors start at 1.
 const C_WHITE = 1; // pure white: the overlay bar color (see configure())
 const C_BG = 2; // dark blue-navy: fills the screen each frame
 const C_RED_TEXT = 3; // soft red: "Red Text" sample line
@@ -126,7 +126,7 @@ class Demo {
     // before each use, so drawing builds no new Vector2i objects every frame.
     textPos = new Vector2i();
 
-    // Optional engine settings. We keep the default 320x240 screen, open the overlay from
+    // Optional engine settings. Keep the default 320x240 screen, open the overlay from
     // the start, and show its palette grid with 32 swatches per row and two visible rows.
     configure() {
         return {
@@ -147,7 +147,7 @@ class Demo {
     // Sets up the palette. Unlike the Bitmap Font demo there is no font to load:
     // BT.systemPrint() needs nothing. Returns true when ready.
     async init() {
-        // Create the palette first. We pick every color before drawing anything, like an
+        // Create the palette first. Pick every color before drawing anything, like an
         // artist mixing paint before touching the canvas.
         this.palette = BT.paletteCreate(256);
 
@@ -161,7 +161,7 @@ class Demo {
         this.palette.set(C_GRAY_TEXT, new Color32(200, 200, 200)); // light gray
 
         // Measure the built-in system font once. systemPrintMeasure() returns a Vector2i
-        // (width, height); the font is monospace, so one 'M' tells us the width of every
+        // (width, height); the font is monospace, so one 'M' gives the width of every
         // character (6 pixels; the height is 14).
         const glyphSize = BT.systemPrintMeasure('M');
         this.lineHeight = glyphSize.y;
@@ -210,7 +210,7 @@ class Demo {
         this.palette.set(C_PULSE, new Color32(100, 100, 255, Math.floor(pulse * 255)));
 
         // The rainbow: each character gets a hue based on its x position and the current
-        // time. We read the same x positions renderRainbowText() draws at (worked out in
+        // time. Read the same x positions renderRainbowText() draws at (worked out in
         // init()), so the hue scroll lines up with the pixels on screen.
         for (let i = 0; i < RAINBOW_TEXT.length; i++) {
             // hue is a position on the color wheel: 0 is red, 120 green, 240 blue, and

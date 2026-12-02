@@ -557,7 +557,7 @@ class Demo {
     renderTween() {
         ui.caption(RIGHT_X, 8, 'Open from 0x0', { color: 'dim' });
 
-        // How far into the animation are we? Count ticks since the start, and wrap around
+        // How far into the animation is it? Count ticks since the start, and wrap around
         // so it loops.
         const elapsed = (BT.ticks - this.tweenStart) % TWEEN_CYCLE_TICKS;
 

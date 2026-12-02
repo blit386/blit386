@@ -290,7 +290,7 @@ class Demo {
     // Palette slots of the shared UI colors, filled by applyTheme() in init().
     theme = null;
 
-    // Where we are in the fade-in / hold / fade-out / hold cycle.
+    // Where the demo is in the fade-in / hold / fade-out / hold cycle.
     phase = 'dark';
 
     // The tick the current step of the cycle started on.
@@ -481,7 +481,7 @@ class Demo {
         return this.overlayRowData;
     }
 
-    // A readable name for the step of the cycle we are in.
+    // A readable name for the current step of the cycle.
     getPhaseLabel() {
         return PHASE_LABELS[this.phase];
     }

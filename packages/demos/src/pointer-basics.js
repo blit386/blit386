@@ -87,7 +87,7 @@ import {
 const C_CROSSHAIR = 1; // white crosshair that follows the pointer
 const C_TRAIL = 2; // cyan trail line behind the crosshair
 
-// Number of past positions remembered for the cursor trail. Each tick we shift in the
+// Number of past positions remembered for the cursor trail. Each tick, shift in the
 // latest position and draw a line through all of them.
 const TRAIL_LENGTH = 24;
 
@@ -121,7 +121,7 @@ class Demo {
     // in init(); used for the screen clear.
     theme = null;
 
-    // Recent positions, oldest first. Each tick we push the current position and drop the
+    // Recent positions, oldest first. Each tick, push the current position and drop the
     // oldest, so the trail shows the cursor's recent path. Each entry is [x, y].
     trail = [];
 
@@ -163,7 +163,7 @@ class Demo {
         this.palette.set(C_CROSSHAIR, new Color32(255, 255, 255));
         this.palette.set(C_TRAIL, new Color32(80, 200, 255));
 
-        // Install the shared UI colors (slots 240-251) and keep the slot map so we can
+        // Install the shared UI colors (slots 240-251) and keep the slot map so the demo can
         // clear with the theme background and reuse the dim text color for the hint.
         this.theme = applyTheme(this.palette);
 

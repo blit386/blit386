@@ -163,11 +163,11 @@ class Demo {
     /** @type {Palette | null} */
     palette = null;
 
-    // Slot map for the shared UI kit theme, filled in init() by applyTheme(). It tells us
+    // Slot map for the shared UI kit theme, filled in init() by applyTheme(). It tells the demo
     // which palette slots hold the kit's panel, border, and text colors.
     theme = null;
 
-    // One rectangle object rewritten for every tile we draw. Reusing it avoids making a
+    // One rectangle object rewritten for every tile drawn. Reusing it avoids making a
     // new Rect2i per tile, which would create garbage for the browser to clean up.
     tileRect = new Rect2i(0, 0, TILE_SIZE, TILE_SIZE);
 
@@ -195,8 +195,8 @@ class Demo {
 
     // Runs once at startup: builds the palette and fills the 2D tilemap array.
     async init() {
-        // A palette is like an artist's paint tray - we choose all our colors before
-        // drawing anything. Each color gets a number (a slot) that we use in draw calls.
+        // A palette is like an artist's paint tray - choose all your colors before
+        // drawing anything. Each color gets a number (a slot) that draw calls use.
         this.palette = BT.paletteCreate(256);
 
         // Static (fixed) colors: these never change from frame to frame. Each slot's role
@@ -219,7 +219,7 @@ class Demo {
 
         // Install the shared UI kit theme. applyTheme() writes twelve UI colors into high
         // palette slots (240-251), far above this demo's scene slots (2-14), and returns
-        // a map of slot numbers we can draw with (panel, border, text...).
+        // a map of slot numbers to draw with (panel, border, text...).
         this.theme = applyTheme(this.palette);
 
         // Tell the engine to use this palette for all drawing from now on.
@@ -268,7 +268,7 @@ class Demo {
         // cameraPrevPos and cameraPos.
 
         // Update the animated water color in the palette. Instead of computing a new
-        // Color32 inside render() every frame, we compute it here in update() and store
+        // Color32 inside render() every frame, compute it here in update() and store
         // it in the reserved C_WATER slot. render() can then just write C_WATER as a
         // plain number - no Color32 needed there. This "palette animation" technique is
         // how retro hardware made water shimmer.
@@ -311,7 +311,7 @@ class Demo {
     // Creates the 2D array and paints a simple slice of nature: sky, a ground strip,
     // trees, a pond at the bottom, and a few stone patches in the water.
     buildLandscape() {
-        // Start with a fresh empty array we will push rows into.
+        // Start with a fresh empty array to push rows into.
         this.map = [];
 
         // Outer loop: each row is one horizontal line of tiles from left to right.
@@ -320,7 +320,7 @@ class Demo {
             const line = [];
 
             for (let col = 0; col < MAP_WIDTH_TILES; col++) {
-                // Default every cell to sky until we overwrite it below.
+                // Default every cell to sky until it is overwritten below.
                 line.push(TILE_SKY);
             }
 
@@ -442,7 +442,7 @@ class Demo {
                 // Reuse the same Rect2i: set(x, y, width, height).
                 this.tileRect.set(worldX, worldY, TILE_SIZE, TILE_SIZE);
 
-                // Look up the palette slot for this tile ID in TILE_SLOT. We pass just a
+                // Look up the palette slot for this tile ID in TILE_SLOT. Pass just a
                 // number (C_GRASS, C_DIRT, and so on) - the palette knows the actual
                 // color. Water gets C_WATER, the slot update() repaints every tick.
                 BT.drawRectFill(this.tileRect, TILE_SLOT[id]);
@@ -455,7 +455,7 @@ class Demo {
     renderHud() {
         // The caption panel is built with the shared UI kit. Widgets declared between
         // ui.begin() and ui.end() stack into one anchored group; the kit measures the
-        // rows, draws the panel background, and places the group for us. The kit draws in
+        // rows, draws the panel background, and places the group for you. The kit draws in
         // whatever camera space is active, so this must run after BT.cameraReset() -
         // otherwise the panel would scroll away with the world.
         ui.begin(UI_ANCHORS.TOP_LEFT);
@@ -515,7 +515,7 @@ class Demo {
 
         // Viewport indicator: where is the 320x240 window inside the 480x320 world? Use
         // this.cameraRenderPos, not BT.camera: render() already called BT.cameraReset(),
-        // which zeroes BT.camera - our own field still remembers the blended position
+        // which zeroes BT.camera - the demo's own field still remembers the blended position
         // the main map was drawn with, so the two always agree.
         const cam = this.cameraRenderPos;
         const disp = BT.displaySize;

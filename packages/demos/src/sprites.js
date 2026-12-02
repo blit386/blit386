@@ -197,7 +197,7 @@ class Demo {
     sheets = [];
 
     // Slot map for the shared UI kit theme, filled in init() by applyTheme(). theme.bg,
-    // theme.text, and friends are palette indices for our own drawing.
+    // theme.text, and friends are palette indices for the demo's own drawing.
     theme = null;
 
     // How many distinct colors the sprites use (two), and the Color32 list behind them.

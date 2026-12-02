@@ -103,7 +103,7 @@ import { applyTheme, ui, UI_ANCHORS } from './shared/ui.js';
 /** @typedef {import('blit386').Palette} Palette */
 
 // Every color used for drawing is stored in a numbered "palette" slot. Think of each slot
-// like a labeled paint jar on an artist's shelf. Slot 0 is always transparent, so our own
+// like a labeled paint jar on an artist's shelf. Slot 0 is always transparent, so the demo's own
 // colors start at 1. These are the scene colors - the test pattern itself. The panel,
 // buttons, and text draw with the shared UI theme instead (installed by applyTheme() in
 // init()).
@@ -111,7 +111,7 @@ const C_WHITE = 1; // grid dots, border, and crosshairs
 const C_BG = 2; // very dark blue-gray background
 
 // Dynamic slots: these six colors change every tick to create the animated rainbow
-// stripes. We reserve slots 10 through 15, one for each horizontal stripe. update()
+// stripes. Reserve slots 10 through 15, one for each horizontal stripe. update()
 // calculates the new color and stores it here; render() just uses the slot number. This
 // is called "palette animation" - the retro trick that made old consoles look alive.
 const C_STRIPE_0 = 10; // top stripe; stripes 1-5 follow at C_STRIPE_0 + 1 through + 5
@@ -129,14 +129,14 @@ class Demo {
     palette = null;
 
     // Counts how many update() ticks have run since the demo started (goes up by 1 each
-    // tick). We use it to animate the stripes and to show a frame number in the panel.
+    // tick). The demo uses it to animate the stripes and to show a frame number in the panel.
     tick = 0;
 
-    // True while we are waiting for a capture to finish. It stops you from starting two
+    // True while the demo waits for a capture to finish. It stops you from starting two
     // captures at once and makes render() show "Capturing..." on screen.
     capturing = false;
 
-    // The text we show after a capture succeeds or fails (the file name, the Blob size,
+    // The text shown after a capture succeeds or fails (the file name, the Blob size,
     // or an error).
     lastCaptureMessage = '';
 
@@ -144,7 +144,7 @@ class Demo {
     // (orange) for an error.
     lastCaptureColor = 'accent';
 
-    // The size option we pass to BT.downloadFrame() and BT.captureFrame(). 'output' means
+    // The size option passed to BT.downloadFrame() and BT.captureFrame(). 'output' means
     // the full drawing buffer (640x480 here); 'display' means one PNG pixel per game
     // pixel (320x240 here). The Size button switches between them.
     captureSize = SIZE_OUTPUT;
@@ -164,22 +164,22 @@ class Demo {
             // The engine usually draws a small "~" hint in the bottom-left corner to tell
             // people they can press the backquote key (`) to open the stats overlay. This
             // demo's whole point is saving a picture, and the overlay is drawn on top of
-            // everything, so that hint would end up baked into the saved PNG. We hide the
+            // everything, so that hint would end up baked into the saved PNG. Hide the
             // hint to keep captures tidy. (The kit panel DOES appear in the capture - a
             // deliberate trade-off so touch users can save at all; see render().) The
             // overlay still works on demand: press ` to show it and ` again to hide it
             // before you capture. The bottom-left 17x13 corner also stays tappable to
-            // toggle it, which is why our panel sits in the top-left instead.
+            // toggle it, which is why the panel sits in the top-left instead.
             isOverlayToggleHintVisible: false,
 
             // Most demos leave displaySize unset and let the engine fill in its default
             // hardware profile, which already includes a 640x480 drawing buffer - an
-            // internal 2x upscale so the picture looks crisp on screen. Here we declare
-            // both sizes ourselves so the demo is easy to read: displaySize is the grid
+            // internal 2x upscale so the picture looks crisp on screen. Here, declare
+            // both sizes explicitly so the demo is easy to read: displaySize is the grid
             // the game draws on (320x240 pixels).
             displaySize: new Vector2i(320, 240),
 
-            // Now we ask for a bigger drawing buffer on purpose. This is the "scaled
+            // Now ask for a bigger drawing buffer on purpose. This is the "scaled
             // display" case: the game still draws on a 320x240 grid, but the engine keeps
             // a 640x480 picture for the screen. BT.outputSize is that 640x480 size, so a
             // capture with size 'output' is 640x480 and a capture with size 'display' is
@@ -195,7 +195,7 @@ class Demo {
         // Step 1: build the color palette. 256 slots is the classic retro amount.
         this.palette = BT.paletteCreate(256);
 
-        // Store the static scene colors we always need.
+        // Store the static scene colors the demo always needs.
         this.palette.set(C_WHITE, new Color32(255, 255, 255)); // pure white
         this.palette.set(C_BG, new Color32(20, 20, 30)); // very dark blue-gray background
 
@@ -207,10 +207,10 @@ class Demo {
         }
 
         // Step 2: install the shared UI theme. applyTheme() writes the twelve UI kit
-        // colors into high palette slots (240-251 by default), far above our scene slots
+        // colors into high palette slots (240-251 by default), far above the scene slots
         // 1-15. Every kit widget (the panel, buttons, labels) draws with these colors
-        // automatically - this demo never needs the slot numbers itself, so we call
-        // applyTheme() only for that side effect and ignore its return value.
+        // automatically - this demo never needs the slot numbers itself, so it calls
+        // applyTheme() only for that side effect and ignores its return value.
         applyTheme(this.palette);
 
         // Tell the engine "use this palette from now on."
@@ -231,13 +231,13 @@ class Demo {
         // changing.
         this.tick++;
 
-        // If we are showing a success or error message, count down until it should go.
+        // If a success or error message is showing, count down until it should go.
         if (this.messageTimer > 0) {
             this.messageTimer--;
         }
 
         // Palette animation for the six horizontal stripes. Instead of computing colors
-        // inside render(), we compute them here in update() and store the results in the
+        // inside render(), compute them here in update() and store the results in the
         // reserved palette slots. render() then just uses the slot numbers.
         for (let i = 0; i < 6; i++) {
             // phase is an angle-like value from 0 to 359 that moves as tick increases.
@@ -268,7 +268,7 @@ class Demo {
     // Draws the animated test pattern and the UI kit panel with the buttons and the
     // capture status. Runs once per screen refresh.
     render() {
-        // Ask the engine how wide and tall our game screen is in pixels.
+        // Ask the engine how wide and tall the game screen is in pixels.
         const screen = BT.displaySize;
 
         // Was a capture already running when this frame started? A capture records the
@@ -280,8 +280,8 @@ class Demo {
         // C_BG is just a number (2); the palette knows it means dark blue-gray.
         BT.clear(C_BG);
 
-        // Draw six horizontal stripes using the animated palette slots we updated in
-        // update(). Each stripe's color was already computed and stored - we just use the
+        // Draw six horizontal stripes using the animated palette slots updated in
+        // update(). Each stripe's color was already computed and stored - just use the
         // slot number.
         const stripeHeight = 40;
 
@@ -317,9 +317,9 @@ class Demo {
         // Vertical line through the center (20 pixels up and down from center).
         BT.drawLine(new Vector2i(cx, cy - 20), new Vector2i(cx, cy + 20), C_WHITE);
 
-        // UI kit panel in the top-left corner. We avoid the bottom-left because the
-        // engine keeps that 17x13 corner tappable for toggling the stats overlay, and we
-        // do not want the two to fight over taps; the top-left has no such conflict. This
+        // UI kit panel in the top-left corner. It avoids the bottom-left because the
+        // engine keeps that 17x13 corner tappable for toggling the stats overlay, and the
+        // two must not fight over taps; the top-left has no such conflict. This
         // panel is drawn onto the frame, so it WILL be part of the saved PNG. That is
         // acceptable here - it even doubles as a caption telling you which demo made the
         // screenshot.
@@ -328,7 +328,7 @@ class Demo {
 
         // The Save button. ui.button() returns true only on the single frame it was
         // clicked, tapped, or its bound key (S) was pressed - so holding S does not spam
-        // downloads. We also ignore it while a capture is already running. Bound to S
+        // downloads. It is also ignored while a capture is already running. Bound to S
         // rather than Space: Space is the browser's page-scroll key, and this demo does
         // not opt into isCapturingKeyboardScroll, so a Space press would both save AND
         // scroll the page - confusing on a page taller than the canvas.
@@ -349,7 +349,7 @@ class Demo {
             this.captureBlob();
         }
 
-        // One status row below the buttons. We always draw a row (even when idle) so the
+        // One status row below the buttons. Always draw a row (even when idle) so the
         // panel does not jump in size when a message appears or disappears.
         if (wasCapturing) {
             // A capture is in flight - the browser is busy reading the canvas.
@@ -360,7 +360,7 @@ class Demo {
             ui.label(this.lastCaptureMessage, { color: this.lastCaptureColor });
         } else {
             // Nothing happening - a quiet hint in dim gray. In dev mode (running from
-            // `pnpm run dev`, not a production build) we also mention the F9/Shift+F9
+            // `pnpm run dev`, not a production build) the hint also mentions the F9/Shift+F9
             // shortcuts. They are engine defaults (every game gets them, see
             // HardwareSettings.isFrameCaptureShortcutEnabled), not something this demo
             // wires up itself; it has no button of its own to advertise them, so this
@@ -383,7 +383,7 @@ class Demo {
         // render() shows the "Capturing..." status row.
         this.capturing = true;
 
-        // Remember which size we asked for. You may press Z while we wait.
+        // Remember which size was requested. You may press Z during the wait.
         const size = this.captureSize;
 
         // BT.downloadFrame() reads the canvas and asks the browser to save a file. Most
@@ -409,19 +409,19 @@ class Demo {
         // Same "in flight" flag as saveFrame(), so only one capture runs at a time.
         this.capturing = true;
 
-        // Remember which size we asked for. You may press Z while we wait.
+        // Remember which size was requested. You may press Z during the wait.
         const size = this.captureSize;
 
         // BT.captureFrame() resolves with a Blob: the PNG file held in memory. The
         // options object picks the size, exactly like BT.downloadFrame().
         BT.captureFrame({ size })
             .then(async (blob) => {
-                // createImageBitmap() decodes the PNG so we can read its real width and
-                // height. This proves the Blob holds the size we asked for.
+                // createImageBitmap() decodes the PNG so the demo can read its real width and
+                // height. This proves the Blob holds the size requested.
                 const image = await createImageBitmap(blob);
                 const message = `Blob ${size}: ${image.width}x${image.height}, ${blob.size} bytes`;
 
-                // Free the decoded picture; we only needed its dimensions.
+                // Free the decoded picture; only its dimensions were needed.
                 image.close();
 
                 this.showMessage(message, 'accent');

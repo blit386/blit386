@@ -141,7 +141,7 @@ function clamp(value, min, max) {
 // Drag-and-flick physics demo. Each ball is a small object: { x, y, prevX, prevY, vx, vy,
 // color, grabbedBy }. `grabbedBy` is -1 when free or a pointer slot index 0..3 when held.
 // While held, physics integration is skipped and the ball is moved to the pointer
-// position each tick. On release we read BT.pointerDelta(slot) and convert it to the
+// position each tick. On release, the demo reads BT.pointerDelta(slot) and converts it to the
 // ball's launch velocity.
 class Demo {
     /** @type {Palette | null} */
@@ -230,7 +230,7 @@ class Demo {
 
         // Install the shared UI theme (panel, text, border colors and so on) into high
         // palette slots (240 and up), far away from the scene colors above. The returned
-        // map tells us which slot each theme color landed in, so the demo can reuse them
+        // map says which slot each theme color landed in, so the demo can reuse them
         // (for example this.theme.bg as the screen clear color).
         this.theme = applyTheme(this.palette);
 
@@ -363,7 +363,7 @@ class Demo {
             }
 
             // BT.pointerDelta is the movement since the previous tick, which is
-            // approximately velocity in px/tick. We can use it directly as launch
+            // approximately velocity in px/tick. Use it directly as launch
             // velocity (with a small scale factor).
             const delta = BT.pointerDelta(slot);
             let vx = delta.x * THROW_SCALE;
@@ -400,7 +400,7 @@ class Demo {
     }
 
     // Snaps a held ball to its owning pointer's position. If the pointer went invalid
-    // mid-grab (the mouse left the canvas, a touch was canceled) we release the ball
+    // mid-grab (the mouse left the canvas, a touch was canceled) the ball is released
     // gently with zero velocity.
     updateHeldBall(ball) {
         const slot = ball.grabbedBy;
@@ -547,7 +547,7 @@ class Demo {
     // Draws each ball as a filled disc. Highlights the ball under the mouse (for hover
     // feedback) and outlines any ball currently grabbed.
     renderBalls() {
-        // Determine which ball, if any, the mouse is currently hovering over. We only do
+        // Determine which ball, if any, the mouse is currently hovering over. Only do
         // this for the mouse (slot 0) since touch slots only have a position while in
         // contact (which means they are already grabbing).
         const mousePos = BT.isPointerActive(0) ? BT.pointerPos(0) : null;
@@ -562,7 +562,7 @@ class Demo {
 
             // BT.renderAlpha is a fraction from 0 (a physics tick just finished) to just
             // under 1 (the next tick is about to happen). Blending prevX/prevY toward x/y
-            // by that fraction gives us the ball's position AT THIS EXACT RENDER MOMENT,
+            // by that fraction gives the ball's position AT THIS EXACT RENDER MOMENT,
             // not just its position as of the last physics tick. Picture a movie: physics
             // ticks are the individual film frames, and render() is the projector running
             // faster than the film advances - renderAlpha tells the projector how far to

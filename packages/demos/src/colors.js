@@ -85,13 +85,13 @@ TRY THIS
 import { bootstrap, BT, Color32, Rect2i, Vector2i } from 'blit386';
 
 // The shared demo UI kit: applyTheme() installs the series' standard UI colors into the
-// palette, and ui.caption() prints the section headers with them. We met the kit in the
+// palette, and ui.caption() prints the section headers with them. The kit is introduced in the
 // Basics demo: https://demos.blit386.dev/basics
 import { applyTheme, ui } from './shared/ui.js';
 
 /** @typedef {import('blit386').Palette} Palette */
 
-// These numbers are the palette "addresses". We name them so the code reads well. Slot 0
+// These numbers are the palette "addresses". Naming them makes the code read well. Slot 0
 // is always transparent and reserved - never write to it.
 
 // Basic colors: set once in init(), never changed.
@@ -131,11 +131,11 @@ const C_PULSE = 126;
 // Shows how Color32 works: named colors, an HSL rainbow, and lerp. All animated colors
 // are computed in update() and stored in palette slots; render() uses only slot numbers.
 class Demo {
-    // How many seconds of game time have passed. We only change it in update(), so it
+    // How many seconds of game time have passed. It only changes in update(), so it
     // follows logical time, not drawing time.
     animTime = 0;
 
-    // The palette holds all the colors we are allowed to draw with. Imagine a box of 256
+    // The palette holds all the colors the demo is allowed to draw with. Imagine a box of 256
     // numbered paint cans.
     /** @type {Palette | null} */
     palette = null;
@@ -144,7 +144,7 @@ class Demo {
     // map like { bg, text, dim, header, ... } of slot numbers.
     theme = null;
 
-    // The two Color32 objects the lerp gradient blends between. We keep them here so
+    // The two Color32 objects the lerp gradient blends between. They live here so
     // update() can call lerpColorA.lerp(lerpColorB, t) every tick.
     /** @type {Color32 | null} */
     lerpColorA = null;
@@ -159,7 +159,7 @@ class Demo {
     drawRect = new Rect2i(0, 0, 0, 0);
     textPos = new Vector2i(0, 0);
 
-    // Optional engine settings. We keep the default 320x240 screen, open the overlay from
+    // Optional engine settings: keep the default 320x240 screen, open the overlay from
     // the start, and show its palette grid with 4 visible rows (scroll for the rest).
     configure() {
         return {
@@ -243,7 +243,7 @@ class Demo {
             const baseHue = (i / HSL_SLOTS) * 360;
 
             // Add the scroll and wrap into 0-360. % (remainder) can give a negative
-            // result in JavaScript when its input is negative, so we add 360 first
+            // result in JavaScript when its input is negative, so add 360 first
             // and wrap again.
             const hue = (((baseHue + scroll) % 360) + 360) % 360;
 
@@ -317,7 +317,7 @@ class Demo {
         // Horizontal padding so the row does not touch the screen edge.
         const margin = 6;
 
-        // How many pixels wide each swatch may be if we split the row evenly.
+        // How many pixels wide each swatch may be if the row is split evenly.
         const slotW = Math.floor((320 - margin * 2) / entries.length);
 
         for (let slotIndex = 0; slotIndex < entries.length; slotIndex++) {
