@@ -11,9 +11,9 @@
 //   render() - runs about 60 times a second (we draw everything here).
 //
 // Plus optional hooks. This file uses testState(), which hands the score, lives, and positions to a play-tester as
-// plain numbers (engine 1.8.0+). Two more you can add later: configure() for screen settings or to turn off the
-// BLIT386 splash, and onHotReload() to keep score across init() edits while the Vite plugin hot-reloads (see the
-// commented examples below).
+// plain numbers (engine 1.8.0+). Three more you can add later: configure() for screen settings or to turn off the
+// BLIT386 splash, onDisplayResize() for a screen that grows and shrinks with the window, and onHotReload() to keep
+// score across init() edits while the Vite plugin hot-reloads (see the commented examples below).
 //
 // We do not write a configure() method, so we get the default screen: 320 by 240 pixels at 60 frames per second.
 // Want to learn more? Read AGENTS.md or the docs/ folder at the top of your game folder.
@@ -74,7 +74,7 @@ function readSeed(): number | null {
 }
 
 class Game {
-    // How big the screen is. We read the real size in init().
+    // How big the screen is. layout() sets the real size.
     screen: Vector2i = new Vector2i(320, 240);
 
     // The paddle's initial position.
@@ -88,8 +88,8 @@ class Game {
     lives: number = STARTING_LIVES;
 
     async init(): Promise<boolean> {
-        // Remember the screen size so the game fits no matter how big it is.
-        this.screen = BT.displaySize;
+        // Remember the screen size so the game fits no matter how big it is (see layout() below).
+        this.layout(BT.displaySize);
 
         // Make a palette (a numbered set of colors) and choose four colors.
         // Color32(red, green, blue) - each value goes from 0 (none) to 255 (full).
@@ -102,9 +102,8 @@ class Game {
 
         BT.paletteSet(palette);
 
-        // Put the paddle in the middle, near the bottom.
+        // Put the paddle in the middle. layout() already put it near the bottom.
         this.paddlePos.x = Math.floor((this.screen.x - PADDLE_WIDTH) / 2);
-        this.paddlePos.y = this.screen.y - PADDLE_HEIGHT - 6;
 
         // Out of the box, player 0 steers with WASD and the arrow keys belong to player 1.
         // This game has one player, so let both sets of keys move the paddle.
@@ -118,6 +117,16 @@ class Game {
         }
 
         return true; // tell the engine that setup worked
+    }
+
+    // Everything that depends on the screen size lives here. init() calls it once at the start, and a game whose
+    // screen changes size calls it again from onDisplayResize() (see the commented example near the bottom).
+    // update() already keeps the paddle on the screen, so here we set its height and drop any falling block that a
+    // narrower screen has left wholly past the right edge (nobody could catch it, so it should not cost a life).
+    layout(size: Vector2i): void {
+        this.screen = size;
+        this.paddlePos.y = size.y - PADDLE_HEIGHT - 6;
+        this.items = this.items.filter((item) => item.x < size.x);
     }
 
     update(): void {
@@ -246,6 +255,23 @@ class Game {
     //         targetFPS: 60,
     //         isSplashEnabled: false,
     //     };
+    // }
+
+    // Want the game to fill a wide window instead (engine 1.10.0+)? Use this configure() INSTEAD of the one above,
+    // not both, and uncomment onDisplayResize() too. The screen stays 240 pixels tall, and its width follows the
+    // window, from 320 to 640 pixels. The engine calls onDisplayResize() after the window settles on a new size
+    // (never at the start), and BT.displaySize already reads the new size by then. Your index.html already gives
+    // the game a fixed height, which this mode needs.
+    // Full detail: "Filling a wide space" in docs/basics.md
+    //
+    // configure() {
+    //     return {
+    //         responsiveDisplay: { height: 240, minWidth: 320, maxWidth: 640 },
+    //     };
+    // }
+    //
+    // onDisplayResize(size: Vector2i): void {
+    //     this.layout(size);
     // }
 
     // Optional hot-reload hook (engine 1.4.0+). The blit386() Vite plugin calls this after a
