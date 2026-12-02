@@ -178,12 +178,12 @@ function generateWorld(seed) {
     const stars = [];
 
     for (let i = 0; i < STAR_COUNT; i++) {
-        // insideRect() hands back a Vector2i somewhere inside the rectangle we describe -
+        // insideRect() hands back a Vector2i somewhere inside the rectangle you describe -
         // like closing your eyes and pointing at a spot on a map.
         stars.push(BT.random.insideRect(new Rect2i(0, 0, WORLD_W, Math.floor(WORLD_H * 0.6))));
     }
 
-    // The hills. We pick a few heights spread across the width, then fill in the columns
+    // The hills. Pick a few heights spread across the width, then fill in the columns
     // between them by sliding smoothly from one height to the next.
     const controls = [];
 
@@ -301,8 +301,8 @@ class Demo {
     // A private generator used only for choosing new seeds.
     //
     // It cannot be the shared BT.random, because generateWorld() reseeds that one.
-    // Drawing the next seed from a stream we just reseeded makes the answer a fixed
-    // consequence of the seed we reseeded it with - so "E Copy left -> right" followed by
+    // Drawing the next seed from a stream that was just reseeded makes the answer a fixed
+    // consequence of the seed it was reseeded with - so "E Copy left -> right" followed by
     // "W Right" would hand back the very same number every time, and the button would
     // look broken.
     /** @type {Random | null} */
@@ -342,7 +342,7 @@ class Demo {
 
         // Nobody has chosen a seed yet. The engine seeded itself from the clock when it
         // started up, or from ?seed= in the URL when that parameter is a whole number.
-        // seedValue hands that number back, so we can build a world from it and still
+        // seedValue hands that number back, so the demo can build a world from it and still
         // show which number it was. leftSeedFromUrl remembers which of the two it was,
         // because the caption has to say so.
         //
@@ -410,7 +410,7 @@ class Demo {
         } else if (this.seedsWereAutomatic) {
             // Nobody typed the left seed, and the address had no usable ?seed= either.
             // The engine made it from the clock when the demo started. seedValue is how
-            // we can still read it.
+            // the demo can still read it.
             text = 'The left seed came from the clock';
         }
 
@@ -525,7 +525,7 @@ class Demo {
     // Picks a fresh, easy-to-read seed.
     rollSeed() {
         // intInclusive(a, b) can return b itself, unlike int(a, b) which stops just short
-        // of it. For a seed range meant to read as "1000 to 9999", inclusive is what we
+        // of it. For a seed range meant to read as "1000 to 9999", inclusive is what you
         // want.
         //
         // This comes from seedPicker rather than BT.random - see the field for why.
@@ -534,14 +534,14 @@ class Demo {
 
     // Works out, once, what clone() and fork() do to a generator.
     sampleStreams() {
-        // A generator of our own, separate from the shared BT.random, so sampling it
-        // cannot disturb the worlds we just built. `new Random(seed)` is how you make
+        // A separate generator, separate from the shared BT.random, so sampling it
+        // cannot disturb the worlds just built. `new Random(seed)` is how you make
         // one.
         const seed = this.rollSeed();
         const original = new Random(seed);
 
         // Order matters here. fork() has to draw one number from the parent to seed the
-        // child, which nudges the parent forward. So we fork FIRST, and only then take
+        // child, which nudges the parent forward. So fork FIRST, and only then take
         // the clone - that way the original and its clone are standing in the same place,
         // and any difference you see between them would be a real one.
         const forked = original.fork();
@@ -557,7 +557,7 @@ class Demo {
         this.streams.seed = seed;
 
         // A fork is a brand new stream, so the engine refuses to claim it was seeded by
-        // us - its seedValue is deliberately left undefined, which the panel shows as
+        // the caller - its seedValue is deliberately left undefined, which the panel shows as
         // "none".
         this.streams.forkSeed = forked.seedValue;
     }

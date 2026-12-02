@@ -431,7 +431,7 @@ class Demo {
 
         // Wander: the heading drifts by a small random amount every tick. gaussian()
         // gives mostly tiny turns and only now and then a sharp one, which looks like a
-        // duck idly changing its mind. We met gaussian() in the Random Basics demo.
+        // duck idly changing its mind. The Random Basics demo introduces gaussian().
         duck.heading += BT.random.gaussian(0, WANDER_SPREAD);
 
         fx += Math.cos(duck.heading) * WANDER_PUSH;

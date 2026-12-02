@@ -68,7 +68,7 @@ WHAT YOU WILL LEARN
 WHAT IS A PALETTE PRESET?
 -------------------------
 
-In the earlier demos we built a palette by hand, one palette.set() call per color.
+The earlier demos build a palette by hand, one palette.set() call per color.
 BLIT386 also ships six ready-made palettes based on real hardware from video game
 history:
 
@@ -230,7 +230,7 @@ class Demo {
         ];
 
         // Build the main palette. It holds the swatch copies plus the shared UI colors.
-        // We keep it separate from the preset palettes so the UI is always readable.
+        // Keep it separate from the preset palettes so the UI is always readable.
         this.palette = BT.paletteCreate(256);
 
         // applyTheme() installs the twelve shared UI colors into slots 240-251 and
@@ -238,8 +238,8 @@ class Demo {
         // Every kit panel and label below draws with these colors automatically.
         this.theme = applyTheme(this.palette);
 
-        // Slots 10-181 hold the swatch colors for the six static rows. We copy each
-        // preset's colors into this palette so we can draw swatches without switching the
+        // Slots 10-181 hold the swatch colors for the six static rows. Copy each
+        // preset's colors into this palette so swatches can be drawn without switching the
         // active palette. Layout: preset 0 at 10-13 (4 slots), preset 1 at 20-35 (16),
         // and so on; the NES and VGA rows are capped at 32 slots each.
         const swatchOffsets = [10, 20, 40, 60, 80, 150];
@@ -313,7 +313,7 @@ class Demo {
     // Names the current live-view preset and its slot count for the engine overlay.
     overlayRows() {
         // The overlay can ask for rows before init() has filled the six presets; until
-        // then we answer with the prepared default row. After init(), update() keeps
+        // then it answers with the prepared default row. After init(), update() keeps
         // currentPresetIndex in range with %, so no other check is needed.
         if (this.presets.length === 0) {
             return this.overlayRowData;
@@ -348,7 +348,7 @@ class Demo {
     // ui.drawRectFill() / ui.drawRect(): kit panels are sprites, and the engine draws
     // every BT.drawRectFill() before any sprite - so a plain one would hide under the
     // panel. The kit versions take the same rectangle and slot but draw sprites, which
-    // land on top in the order we call them.
+    // land on top in the order they are called.
     renderSwatch(x, y, width, height, slot, isTransparentSlot) {
         this.swatchRect.set(x, y, width, height);
 

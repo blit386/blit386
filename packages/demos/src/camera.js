@@ -135,7 +135,7 @@ class Demo {
     // allocated per frame.
     cameraRenderPos = new Vector2i(0, 0);
 
-    // A stationary red square we call the "player" - it stays in place while the camera
+    // A stationary red square called the "player" - it stays in place while the camera
     // moves around it.
     playerPos = new Vector2i(400, 300);
 
@@ -148,8 +148,8 @@ class Demo {
     /** @type {Palette | null} */
     palette = null;
 
-    // Reused every frame for the engine overlay (camera position and world size). We keep
-    // one array and update the text strings in place, so nothing new is allocated on each
+    // Reused every frame for the engine overlay (camera position and world size). This keeps
+    // one array and updates the text strings in place, so nothing new is allocated on each
     // screen refresh.
     overlayRowData = [
         { leftText: 'Camera (0, 0)', textPaletteIndex: C_OVERLAY_TEXT },
@@ -194,7 +194,7 @@ class Demo {
     // and trees to fill the world.
     async init() {
         // Think of a palette like an artist choosing paint colors before painting. Every
-        // color we might draw with gets a numbered slot. The static colors go in first;
+        // color the demo might draw with gets a numbered slot. The static colors go in first;
         // the 20 random building colors are added when the buildings are generated.
         this.palette = BT.paletteCreate(256);
 
@@ -299,8 +299,8 @@ class Demo {
 
     // Optional hook: tells the engine what extra lines to draw in the overlay. Custom
     // rows stack upward from just above the bottom FPS bar; their colors come from the
-    // palette slots set in init() and from configure().overlayStyle. We return the same
-    // overlayRowData array every time and only change the text.
+    // palette slots set in init() and from configure().overlayStyle. It returns the same
+    // overlayRowData array every time and only changes the text.
     overlayRows() {
         // Use this.cameraPos, not BT.camera: the engine calls this hook after render(),
         // and render() ends with BT.cameraReset(), so BT.camera would read (0, 0) here.
@@ -333,7 +333,7 @@ class Demo {
 
             // Size first, then position, so the full rectangle stays inside the world.
             // pointInRange() rolls both numbers of a Vector2i at once: x lands somewhere
-            // between the two x values we hand it, and y between the two y values. Here
+            // between the two x values passed in, and y between the two y values. Here
             // that means a width of 30-69 pixels and a height of 40-99.
             const size = BT.random.pointInRange(new Vector2i(30, 40), new Vector2i(70, 100));
 
@@ -348,7 +348,7 @@ class Demo {
                 pos,
                 size,
 
-                // Store the palette slot number, not a Color32 object. When drawing, we
+                // Store the palette slot number, not a Color32 object. When drawing,
                 // just pass this number to the draw call.
                 colorIndex,
             });
@@ -481,7 +481,7 @@ class Demo {
     renderUI() {
         // The title panel is built with the shared UI kit. Every widget declared between
         // ui.begin() and ui.end() stacks into one anchored group; the kit measures the
-        // rows, draws the panel background, and places it for us. The kit draws in
+        // rows, draws the panel background, and places it for you. The kit draws in
         // whatever camera space is active, so this must run after BT.cameraReset() -
         // otherwise the panel would scroll away with the world.
         ui.begin(UI_ANCHORS.TOP_LEFT);
@@ -507,7 +507,7 @@ class Demo {
         const mapW = 90;
         const mapH = 70;
 
-        // The frame is a kit panel. pad: 0 makes the panel exactly the box we ask for.
+        // The frame is a kit panel. pad: 0 makes the panel exactly the box asked for.
         // With no padding the kit still adds one pixel below the last row, so the empty
         // row that reserves the map's height is one pixel shorter than the map.
         ui.begin(UI_ANCHORS.TOP_LEFT, { x: mapX, y: mapY, width: mapW, pad: 0 });

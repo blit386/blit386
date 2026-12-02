@@ -132,7 +132,7 @@ function createPendingHit() {
 
 /**
  * All mutable state for the immediate-mode UI. The facade in ui.js creates exactly one
- * instance - demos run one at a time, so a single shared context is all we need.
+ * instance - demos run one at a time, so a single shared context is all it needs.
  */
 class UiContext extends UiInput {
     // Deferred draw commands for the group currently between begin() and end().

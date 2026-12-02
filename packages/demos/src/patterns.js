@@ -88,7 +88,7 @@ import { applyTheme, ui } from './shared/ui.js';
 /** @typedef {import('blit386').Palette} Palette */
 
 // These numbers are the "addresses" in the palette table. Slot 0 is always reserved for
-// transparent, so we never use it. Each color gets a readable name so the code is easier
+// transparent, so never use it. Each color gets a readable name so the code is easier
 // to follow.
 
 // Static colors: set once in init(), never changed.
@@ -124,7 +124,7 @@ const LISSAJOUS_BANDS = 32;
 const C_TUNNEL_BASE = 192;
 const TUNNEL_RECTS = 20;
 
-// The smallest tunnel square we draw, in pixels. The wobble can push the innermost
+// The smallest tunnel square to draw, in pixels. The wobble can push the innermost
 // squares to a size of 1 or even below 0, and a rectangle outline needs at least 2 pixels
 // to have an inside at all.
 const TUNNEL_MIN_SIZE = 2;
@@ -143,7 +143,7 @@ class Demo {
     // A clock that counts up in seconds. It makes the patterns move.
     animTime = 0;
 
-    // The palette holds every color we are allowed to use: a box of 256 numbered paints.
+    // The palette holds every color the demo is allowed to use: a box of 256 numbered paints.
     /** @type {Palette | null} */
     palette = null;
 
@@ -154,7 +154,7 @@ class Demo {
     tempVec2 = new Vector2i(0, 0);
     tempRect = new Rect2i(0, 0, 0, 0);
 
-    // Optional engine settings. We keep the default 320x240 screen, open the overlay from
+    // Optional engine settings. Keep the default 320x240 screen, open the overlay from
     // the start with the full 256-slot palette grid (default column count), and turn on
     // the timing chart in "rich" mode plus the renderer diagnostics bar, so GPU pipeline
     // pressure is visible while the patterns run.
@@ -209,7 +209,7 @@ class Demo {
         this.palette.set(C_WAVE_3, new Color32(150, 255, 150)); // green interference
 
         // Circle segments: 32 colors spread across the rainbow. These hues do not depend
-        // on animTime, so we set them here once.
+        // on animTime, so set them here once.
         for (let i = 0; i < CIRCLE_SEGMENTS; i++) {
             // Spread 32 evenly spaced hues across the 0-360 degree color wheel.
             const hue = (i / CIRCLE_SEGMENTS) * 360;

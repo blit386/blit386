@@ -193,7 +193,7 @@ class Demo {
     musicClip = null;
 
     // Live handle for the looping music voice, or null before unlock or if the music
-    // failed to load. We use BT.soundPlay (not BT.musicPlay) so we can change pitch each
+    // failed to load. It uses BT.soundPlay (not BT.musicPlay) so it can change pitch each
     // time the snake speeds up - the music player has volume and crossfade controls, but
     // no pitch.
     /** @type {import('blit386').SoundRef | null} */
@@ -315,12 +315,12 @@ class Demo {
         // The background music file is loaded separately from the sound effects above,
         // and wrapped in its own try/catch. Unlike the effects (built on the spot by the
         // synth engine, so they cannot fail), this loads an actual audio file over the
-        // network - if it is missing or the browser cannot decode it, we do not want that
-        // one file to stop the whole game from starting. Catching the error here means
+        // network - if it is missing or the browser cannot decode it, that one file
+        // must not stop the whole game from starting. Catching the error here means
         // Snake stays fully playable with sound effects but no music, instead of getting
         // stuck on a blank screen.
         //
-        // We only load here - we do not call BT.soundPlay yet. Browsers keep audio locked
+        // Only load here - do not call BT.soundPlay yet. Browsers keep audio locked
         // until the first click or key press, and unlike BT.musicPlay (which remembers a
         // request while locked), BT.soundPlay would be dropped. update() starts the loop
         // the moment BT.isAudioUnlocked flips true.
@@ -348,7 +348,7 @@ class Demo {
 
         BT.paletteSet(this.palette);
 
-        // CRT post-processing needs WebGPU. In software fallback mode we skip the whole
+        // CRT post-processing needs WebGPU. In software fallback mode, skip the whole
         // effect chain - the snake game itself still runs fine without it.
         this.effectsAvailable = isAvailable();
 
@@ -372,7 +372,7 @@ class Demo {
         this.ensureBackgroundMusic();
 
         // Did a swipe finish on this tick? ui.swipe() answers with a direction name
-        // ('up', 'down', 'left', 'right') or null. We read it once and hand it to the
+        // ('up', 'down', 'left', 'right') or null. Read it once and hand it to the
         // steering code below, next to the keyboard and D-pad checks.
         const swipe = ui.swipe();
 
@@ -445,7 +445,7 @@ class Demo {
         // Browsers keep all sound muted until the player clicks or presses a key. This
         // shared row shows a warm "enable sound" hint only while audio is still locked,
         // then disappears on its own the moment the first key press or tap unlocks it.
-        // The default sentence is too long for this 160-wide playfield, so we pass a
+        // The default sentence is too long for this 160-wide playfield, so pass a
         // short override.
         ui.begin(UI_ANCHORS.TOP_LEFT, { margin: 3 });
         ui.audioUnlockHint({ text: 'Click for sound' });
@@ -499,32 +499,32 @@ class Demo {
 
     // Reads all three steering inputs and updates the pending direction (no instant
     // reverse): player 0 face buttons (WASD, arrows, or gamepad), the on-screen touch
-    // D-pad, and swipes. We use BT.isPressed (edge: up -> down this tick), not BT.isDown
+    // D-pad, and swipes. It uses BT.isPressed (edge: up -> down this tick), not BT.isDown
     // (held every tick), and the D-pad's matching ui.dpad.isPressed. That way one tap per
     // direction per move interval feels like a classic D-pad. The `this.dy !== 1` checks
     // block a 180-degree turn: you cannot go straight back into your body on the next
     // step. `swipe` is the swipe finished this tick, if any (from ui.swipe() in
     // update()).
     pollDirectionInput(swipe) {
-        // Up: only if we are not currently moving down (would reverse into the tail).
+        // Up: only if the snake is not currently moving down (would reverse into the tail).
         if (this.isSteerPressed(BT.BTN_UP, 'up', swipe) && this.dy !== 1) {
             this.pendingDx = 0;
             this.pendingDy = -1;
         }
 
-        // Down: only if we are not currently moving up.
+        // Down: only if the snake is not currently moving up.
         if (this.isSteerPressed(BT.BTN_DOWN, 'down', swipe) && this.dy !== -1) {
             this.pendingDx = 0;
             this.pendingDy = 1;
         }
 
-        // Left: only if we are not currently moving right.
+        // Left: only if the snake is not currently moving right.
         if (this.isSteerPressed(BT.BTN_LEFT, 'left', swipe) && this.dx !== 1) {
             this.pendingDx = -1;
             this.pendingDy = 0;
         }
 
-        // Right: only if we are not currently moving left.
+        // Right: only if the snake is not currently moving left.
         if (this.isSteerPressed(BT.BTN_RIGHT, 'right', swipe) && this.dx !== -1) {
             this.pendingDx = 1;
             this.pendingDy = 0;
@@ -599,8 +599,8 @@ class Demo {
     // Starts the looping music voice once audio is unlocked, or restarts it if the voice
     // was somehow lost. Safe to call every tick - it does nothing while already playing.
     // Why BT.soundPlay instead of BT.musicPlay: only the SFX path exposes pitch (playback
-    // rate), which is how we keep the beat tied to snake growth. The tradeoff is that
-    // soundPlay is dropped before unlock, so we wait for BT.isAudioUnlocked here.
+    // rate), which is how the demo keeps the beat tied to snake growth. The tradeoff is that
+    // soundPlay is dropped before unlock, so wait for BT.isAudioUnlocked here.
     ensureBackgroundMusic() {
         if (this.musicClip === null || !BT.isAudioUnlocked) {
             return;
@@ -669,7 +669,7 @@ class Demo {
     // Picks a random empty grid cell for food.
     placeFood() {
         // Collect every cell the snake covers as "x,y" text keys, so a quick Set lookup
-        // tells us whether a candidate cell is free.
+        // tells whether a candidate cell is free.
         const occupied = new Set();
 
         for (let i = 0; i < this.snake.length; i++) {
@@ -711,7 +711,7 @@ class Demo {
 
         const eating = nx === this.food.x && ny === this.food.y;
 
-        // Self check. The tail cell is about to move away unless we are eating, so it
+        // Self check. The tail cell is about to move away unless the snake is eating, so it
         // does not count as a collision in that case.
         const limit = eating ? this.snake.length : this.snake.length - 1;
 
@@ -733,7 +733,7 @@ class Demo {
 
             // Shorter wait between steps = faster snake. Clamp so it never goes below
             // MOVE_INTERVAL_MIN; Math.max picks the larger of the floor and the
-            // stepped-down value, which is how we stop the interval from dropping into
+            // stepped-down value, which is how it stops the interval from dropping into
             // the negatives.
             this.moveInterval = Math.max(MOVE_INTERVAL_MIN, this.moveInterval - MOVE_INTERVAL_STEP);
 

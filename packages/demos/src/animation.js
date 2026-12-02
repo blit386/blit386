@@ -204,7 +204,7 @@ function drawWalkFrame(ctx, frameIndex) {
 }
 
 // Builds the walk strip: an offscreen canvas with all four frames side by side. Returns
-// the canvas and its 2D drawing context. Throws if the browser cannot give us a 2D
+// the canvas and its 2D drawing context. Throws if the browser cannot provide a 2D
 // context.
 function buildWalkSheet() {
     const sheetW = WALK_FRAME_W * WALK_FRAME_COUNT;
@@ -289,7 +289,7 @@ class Demo {
     spriteParams = { scale: WALKER_SCALE, flags: 0 };
 
     // Slot map for the shared UI kit theme, filled in init() by applyTheme(). theme.bg,
-    // theme.text, and friends are palette indices for our own drawing.
+    // theme.text, and friends are palette indices for the demo's own drawing.
     theme = null;
 
     // Reused every frame for the engine overlay status row (state + ticks).
@@ -558,7 +558,7 @@ class Demo {
 
         const drawPos = this.drawPos.set(this.charPos.x, this.charPos.y + Math.floor(yOffset));
 
-        // Face the way we are walking: the frames face right, so mirror them with
+        // Face the way the walker is walking: the frames face right, so mirror them with
         // BT.FLIP_H while walkDir is -1. The walker keeps its last facing while it idles
         // and jumps.
         this.spriteParams.flags = this.walkDir < 0 ? BT.FLIP_H : 0;
@@ -627,7 +627,7 @@ class Demo {
     }
 
     // Draws all active particles as tiny colored squares. The color for each particle
-    // was already written in update() via palette.set(); here we just use the slot
+    // was already written in update() via palette.set(); here, just use the slot
     // number.
     renderParticles() {
         for (const p of this.particles) {

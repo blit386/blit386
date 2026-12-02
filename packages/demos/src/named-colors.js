@@ -140,7 +140,7 @@ class Demo {
     palette = null;
 
     // The palette slot numbers of the shared UI kit colors, filled in by applyTheme() in
-    // init(). We use them for the background, the swatch panel frame, and the swatch
+    // init(). The demo uses them for the background, the swatch panel frame, and the swatch
     // outlines and labels.
     theme = null;
 
@@ -190,7 +190,7 @@ class Demo {
         this.removeIfExists(CUSTOM_OPTIONAL_NAME);
 
         // registerColor() adds a NEW entry to the global name table. It throws if the
-        // name is already taken, which is why we cleared it above. 'demo-dynamic' gets
+        // name is already taken, which is why init() cleared it above. 'demo-dynamic' gets
         // rewritten every tick with updateColor() in update().
         Color32.registerColor(CUSTOM_DYNAMIC_NAME, new Color32(90, 170, 255));
 
@@ -327,7 +327,7 @@ class Demo {
         const x = Math.round(centerX - SWATCH_W / 2);
         const y = COLORS_PANEL_Y + PANEL_CONTENT_TOP + 2;
 
-        // Fill the swatch with the palette slot we are demonstrating: the lesson itself.
+        // Fill the swatch with the palette slot being demonstrated: the lesson itself.
         // The outline is chrome, so it uses the shared UI theme's border color. Both use
         // the kit's sprite drawing (ui.drawRectFill / ui.drawRect): the engine draws
         // every BT.drawRectFill() before any sprite, and the kit panel is a sprite, so a

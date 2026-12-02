@@ -21,6 +21,11 @@ notes, including dependency bumps and CI changes omitted here for brevity.
 
 ## Unreleased
 
+### Changed
+
+- `create-blit386` and `@blit386/kit`: the comments in the starter game and the `blit clean` skeletons now use the
+  imperative instead of "we".
+
 ### Added
 
 - A responsive display mode for games that should fill a wide space, such as a full-width band or an embed. Return

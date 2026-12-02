@@ -947,8 +947,8 @@ class Demo {
             const base = this.baseColors[i];
 
             // Color32.fromHSL(hue, saturation, lightness, alpha) takes hue in degrees
-            // (0-360), saturation and lightness as percentages (0-100), and the alpha we
-            // keep from the base color. Lightness follows the base color's luminance so
+            // (0-360), saturation and lightness as percentages (0-100), and the alpha
+            // kept from the base color. Lightness follows the base color's luminance so
             // darker parts stay darker.
             const lum = base.luminance;
             const lightness = 30 + (lum / 255) * 40; // 30-70 percent

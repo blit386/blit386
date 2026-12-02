@@ -230,7 +230,7 @@ class Demo {
     // the demo opens on its most expensive setting - see the Cost panel.
     animate = true;
 
-    // How far through the drift we are - the third coordinate handed to the 3D noise.
+    // How far through the drift the demo is - the third coordinate handed to the 3D noise.
     driftZ = 0;
 
     // The finished picture, one palette slot per screen pixel: every block is painted
@@ -390,7 +390,7 @@ class Demo {
     // and `ny` are the position in the landscape. Returns a value from about -1 to 1.
     sample(generator, nx, ny) {
         // With animation on, the third number is how far the drift has traveled. Without
-        // it, the flat 2D version is all we need and is cheaper to work out.
+        // it, the flat 2D version is all you need and is cheaper to work out.
         if (this.animate) {
             if (this.octaves <= 1) {
                 return generator.noise3D(nx, ny, this.driftZ);

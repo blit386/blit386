@@ -521,7 +521,7 @@ class Demo {
         // bottom.
         const verticalFraction = (y - PAD_RECT.y) / (PAD_RECT.height - 1);
 
-        // Loud at the top, quiet at the bottom, so we count down from the maximum.
+        // Loud at the top, quiet at the bottom, so count down from the maximum.
         const volume = POINTER_VOLUME_MAX - verticalFraction * (POINTER_VOLUME_MAX - POINTER_VOLUME_MIN);
 
         // Turn the horizontal position into a fraction: 0 at the pad's left edge, 1 at

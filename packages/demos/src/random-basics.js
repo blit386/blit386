@@ -111,7 +111,7 @@ const CARD_ROW_BOTTOM_Y = 74;
 // The four treasure tiers each get their own color, in slots 20-23.
 const C_TIER_BASE = 20;
 
-// Treasure tiers, rarest last. `TIER_INDEXES` is what we actually hand to weighted():
+// Treasure tiers, rarest last. `TIER_INDEXES` is what actually goes to weighted():
 // asking for the index rather than the name means the answer can be used to look up both
 // the label and the color without searching the array afterward.
 const TIER_NAMES = ['Common', 'Uncommon', 'Rare', 'Legendary'];
@@ -442,7 +442,7 @@ class Demo {
         // "how often should this win?" numbers. The weights here are 70, 20, 9, and 1, so
         // Common turns up roughly 70 times for every 1 Legendary.
         //
-        // We hand it TIER_INDEXES (0, 1, 2, 3) rather than the names, because the number
+        // Hand it TIER_INDEXES (0, 1, 2, 3) rather than the names, because the number
         // it returns is then ready to use as a position in TIER_NAMES and as a color
         // slot.
         const tier = BT.random.weighted(TIER_INDEXES, TIER_WEIGHTS);
@@ -470,7 +470,7 @@ class Demo {
         const maxX = BT.displaySize.x - 2;
 
         // Any arrow that would land outside the limits is thrown away and shot again.
-        // The ones we keep still follow the real shape, with no pile-up on the edges.
+        // The ones kept still follow the real shape, with no pile-up on the edges.
         const point = sampleInside(
             () => {
                 if (this.useGaussian) {

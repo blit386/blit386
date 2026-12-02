@@ -212,12 +212,12 @@ class Demo {
     /** @type {Palette | null} */
     palette = null;
 
-    // Where we are looking, measured in world pixels, left to right. Together with camY
+    // Where the camera is looking, measured in world pixels, left to right. Together with camY
     // this is the only thing the demo remembers about the world - and it is a position,
     // not a map.
     camX = 0;
 
-    // Where we are looking, top to bottom.
+    // Where the camera is looking, top to bottom.
     camY = 0;
 
     // Which layer the third hash coordinate is reading.
@@ -360,7 +360,7 @@ class Demo {
         const bottom = GRID_RECT.y + GRID_RECT.height - 1;
 
         // Which tile is under the top-left corner of the window, and how far into that
-        // tile we are. The leftover is what makes scrolling look smooth instead of
+        // tile the camera is. The leftover is what makes scrolling look smooth instead of
         // jumping a whole tile at a time.
         const firstTileX = Math.floor(this.camX / TILE);
         const firstTileY = Math.floor(this.camY / TILE);
@@ -464,7 +464,7 @@ class Demo {
         ui.end();
     }
 
-    // Where we are, and the number that matters most.
+    // Where the camera is, and the number that matters most.
     renderWorldPanel() {
         ui.begin(UI_ANCHORS.TOP_LEFT, { x: MID_PANEL_X, y: PANEL_Y, width: MID_PANEL_W, kvCols: WORLD_KV_COLS });
         ui.panel('This world');

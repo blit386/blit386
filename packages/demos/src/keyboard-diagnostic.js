@@ -305,11 +305,11 @@ class Demo {
     lastCode = 'press any key';
     lastTick = null;
 
-    // How many press edges we have seen in total. Fast-tap test: this must match
+    // How many press edges the demo has seen in total. Fast-tap test: this must match
     // releases.
     pressCount = 0;
 
-    // How many release edges we have seen in total.
+    // How many release edges the demo has seen in total.
     releaseCount = 0;
 
     // Reused for every rectangle and label position drawn in render(), so drawing
@@ -555,7 +555,7 @@ class Demo {
     }
 
     // Lays out one row of KEYBOARD_ROWS, left to right, at the top edge `y`. The running
-    // position `u` (in units) starts at 0, the keyboard's left edge. For each key we
+    // position `u` (in units) starts at 0, the keyboard's left edge. For each key,
     // first honor its quirks - jump to an absolute column (`at`) or skip extra space
     // (`gapBefore`) - then place the cap and step right by its width, ready for the next
     // key. Units become pixels by multiplying by UNIT; Math.round keeps every edge on a
@@ -587,7 +587,7 @@ class Demo {
 
     // Builds the on-screen key cap list (positions only; state lives on each entry).
     initKeyboardLayout() {
-        // The layout itself lives in KEYBOARD_ROWS near the top of the file; here we just
+        // The layout itself lives in KEYBOARD_ROWS near the top of the file; here, just
         // walk the six rows and let addKeyRow() place every cap. Every row after the
         // function row sits FN_ROW_GAP pixels lower, like a real keyboard.
         for (let i = 0; i < KEYBOARD_ROWS.length; i++) {

@@ -59,7 +59,7 @@ WHAT YOU WILL LEARN
 WHAT IS PALETTE SWAP?
 ---------------------
 
-In the Palette Animation demo we changed the VALUES in palette slots while keeping the
+The Palette Animation demo changed the VALUES in palette slots while keeping the
 same Palette object. A palette swap goes further: you build several Palette objects, one
 per color theme, and at runtime you switch WHICH one is active.
 
@@ -233,10 +233,10 @@ class Demo {
     async init() {
         console.log('[PaletteSwapDemo] Initializing...');
 
-        // Step 1: read the sprite colors. We read the PNG ahead of time so we know the
+        // Step 1: read the sprite colors. Read the PNG ahead of time to know the
         // exact RGBA values every theme palette has to hold. The engine helper
         // SpriteSheet.loadColorsIntoPalette() writes the colors into a palette AND
-        // returns them as an array. We only need the array, so we hand it a throwaway
+        // returns them as an array. Only the array is needed, so hand it a throwaway
         // "scratch" palette and keep the returned colors for buildTheme().
         // A missing or broken PNG is logged and stops the demo cleanly, like the sprite
         // load in step 5.
@@ -449,7 +449,7 @@ class Demo {
         palette.set(C_OVERLAY_DIM, new Color32(80, 80, 100)); // dim chart warnings
         palette.set(C_OVERLAY_GRAY, new Color32(180, 180, 180)); // gray chart error bars
 
-        // The sprite colors for this theme. We take the original stone RGBA values from
+        // The sprite colors for this theme. Take the original stone RGBA values from
         // baseColors and apply a tint; tintColor() below picks the recipe for the theme
         // name. palette.fillBlock() writes one tinted color per base color starting at
         // COLOR_BASE, so every theme registers its colors at the SAME slot numbers.

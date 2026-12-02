@@ -88,7 +88,7 @@ const DISPLAY_H = 480;
 // The engine overlay is visible from the start and draws on top of everything: its title
 // rows and timing chart cover the top 65 pixels, and its bottom bar the last 14 (measured
 // from a capture of this demo). Everything below is laid out in the band between, so
-// nothing of ours hides under the overlay.
+// nothing the demo draws hides under the overlay.
 const OVERLAY_TOP_H = 65;
 const OVERLAY_BOTTOM_H = 14;
 const FREE_TOP = OVERLAY_TOP_H;
@@ -180,7 +180,7 @@ class Demo {
     // Human-readable name for the active preset.
     presetLabel = 'Defaults';
 
-    // Our own copy of both players' keyboard tables, kept in step with every
+    // The demo's own copy of both players' keyboard tables, kept in step with every
     // BT.inputMap() / BT.inputMapReset() call - the engine does not expose a "get current
     // map" API, so this is how the panels can show which keys feed each button.
     keyMaps = [{}, {}];
@@ -195,7 +195,7 @@ class Demo {
     calls = [];
 
     // A wider logical screen than the engine default so two panels of key maps fit. No
-    // post-process effects, so we upscale 2x in the browser (maxCanvasSize) instead of
+    // post-process effects, so upscale 2x in the browser (maxCanvasSize) instead of
     // allocating a larger drawing buffer (drawingBufferSize).
     configure() {
         return {
@@ -298,7 +298,7 @@ class Demo {
         this.renderCallsPanel();
     }
 
-    // Restores the shipped tables, both in the engine and in our own copy.
+    // Restores the shipped tables, both in the engine and in the demo's own copy.
     resetMaps() {
         BT.inputMapReset();
         this.keyMaps = DEFAULT_MAPS.map(copyMap);
@@ -306,7 +306,7 @@ class Demo {
         this.refreshKeyRows();
     }
 
-    // Replaces the key list of one button, both in the engine and in our own copy, and
+    // Replaces the key list of one button, both in the engine and in the demo's own copy, and
     // records the call for the Calls made panel. Passing no keys clears the button.
     remap(player, code, ...keys) {
         BT.inputMap(player, code, ...keys);
@@ -361,7 +361,7 @@ class Demo {
         this.remap(0, BT.BTN_LEFT, 'KeyQ', 'KeyE');
 
         // Player 1: move Up to I so the up arrow no longer drives it for this preset
-        // until we reset (we replace the whole key list for that button).
+        // until a reset (remap() replaces the whole key list for that button).
         this.remap(1, BT.BTN_UP, 'KeyI');
 
         this.presetLabel = 'Custom';

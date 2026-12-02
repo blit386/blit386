@@ -223,7 +223,7 @@ function castRay(px, py, dx, dy, hit) {
     let side = 0;
 
     // The DDA walk: always step across whichever grid line is closer, one cell at a time,
-    // until the cell we land in is a wall. Like walking a checkerboard and always taking
+    // until the cell it lands in is a wall. Like walking a checkerboard and always taking
     // the nearer edge, so no square is ever skipped. The solid outer ring of MAP (and
     // isWall() treating "outside" as wall) guarantees this loop ends.
     while (!isWall(mapX, mapY)) {
@@ -238,7 +238,7 @@ function castRay(px, py, dx, dy, hit) {
         }
     }
 
-    // We went one delta past the wall face, so step back one to get the distance to the
+    // The walk went one delta past the wall face, so step back one to get the distance to the
     // face itself. Because the ray direction includes the camera plane, this is already
     // the perpendicular distance: measured straight out from the camera, not along the
     // slanted ray. The slanted length would make flat walls bulge like a fisheye lens.
@@ -440,7 +440,7 @@ class Demo {
         // both sticks work the same way: left and right turns, up and down walks.
         // BT.getAxis() returns 0 when a stick rests in the middle and up to 1 when it is
         // pushed all the way, with in-between values for a gentle push. The two sticks
-        // are added together. Stick Y is negative when pushed up, so we flip it to make
+        // are added together. Stick Y is negative when pushed up, so flip it to make
         // "up" mean forward.
         let turn = BT.getAxis(BT.AXIS_LEFT_X, 0) + BT.getAxis(BT.AXIS_RIGHT_X, 0);
         let walk = -(BT.getAxis(BT.AXIS_LEFT_Y, 0) + BT.getAxis(BT.AXIS_RIGHT_Y, 0));
@@ -602,7 +602,7 @@ class Demo {
     // Moves the player by (dx, dy) without walking into walls. The trick is to try the
     // two directions one at a time: if the sideways part is blocked but the forward part
     // is not, the player still slides along the wall instead of stopping dead.
-    // Math.sign() is -1, 0, or +1, so the radius is added on the side we are moving
+    // Math.sign() is -1, 0, or +1, so the radius is added on the side the player is moving
     // toward.
     moveBy(dx, dy) {
         const nx = this.x + dx;

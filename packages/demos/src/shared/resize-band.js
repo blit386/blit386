@@ -184,7 +184,7 @@ export function createResizeBand(canvas, settings, preferredScale, startWidth) {
                 return;
             }
 
-            // No button held means the release happened somewhere we never heard about
+            // No button held means the release happened somewhere this code never heard about
             // (outside the frame, or after an alt-tab): finish the drag now.
             if (event.buttons === 0) {
                 endDrag(true);

@@ -163,7 +163,7 @@ class Demo {
     /** @type {number | null} */
     lastAllUpTick = null;
 
-    // KeyboardEvent.code of the key we are counting presses on.
+    // KeyboardEvent.code of the key whose presses are being counted.
     /** @type {string | null} */
     activePressKey = null;
 
@@ -189,7 +189,7 @@ class Demo {
     // Installs the shared UI theme and builds the face-button lists once at startup.
     async init() {
         // inputMapReset() restores the engine's default player 0 / player 1 key bindings.
-        // Other demos (for example Input Map Remapping) may change those maps; we reset
+        // Other demos (for example Input Map Remapping) may change those maps; reset
         // here so W/A/S/D and the arrow keys always match what this page describes.
         BT.inputMapReset();
 
@@ -253,7 +253,7 @@ class Demo {
         // input map. Use raw keys when you need a specific key regardless of player slot
         // or remapping.
 
-        // Release edge for F: fires once when you let go of F. We remember the engine
+        // Release edge for F: fires once when you let go of F. Remember the engine
         // tick it happened on so the raw-key panel can show it.
         if (BT.isKeyReleased('KeyF')) {
             this.lastFReleaseTick = BT.ticks;
@@ -261,13 +261,13 @@ class Demo {
 
         // Every key up: unlike isKeyReleased('KeyF') above, this does NOT fire when you
         // let go of one key while another is still down - only when nothing is held any
-        // more. Like the other edges it must be read here in update(), so we remember the
+        // more. Like the other edges it must be read here in update(), so remember the
         // tick for render().
         if (BT.isAnyKeyReleased()) {
             this.lastAllUpTick = BT.ticks;
         }
 
-        // Q held: we only read isKeyDown in render() for a live lit/unlit pip (no state
+        // Q held: isKeyDown is only read in render() for a live lit/unlit pip (no state
         // here).
 
         // Edge-only press counter: tap the same key to climb; another key resets to 1.
@@ -289,7 +289,7 @@ class Demo {
         }
 
         // Text buffer: the characters typed since the last tick arrive here once, so add
-        // them to our own string now or they are gone next tick.
+        // them to the demo's own string now or they are gone next tick.
         // Backspace arrives as '\b' and deletes; Enter, Tab and Escape are control
         // codes below the space character, so they are skipped.
         for (const ch of BT.inputString) {
@@ -396,14 +396,14 @@ class Demo {
         // Held state is safe to read in render() (see renderFacePanel above).
         ui.pip('Q (isKeyDown)', BT.isKeyDown('KeyQ'));
 
-        // The release EDGE was caught in update(); here we only display the remembered
+        // The release EDGE was caught in update(); here render() only displays the remembered
         // tick.
         ui.kv('F rel', this.lastFReleaseTick === null ? 'tap F' : `tick ${this.lastFReleaseTick}`);
 
         // Held state again, but for the whole keyboard: lit while ANY key is down.
         ui.pip('Any (isAnyKeyDown)', BT.isAnyKeyDown());
 
-        // The "all keys up" edge was caught in update(); here we only show the remembered
+        // The "all keys up" edge was caught in update(); here render() only shows the remembered
         // tick.
         ui.kv('All up', this.lastAllUpTick === null ? 'press, release' : `tick ${this.lastAllUpTick}`);
         ui.end();

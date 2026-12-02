@@ -166,7 +166,7 @@ const POD_SPEED = 3;
 const BOOST_TICKS = 20;
 const BOOST_FACTOR = 2;
 
-// Pixels per tick for the right-stick crosshair, and how many trail points we keep.
+// Pixels per tick for the right-stick crosshair, and how many trail points to keep.
 const AIM_SPEED = 4;
 const TRAIL_MAX = 28;
 
@@ -267,7 +267,7 @@ class Demo {
         // The shared UI kit needs its theme colors in the palette before any ui.* call
         // can draw. applyTheme() writes them into high slots (240 and up), far away from
         // the scene slots above, and hands back a map like { bg: 240, text: 244, ... } so
-        // this demo can reuse theme colors for its own drawing (we clear with bg).
+        // this demo can reuse theme colors for its own drawing (it clears with bg).
         this.theme = applyTheme(this.palette);
 
         // Tell the engine to use this palette for every draw call from now on.
@@ -289,8 +289,8 @@ class Demo {
         // Ask the engine whether a gamepad is currently plugged in for this player slot.
         const connected = BT.isGamepadConnected(PLAYER);
 
-        // "Edge detection": we only want to react the moment the gamepad is first
-        // connected, not every single tick it stays connected. So we compare the current
+        // "Edge detection": react only the moment the gamepad is first
+        // connected, not every single tick it stays connected. So compare the current
         // state to what it was last tick (stored in wasConnected). If it just became true
         // (false -> true), that is the "rising edge" - the instant of connection.
         if (connected && !this.wasConnected) {
@@ -488,7 +488,7 @@ class Demo {
         // BT.getAxis returns a float from -1 to +1 for sticks, 0 to +1 for triggers. The
         // engine applies a "dead zone" first: a stick axis below 0.75 of full travel (the
         // default) reads as 0, and the rest is stretched back out to the full range, so
-        // the pod does not drift when you let go of the stick. We read BOTH triggers and
+        // the pod does not drift when you let go of the stick. Read BOTH triggers and
         // keep whichever is squeezed harder (Math.max).
         const throttle = Math.max(BT.getAxis(BT.AXIS_TRIGGER_L, PLAYER), BT.getAxis(BT.AXIS_TRIGGER_R, PLAYER));
         const size = this.currentPodSize(throttle);

@@ -6,16 +6,16 @@
 // Catch one: +1 point. Miss one: lose a life. Run out of lives and the game starts over.
 //
 // Every BLIT386 game is one class with three required methods:
-//   init()   - runs once at the start (we set up our colors here).
-//   update() - runs about 60 times a second (we move things and check for catches here).
-//   render() - runs about 60 times a second (we draw everything here).
+//   init()   - runs once at the start (set up the colors here).
+//   update() - runs about 60 times a second (move things and check for catches here).
+//   render() - runs about 60 times a second (draw everything here).
 //
 // Plus optional hooks. This file uses testState(), which hands the score, lives, and positions to a play-tester as
 // plain numbers (engine 1.8.0+). Three more you can add later: configure() for screen settings or to turn off the
 // BLIT386 splash, onDisplayResize() for a screen that grows and shrinks with the window, and onHotReload() to keep
 // score across init() edits while the Vite plugin hot-reloads (see the commented examples below).
 //
-// We do not write a configure() method, so we get the default screen: 320 by 240 pixels at 60 frames per second.
+// There is no configure() method, so the game gets the default screen: 320 by 240 pixels at 60 frames per second.
 // Want to learn more? Read AGENTS.md or the docs/ folder at the top of your game folder.
 //
 // Testing tip: add `?seed=42` to the page address to get the same falling blocks every run, and open the browser
@@ -23,8 +23,8 @@
 
 import { bootstrap, BT, Color32, Rect2i, Vector2i } from 'blit386';
 
-// Color slot numbers. We put real colors into these slots in init(), then draw using the numbers.
-// Slot 0 is always transparent, so we start counting at 1.
+// Color slot numbers. Put real colors into these slots in init(), then draw using the numbers.
+// Slot 0 is always transparent, so start counting at 1.
 const COLOR_BACKGROUND = 1;
 const COLOR_PADDLE = 2;
 const COLOR_ITEM = 3;
@@ -114,7 +114,7 @@ class Game {
 
     // Everything that depends on the screen size lives here. init() calls it once at the start, and a game whose
     // screen changes size calls it again from onDisplayResize() (see the commented example near the bottom).
-    // update() already keeps the paddle on the screen, so here we set its height and drop any falling block that a
+    // update() already keeps the paddle on the screen, so only set its height here and drop any falling block that a
     // narrower screen has left wholly past the right edge (nobody could catch it, so it should not cost a life).
     layout(size) {
         this.screen = size;
@@ -126,13 +126,13 @@ class Game {
         // BLIT386 supports two ways to move the paddle: pointer input (mouse and touch) and the keyboard.
         // The engine keeps four "pointer slots": slot 0 is the mouse, and slots 1, 2 and 3 are fingers (or a pen),
         // filled in the order they touch the screen. So on a phone your first finger is slot 1, not slot 0.
-        // First we look for a slot that is pressing right now: a finger on the screen, or a held mouse button.
+        // First, look for a slot that is pressing right now: a finger on the screen, or a held mouse button.
         let followSlot = NO_SLOT;
         for (let slot = 0; slot < POINTER_SLOTS; slot++) {
             // BT.isDown(BT.BTN_POINTER_A, slot) is true while that finger touches or that mouse button is held.
             if (BT.isDown(BT.BTN_POINTER_A, slot)) {
                 followSlot = slot;
-                break; // the first one we find wins, so a second finger does not fight the first
+                break; // the first one found wins, so a second finger does not fight the first
             }
         }
 
@@ -144,7 +144,7 @@ class Game {
 
         if (followSlot !== NO_SLOT) {
             // BT.pointerPos(followSlot) returns a Vector2i: the exact pixel position of that pointer right now.
-            // We want the CENTER of the paddle under the pointer, not its left edge.
+            // Put the CENTER of the paddle under the pointer, not its left edge.
             // Subtracting half the paddle width shifts it left so it is balanced around the cursor or finger.
             this.paddlePos.x = BT.pointerPos(followSlot).x - Math.floor(PADDLE_WIDTH / 2);
         } else {

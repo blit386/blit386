@@ -112,7 +112,7 @@ import {
 /** @typedef {import('blit386').SynthParams} SynthParams */
 
 // The waveform shapes AudioClip.synth() accepts. The engine exports this list only as a
-// TypeScript type, not as a runtime value, so we spell it out here ourselves - the
+// TypeScript type, not as a runtime value, so this file spells it out itself - the
 // randomizer picks one of these five names at random for every roll. Keep it in step by
 // hand with SYNTH_WAVEFORMS in packages/blit386/src/assets/synth/SynthParams.ts.
 const SYNTH_WAVEFORMS = ['sine', 'square', 'triangle', 'sawtooth', 'noise'];
@@ -203,7 +203,7 @@ const RANDOM_PITCH_SWEEP_MIN_MULTIPLIER = 0.3;
 const RANDOM_PITCH_SWEEP_MAX_MULTIPLIER = 3.0;
 
 // Upper bound for the random seed handed to AudioClip.synth(). This seed only feeds the
-// engine's internal noise generator - it is not something we need to remember or
+// engine's internal noise generator - it is not something you need to remember or
 // reproduce here, so any number in this range works.
 const RANDOM_SEED_MAX = 1_000_000;
 
@@ -446,7 +446,7 @@ class Demo {
 
         this.lastRandomParams = params;
 
-        // The kit calls render() synchronously, and this handler cannot be async, so we
+        // The kit calls render() synchronously, and this handler cannot be async, so
         // start the render-and-play and let it run in the background instead of waiting
         // for it. The .catch() just logs a problem instead of crashing the page, as a
         // safety net - it should never actually trigger with the ranges above.

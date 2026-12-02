@@ -200,7 +200,7 @@ const HEALTH_BAR_H = 12;
 const WATER_TILES = 18;
 const WATER_TILE_STEP = 17;
 
-// Palette slot constants. We group the palette like compartments in a paint box: each
+// Palette slot constants. Group the palette like compartments in a paint box: each
 // animated panel owns a range of slots that it refills in update() every tick. The shared
 // UI kit adds its own 12 theme colors in slots 240-251 (see init()), safely above
 // everything listed here. Slot 0 is always transparent - reserved by the engine.
@@ -519,7 +519,7 @@ class Demo {
         ui.end();
 
         // Fire bands from the bottom (band 0, darkest) to the top (band FIRE_SLOTS - 1,
-        // brightest). We draw them bottom-up so band 0 sits at the base of the column.
+        // brightest). Draw them bottom-up so band 0 sits at the base of the column.
         const colX = PANEL_X + PANEL_TEXT_INSET;
         const colTop = LOWER_PANELS_Y + PANEL_CONTENT_TOP + 3;
         const colBottom = colTop + FIRE_SLOTS * FIRE_BAND_H;

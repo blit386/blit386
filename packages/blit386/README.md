@@ -25,7 +25,7 @@ class Game {
   speed = 1;
 
   // init() runs once at startup. Set up your colors and load things here.
-  // Slot 0 is always transparent, so we start numbering at 1.
+  // Slot 0 is always transparent, so start numbering at 1.
   // Think of the palette as a numbered paint box.
   async init() {
     const palette = BT.paletteCreate(16); // room for 16 colors
@@ -124,7 +124,7 @@ class Game {
     BT.paletteSet(palette);
 
     // Roll those eight slots forward, ~4 steps a second. The engine keeps
-    // doing this every frame on its own. We never touch a pixel again.
+    // doing this every frame on its own. You never touch a pixel again.
     BT.paletteCycle(OCEAN_START, OCEAN_END, 4);
 
     return true;
