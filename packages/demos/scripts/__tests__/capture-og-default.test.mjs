@@ -8,7 +8,7 @@ import { existsSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { CELLS, TILES } from '../capture-og-default.mjs';
+import { CELLS, PANEL, TILES } from '../capture-og-default.mjs';
 
 describe('capture-og-default', () => {
     it('only names captures that are committed', () => {
@@ -23,13 +23,10 @@ describe('capture-og-default', () => {
         assert.equal(CELLS.length, TILES.length);
 
         const hidden = CELLS.filter(
-            ([x, y, width, height]) => x < 960 && x + width > 240 && y < 470 && y + height > 160,
+            ([x, y, width, height]) =>
+                x < PANEL.x + PANEL.width && x + width > PANEL.x && y < PANEL.y + PANEL.height && y + height > PANEL.y,
         );
 
-        // The strips above and below meet the panel by two pixels, inside the 3px gutter.
-        assert.deepEqual(
-            hidden.filter(([, y, , height]) => Math.min(y + height, 470) - Math.max(y, 160) > 3),
-            [],
-        );
+        assert.deepEqual(hidden, []);
     });
 });

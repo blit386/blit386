@@ -107,7 +107,6 @@
          */
         max-height: 280px;
         overflow-y: auto;
-        overscroll-behavior: contain;
 
         /*
          * Absolute inside the hovered token span: width:auto shrink-to-fits that

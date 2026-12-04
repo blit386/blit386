@@ -29,7 +29,7 @@ import { launchCaptureBrowser, siteUrl } from './playwright-session.mjs';
 
 const PACKAGE_ROOT = resolve(fileURLToPath(import.meta.url), '..', '..');
 
-// `<slug>/<pose>` under public/shots, one per cell of CELLS, in an order shuffled by hand so
+// `<slug>/<pose>` under public/shots, one per cell of CELLS, in an order shuffled once so
 // related demos do not sit together.
 export const TILES = [
     'sprite-effects/settled',
@@ -61,8 +61,14 @@ function strip(count, y, height) {
     return Array.from({ length: count }, (_, index) => [edge(index), y, edge(index + 1) - edge(index), height]);
 }
 
-// Every cell stays clear of the center panel (240..960 x 160..470), so every tile shows: a row
-// above it, two cells on each side, and a row below.
+// The center panel with the logo and the text.
+export const PANEL = { x: 240, y: 160, width: 720, height: 310 };
+
+// Gap between the panel's edge and its white border.
+const PANEL_BORDER_INSET = 8;
+
+// Every cell stays clear of PANEL, so every tile shows: a row above it, two cells on each side,
+// and a row below.
 export const CELLS = [
     ...strip(7, 0, 158),
     [0, 158, 240, 157],
@@ -74,10 +80,18 @@ export const CELLS = [
 
 /**
  * Runs in the browser: draw the card and return it as a PNG data URL.
- * @param {{ tiles: string[], cells: number[][], width: number, height: number, title: string, tagline: string }} card
+ * @param {object} card
+ * @param {string[]} card.tiles
+ * @param {number[][]} card.cells
+ * @param {typeof PANEL} card.panel
+ * @param {number} card.inset Distance from the panel's edge to its border.
+ * @param {number} card.width
+ * @param {number} card.height
+ * @param {string} card.title
+ * @param {string} card.tagline
  * @returns {Promise<string>}
  */
-async function drawCard({ tiles, cells, width, height, title, tagline }) {
+async function drawCard({ tiles, cells, panel, inset, width, height, title, tagline }) {
     const load = (src) =>
         new Promise((done, fail) => {
             const image = new Image();
@@ -117,10 +131,10 @@ async function drawCard({ tiles, cells, width, height, title, tagline }) {
     context.fillStyle = 'rgba(0,0,0,0.35)';
     context.fillRect(0, 0, width, height);
     context.fillStyle = '#1C1C1C';
-    context.fillRect(240, 160, 720, 310);
+    context.fillRect(panel.x, panel.y, panel.width, panel.height);
     context.strokeStyle = '#fff';
     context.lineWidth = 4;
-    context.strokeRect(248, 168, 704, 294);
+    context.strokeRect(panel.x + inset, panel.y + inset, panel.width - 2 * inset, panel.height - 2 * inset);
     context.imageSmoothingEnabled = false;
     context.drawImage(logo, 536, 198, 128, 128);
 
@@ -176,6 +190,8 @@ async function main() {
         const dataUrl = await page.evaluate(drawCard, {
             tiles: TILES,
             cells: CELLS,
+            panel: PANEL,
+            inset: PANEL_BORDER_INSET,
             width: OG_IMAGE_WIDTH,
             height: OG_IMAGE_HEIGHT,
             title: OG_DEFAULT_TITLE,

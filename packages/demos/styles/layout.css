@@ -545,7 +545,8 @@ html[data-shell='true'] {
         overflow: hidden;
     }
 
-    /* Hide embed-only hosts until JS removes them (avoids a flash of canvas chrome). */
+    /* Hide embed-only parts. JS removes the canvas and source hosts, so this only covers the
+       flash before that; the footer stays in the page and is hidden here for good. */
     & #canvas-container,
     & #demo-source,
     & .site-footer {
