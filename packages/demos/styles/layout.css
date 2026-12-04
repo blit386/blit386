@@ -29,6 +29,41 @@
     color: black;
 }
 
+/* Footer (_partials/footer.html): below the demo sheet and below every demo's source. */
+
+.site-footer {
+    margin: 0 auto;
+    max-width: 42em;
+    padding: 0 8px 53px;
+    text-align: center;
+    font-family: 'DepartureMono', ui-monospace, monospace;
+    font-size: 11px;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-font-smoothing: none;
+}
+
+.site-footer-cta {
+    color: white;
+    margin: 0 0 13px;
+}
+
+.site-footer-cta,
+.site-footer-blurb {
+    & a {
+        color: inherit;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 4px;
+    }
+}
+
+.site-footer-blurb {
+    color: rgb(255 255 255 / 70%);
+    line-height: 1.45;
+    margin: 0 auto 1em;
+    text-wrap: balance;
+}
+
 html,
 body {
     margin: 0;
@@ -512,7 +547,8 @@ html[data-shell='true'] {
 
     /* Hide embed-only hosts until JS removes them (avoids a flash of canvas chrome). */
     & #canvas-container,
-    & #demo-source {
+    & #demo-source,
+    & .site-footer {
         display: none;
     }
 
@@ -547,7 +583,8 @@ html[data-embed='true'] {
         display: none;
     }
 
-    & #demo-source {
+    & #demo-source,
+    & .site-footer {
         display: none;
     }
 
@@ -569,7 +606,8 @@ html[data-embed='true'][data-source='true'] {
         overflow-y: auto;
     }
 
-    & #demo-source {
+    & #demo-source,
+    & .site-footer {
         display: block;
     }
 

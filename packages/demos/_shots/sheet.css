@@ -151,31 +151,3 @@ body {
         }
     }
 }
-
-/* Footer */
-
-.sheet-footer {
-    margin: 0 auto;
-    max-width: 42em;
-    padding: 0 var(--sheet-gap) 53px;
-    text-align: center;
-}
-
-.sheet-footer-cta {
-    color: white;
-    margin: 0 0 13px;
-
-    & a {
-        color: inherit;
-        text-decoration: underline;
-        text-decoration-thickness: 1px;
-        text-underline-offset: 4px;
-    }
-}
-
-.sheet-footer-blurb {
-    color: rgb(255 255 255 / 70%);
-    line-height: 1.45;
-    margin: 0 auto;
-    text-wrap: balance;
-}

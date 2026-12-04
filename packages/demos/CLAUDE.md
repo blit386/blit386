@@ -32,7 +32,8 @@ One demo per file under `src/`, and that file is the single source of truth - no
 `data-page-suffix` onto `<body>` (`.html` in dev, empty in the build) and `_partials/demo-shell.js` appends it in
 `urlFor()`, so the shell's `history.pushState` URL and its iframe `?embed&source` src are extensionless in production.
 `src/shared/` holds the UI kit and cross-demo helpers, `public/` static assets (including `favicon.svg` and the
-committed `social/` OG cards and the `shots/` captures), `_partials/` the shared HTML template and shell scripts,
+committed `social/` OG cards and the `shots/` captures), `_partials/` the shared HTML template, the page footer
+(`footer.html`, substituted for `{{footer}}` under every demo source and under the site index) and shell scripts,
 `plugins/` the Vite plugin plus the order and vintage-URL registries, the social/SEO head builder (`social-meta.js`) and
 its shared `html-escape.js`, `scripts/` the check, generate, and capture scripts plus the `playwright-session.mjs` and
 `cli-args.mjs` helpers the capture scripts share, and `_shots/` the `/shots` capture gallery page: its template, styles,
