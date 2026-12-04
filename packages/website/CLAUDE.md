@@ -419,6 +419,9 @@ engine docs - and lazy dev compilation already gives per-page opt-in for free.
 
 ## Dependency pins
 
+`react-server-dom-webpack` stays on a `~19.2` range: `react` and `react-dom` are exact pins on 19.2, `waku` beta.6
+declares `~19.2.4` as its peer, and a caret range lets a lockfile refresh pull 19.3, which requires React 19.3.
+
 `fumapress` and `waku` are the only dependencies here pinned to an exact version instead of a caret range. That is
 deliberate and must stay: **`fumapress` declares `waku` as an exact-version peer dependency, not a range**, so a caret
 on either side lets pnpm resolve a pair the framework does not support.
