@@ -32,7 +32,8 @@ One demo per file under `src/`, and that file is the single source of truth - no
 `data-page-suffix` onto `<body>` (`.html` in dev, empty in the build) and `_partials/demo-shell.js` appends it in
 `urlFor()`, so the shell's `history.pushState` URL and its iframe `?embed&source` src are extensionless in production.
 `src/shared/` holds the UI kit and cross-demo helpers, `public/` static assets (including `favicon.svg` and the
-committed `social/` OG cards and the `shots/` captures), `_partials/` the shared HTML template and shell scripts,
+committed `social/` OG cards and the `shots/` captures), `_partials/` the shared HTML template, the page footer
+(`footer.html`, substituted for `{{footer}}` under every demo source and under the site index) and shell scripts,
 `plugins/` the Vite plugin plus the order and vintage-URL registries, the social/SEO head builder (`social-meta.js`) and
 its shared `html-escape.js`, `scripts/` the check, generate, and capture scripts plus the `playwright-session.mjs` and
 `cli-args.mjs` helpers the capture scripts share, and `_shots/` the `/shots` capture gallery page: its template, styles,
@@ -348,6 +349,7 @@ commands are rewritten by `rtk hook claude`; search and read tools are not - use
 | `check:demo-comment-links` | Dead `Prerequisites:` / `Guides:` / `Reference:` links in demo headers |
 | `capture:shots` | The committed `/shots` PNGs and `public/shots/manifest.json`, driven through the running dev server: `--all`, `--changed`, `--demos a,b`, `--variants`, `--check-stable` (capture twice, fail on any differing tile), `--dry-run`, `--base-url` |
 | `capture:og` | `public/social/og-<slug>.png` from a `preview` build: `<slug>` or `--all`, `--force`, `--base-url`, `--scale-mode`. Needs Google Chrome and `ffmpeg` |
+| `capture:og-default` | `public/social/og-default.png`, the collage card of the site index and the fallback, from a running `dev` or `preview` server. Needs Google Chrome |
 | `capture:demo` | A native-resolution video clip of one demo's canvas for the blog (Chrome and `ffmpeg`) |
 | `preflight` | `lint`, `test`, `spellcheck`, `knip`, then both `check:*` - the pre-push gate |
 | `security:audit`, `security:mcp-preflight` | `pnpm audit` at moderate level and the engine's MCP scanner preflight |
@@ -363,8 +365,8 @@ Every page reads a few URL parameters; nothing else is runtime-configurable:
 
 | Parameter | Effect |
 | --- | --- |
-| `?embed` | Canvas only - no banner, no source panel. The form external iframes use: `https://demos.blit386.dev/<slug>?embed` |
-| `?embed&source` | Keeps the Twoslash source panel under the canvas; what the shell's own iframe loads |
+| `?embed` | Canvas only - no banner, no source panel, no footer. The form external iframes use: `https://demos.blit386.dev/<slug>?embed` |
+| `?embed&source` | Keeps the Twoslash source panel and the page footer under the canvas; what the shell's own iframe loads |
 | `?embed&capture` | Also loads `_partials/capture-expose.js`, putting the engine on `window.BT` so `/shots` and `capture:og` can drive `BT.renderAt` / `BT.captureFrame`, and publishing `window.__blitDrawnText.read()`, the strings the last frame drew (kit, `BT.systemPrint`, overlay rows) with display positions. A frame that prints no `BT.systemPrint` text leaves the previous frame's list readable, so a vanished label can still read back - see `src/shared/drawn-text.js` and the `/test demos` skill |
 | `?seed=N` | Pins `BT.random` (engine `SeedUrlParam`); every capture uses `seed=1`, which is why the same pose gives the same pixels on every machine |
 | `?backend=software` | Forces the Canvas 2D renderer |

@@ -6,7 +6,9 @@
  */
 
 import assert from 'node:assert/strict';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import {
     renderDemoHtml,
@@ -14,6 +16,7 @@ import {
     renderShotsHtml,
     resolveVintageRedirect,
     SHOTS_SLUG,
+    virtualDemos,
 } from '../virtual-demos.js';
 
 const LAYOUT_TEMPLATE = [
@@ -266,4 +269,25 @@ describe('renderSheetHtml', () => {
     it('leaves no unsubstituted template placeholder behind', () => {
         assert.doesNotMatch(renderSheetHtml({ template, entriesJson: '[]', isDevMode: false, ...head }), /\{\{/);
     });
+});
+
+describe('shared footer', () => {
+    const root = fileURLToPath(new URL('../..', import.meta.url));
+
+    for (const page of ['index', 'hello-world']) {
+        it(`reaches the real ${page} page, outside the source section`, async () => {
+            const plugin = virtualDemos();
+            plugin.config({ root });
+            plugin.configResolved({ root, command: 'build' });
+
+            const html = await plugin.load(join(root, 'demos', `${page}.html`));
+
+            assert.match(html, /<footer class="site-footer">/);
+            assert.ok(!html.includes('{{footer}}'));
+            assert.doesNotMatch(
+                html,
+                /<section id="demo-source"(?:(?!<\/section>)[\s\S])*<footer class="site-footer">/,
+            );
+        });
+    }
 });

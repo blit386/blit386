@@ -24,6 +24,7 @@ const SHOTS_TEMPLATE_PATH = ['_shots', 'shots.html'];
 // on the /shots gallery. Indexable, unlike /shots, so it carries the social/SEO head block.
 const SHEET_TEMPLATE_PATH = ['_shots', 'sheet.html'];
 const SHOTS_MANIFEST_PATH = ['public', 'shots', 'manifest.json'];
+const FOOTER_PARTIAL_PATH = ['_partials', 'footer.html'];
 
 // `slug: ''` makes buildSocialMeta's canonical and og:url the bare origin, and with no card of its
 // own the page falls back to the shared OG image.
@@ -200,7 +201,18 @@ export function virtualDemos() {
      * @returns {void}
      */
     function reloadTemplate() {
-        layoutTemplate = readFileSync(resolve(partialsDir, 'layout.html'), 'utf-8');
+        layoutTemplate = withFooter(readFileSync(resolve(partialsDir, 'layout.html'), 'utf-8'));
+    }
+
+    /**
+     * Put the shared footer into a page template's `{{footer}}` placeholder.
+     * @param {string} template - Raw page template.
+     * @returns {string}
+     */
+    function withFooter(template) {
+        const footer = readFileSync(resolve(rootDir, ...FOOTER_PARTIAL_PATH), 'utf-8').trimEnd();
+
+        return template.replace('{{footer}}', () => footer);
     }
 
     /**
@@ -292,7 +304,7 @@ export function virtualDemos() {
      * @returns {string}
      */
     function renderSheet() {
-        const template = readFileSync(resolve(rootDir, ...SHEET_TEMPLATE_PATH), 'utf-8');
+        const template = withFooter(readFileSync(resolve(rootDir, ...SHEET_TEMPLATE_PATH), 'utf-8'));
         const manifest = JSON.parse(readFileSync(resolve(rootDir, ...SHOTS_MANIFEST_PATH), 'utf-8'));
 
         if (!Array.isArray(manifest?.entries)) {

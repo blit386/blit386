@@ -18,15 +18,15 @@ Most demos import the shared UI kit in `src/shared/` for their on-screen panels 
 `/demos/basics.html` (no HTML file is committed; the build wires a shared layout to each script). The default page is a
 persistent shell (navigation banner + iframe). The banner's demo selector is a fuzzy-searchable combobox (type to filter
 by title). The iframe loads the same demo with `?embed&source`, which runs the canvas, keeps the Twoslash source panel
-under it, and lets demo swaps discard the engine with the frame. Direct `?embed` URLs (and website iframes) hide the
-banner and source panel for a centered full-viewport canvas.
+and the page footer under it, and lets demo swaps discard the engine with the frame. Direct `?embed` URLs (and website
+iframes) hide the banner, source panel, and footer for a centered full-viewport canvas.
 
 Hosted site: Browse every demo at [demos.blit386.dev](https://demos.blit386.dev/). Live URLs use a flat, number-free
 path per slug, for example `https://demos.blit386.dev/basics`. Older numbered (vintage) URLs such as `/001-basics` still
 work: the build writes permanent 301 redirects from every entry in `plugins/demo-vintage-urls.js` (`VINTAGE_URLS`) into
 `dist/_redirects`.
 
-To embed a demo in your own page, iframe the `?embed` form - canvas only, no banner or source panel:
+To embed a demo in your own page, iframe the `?embed` form - canvas only, no banner, source panel, or footer:
 
 ```html
 <iframe src="https://demos.blit386.dev/basics?embed" width="640" height="480" allow="clipboard-write"></iframe>
@@ -330,6 +330,9 @@ The description comes from a **required** `@description` tag in each demo's head
 
 One line, 60-104 characters, ending in a period, within the first 2000 bytes of the file. `pnpm run check:demo-registry`
 enforces every one of those rules, so a new demo cannot ship without one.
+
+The site index, and any demo without a card, uses `public/social/og-default.png`: a collage of committed captures.
+Rebuild it with `pnpm run capture:og-default` while `pnpm run dev` is running (needs Google Chrome).
 
 Each demo also has a 1200x630 OpenGraph card committed under `public/social/og-<slug>.png`. Cards are captured by hand,
 never in CI, and need Google Chrome installed and `ffmpeg` on `PATH`. `pnpm run check:demo-registry` fails if a demo's

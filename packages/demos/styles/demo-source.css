@@ -48,8 +48,7 @@
 
     & .demo-source-code {
         background: #000;
-        overflow: hidden;
-        padding-bottom: 500px;
+        padding-bottom: 80px;
     }
 
     & .shiki {
@@ -87,12 +86,27 @@
         background-color: transparent;
     }
 
+    /* The dotted underline under a hoverable token shows at once, without the vendored fade. */
+    & .shiki .twoslash-hover {
+        transition: none;
+    }
+
     /* Popover polish - closer to blit386.dev's fd-twoslash-popover spacing */
     & .shiki .twoslash-popup-container {
         top: 100%;
 
-        /* Clear the hovered token; default translateY(1.1em) sits on the callsite */
-        transform: translateY(6px);
+        /* No gap under the token: the pointer has to travel into the popover to scroll it. */
+        transform: none;
+
+        /* Popovers appear and disappear at once, without the vendored fade. */
+        transition: none;
+
+        /*
+         * Invisible popovers still add scroll height. Keep this below the room under the
+         * last source line (padding plus footer), or the page grows an empty gap.
+         */
+        max-height: 280px;
+        overflow-y: auto;
 
         /*
          * Absolute inside the hovered token span: width:auto shrink-to-fits that
