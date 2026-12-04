@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T16:12:22.064Z",
+  "generatedAt": "2026-12-04T13:06:33.273Z",
   "engineVersion": "1.9.2",
   "entries": [
     {
@@ -1012,10 +1012,10 @@
     },
     {
       "slug": "hypercube",
-      "pose": "start",
+      "pose": "nested",
       "variants": {
-        "display": "hypercube/start.display.png",
-        "uidebug": "hypercube/start.uidebug.png"
+        "display": "hypercube/nested.display.png",
+        "uidebug": "hypercube/nested.uidebug.png"
       },
       "width": 320,
       "height": 320,

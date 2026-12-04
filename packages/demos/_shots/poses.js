@@ -67,6 +67,13 @@ const POSES_BY_SLUG = {
 
     starfield: [{ id: 'spread', at: 6 }],
 
+    // At 0 s no corner has been projected yet, so the screen is empty. At 11 s the two cubes
+    // sit nested, clear of the overlay bars. The first pose is the OG card and the site-index tile.
+    hypercube: [
+        { id: 'nested', at: 11 },
+        { id: 'settled', at: 4 },
+    ],
+
     // At 0 s nothing has spawned yet. 4.85 s lands on the second hop with one spark burst
     // rising, the previous one falling, and the cooldown meter part full.
     animation: [
