@@ -18,6 +18,11 @@ export const OG_IMAGE_HEIGHT = 630;
 export const OG_IMAGE_DIR = 'social';
 export const OG_IMAGE_FALLBACK = 'og-default.png';
 
+// The text scripts/capture-og-default.mjs draws on the fallback card, and the card's description.
+export const OG_DEFAULT_TITLE = 'BLIT386 Demos';
+export const OG_DEFAULT_TAGLINE = 'Palette-first retro rendering in your browser';
+export const OG_IMAGE_FALLBACK_ALT = `Collage of demo screenshots: ${OG_DEFAULT_TITLE}. ${OG_DEFAULT_TAGLINE}.`;
+
 /**
  * File name of a demo's own card under OG_IMAGE_DIR. The one place the name is spelled: the
  * og:image tag, the build's existence check, the capture script, and the registry gate all use it.
@@ -81,11 +86,11 @@ export function buildSocialMeta({ entry, isNextChannel = false, hasOgImage = fal
 
     const title = escapeHtml(entry.title);
     const description = entry.description === '' ? '' : escapeHtml(entry.description);
-    // Built from `title`, not `navLabel`. The card is a captured frame, so "screenshot of" is
-    // literally accurate, and it stays readable whatever shape the label has. `navLabel` used to
+    // Built from `title`, not `navLabel`. A demo's own card is a captured frame, so "screenshot of"
+    // is literally accurate, and it stays readable whatever shape the label has. `navLabel` used to
     // keep its branded prefix on the four demos with a `@pageTitle` override - fixed in #516
     // (BT-465) - which is a reminder that the label is derived and can shift under this text.
-    const imageAlt = escapeHtml(`Screenshot of ${entry.title}.`);
+    const imageAlt = escapeHtml(hasOgImage ? `Screenshot of ${entry.title}.` : OG_IMAGE_FALLBACK_ALT);
 
     const lines = [];
 

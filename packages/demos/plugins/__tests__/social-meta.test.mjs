@@ -9,7 +9,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { NEXT_SITE_URL, SITE_URL } from '../sitemap.js';
-import { buildSocialMeta, OG_IMAGE_FALLBACK, OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from '../social-meta.js';
+import {
+    buildSocialMeta,
+    OG_IMAGE_FALLBACK,
+    OG_IMAGE_FALLBACK_ALT,
+    OG_IMAGE_HEIGHT,
+    OG_IMAGE_WIDTH,
+} from '../social-meta.js';
 
 const ENTRY = {
     slug: 'palette-cycling',
@@ -158,6 +164,12 @@ describe('buildSocialMeta', () => {
         assert.ok(withImage.includes(`${SITE_URL}/social/og-${ENTRY.slug}.png`));
         assert.ok(withoutImage.includes(`${SITE_URL}/social/${OG_IMAGE_FALLBACK}`));
         assert.ok(!withoutImage.includes(`og-${ENTRY.slug}.png`));
+    });
+
+    it('describes the fallback card as the collage it is, not as a screenshot', () => {
+        const html = buildSocialMeta({ entry: ENTRY, hasOgImage: false });
+
+        assert.ok(html.includes(`<meta property="og:image:alt" content="${OG_IMAGE_FALLBACK_ALT}">`));
     });
 
     it('builds the image alt from the title, so a branded navLabel cannot garble it', () => {
