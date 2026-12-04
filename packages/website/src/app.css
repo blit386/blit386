@@ -178,6 +178,12 @@
     }
 }
 
+/* The narrow-screen drawer and its backdrop open and close instantly. */
+#nd-sidebar-mobile,
+div[data-state]:has(+ #nd-sidebar-mobile) {
+    @apply animate-none! transition-none!;
+}
+
 /* Logo in the navbar is 64px; bump the header body past the default h-14 (56px). */
 [data-header-body] {
     @apply h-24;
@@ -250,6 +256,16 @@
     }
 }
 
+/* Table of contents menus (right rail, and the narrow-screen dropdown): no fades or slides, including
+   the moving active-item marker. */
+#nd-toc,
+[data-toc-popover] {
+    &,
+    & * {
+        @apply animate-none! transition-none;
+    }
+}
+
 /* Fumadocs renders this collapse affordance even when sidebar.collapsible is false. */
 [data-sidebar-panel] {
     @apply hidden;
@@ -276,6 +292,26 @@
             @apply bg-white text-fd-primary dark:bg-black;
         }
     }
+}
+
+/* Search (cmd+k) dialog and its backdrop appear and disappear instantly, as does the results list resizing.
+   !important beats the library's data-[state] animation utilities. */
+div:has(+ [role='dialog'] button[aria-label='Close Search']),
+[role='dialog']:has(button[aria-label='Close Search']) {
+    &,
+    & * {
+        @apply animate-none! transition-none!;
+    }
+}
+
+/* No blur behind the search dialog; a mostly opaque cover (white in light mode, black in dark) hides the page instead. */
+div:has(+ [role='dialog'] button[aria-label='Close Search']) {
+    @apply bg-white/80 dark:bg-black/80;
+    backdrop-filter: none;
+}
+
+[role='dialog']:has(button[aria-label='Close Search']) {
+    @apply border-2 border-solid border-black dark:border-white;
 }
 
 button[aria-label='Close Search'] {
@@ -311,6 +347,16 @@ code {
         & svg {
             @apply text-white dark:text-black;
         }
+    }
+}
+
+/* The page-actions "Open" menu: the Twoslash popover's hard border, and it appears and disappears instantly. */
+[role='dialog']:has(> a[href$='.md']) {
+    @apply border-2 border-solid border-black dark:border-white;
+
+    &,
+    & * {
+        @apply animate-none! transition-none!;
     }
 }
 
@@ -367,11 +413,17 @@ code {
         @apply font-sans;
     }
 
-    /* Same divider as the one above the page's first content (.prose.flex-1's own
-       border-t-fd-card border-2 pt-8) - repeated before every h2 so each section break
-       reads the same way, not just the very first one. */
-    & h2 {
-        @apply border-t-2 border-t-fd-card pt-10;
+    /* A filled note with a hard accent bar, in place of the typography plugin's italic quoted text. */
+    & blockquote {
+        @apply bg-fd-card border-s-4 border-solid border-fd-primary px-5 py-4 not-italic font-normal;
+
+        & p {
+            @apply my-0 before:content-none after:content-none text-balance;
+        }
+
+        & p + p {
+            @apply mt-3;
+        }
     }
 
     & table {
@@ -528,6 +580,14 @@ code {
     }
 }
 
+/* Type table (Prop / Type) rows expand and collapse instantly, chevron included. */
+.\@container > [data-state] {
+    &,
+    & * {
+        @apply animate-none! transition-none!;
+    }
+}
+
 /* Prev/next footer nav: match card style */
 #nd-page > div:has(> a) > a {
     @apply mb-3 mt-8 rounded-none transition-none select-none;
@@ -563,14 +623,18 @@ code {
     }
 }
 
+/* Twoslash hover tokens: the dotted underline appears instantly, not with the
+   imported 300ms border fade. */
+.twoslash .twoslash-hover {
+    transition: none;
+}
+
 /* Twoslash hover popover: replace the imported soft rounded style with the
-   site's hard-edge card language (rounded-none, border-fd-card) so it reads
-   as part of this site rather than a library default. The stepped shadow
-   lives on the Radix positioning wrapper, not this element: .fd-twoslash-popover
-   sets overflow:auto for its own scroll region, and overflow other than
-   visible clips a box-shadow painted on the same box. */
+   site's hard-edge card language (rounded-none, black/white border)
+   so it reads as part of this site rather than a library default. */
 .fd-twoslash-popover {
-    @apply rounded-none bg-fd-popover p-4;
+    @apply rounded-none bg-fd-popover p-4 pt-3.5 animate-none! transition-none;
+    @apply border border-solid border-black dark:border-white;
 
     & .twoslash-popup-docs,
     & .twoslash-popup-docs-tags {
@@ -585,11 +649,10 @@ code {
 
 /* fumadocs-twoslash ships z-index:50 on .fd-twoslash-popover itself, but that element
    is the Base UI Popup, not the fixed-position Positioner that actually controls
-   page-level stacking (see the "Radix positioning wrapper" note above) - a z-index on a
-   statically positioned inner box has no effect on stacking order. Target the wrapper
-   structurally, since Base UI does not expose a stable class/attribute for it here, and
-   go above every other z-index this site sets (search dialog and popover primitive both
-   cap at 50) so the popover always wins. */
+   page-level stacking - a z-index on a statically positioned inner box has no effect
+   on stacking order. Target the wrapper structurally, since Base UI does not expose a
+   stable class/attribute for it here, and go above every other z-index this site sets
+   (search dialog and popover primitive both cap at 50) so the popover always wins. */
 :has(> .fd-twoslash-popover) {
     z-index: 60;
 }

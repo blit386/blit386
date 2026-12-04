@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import type { Page, PageData } from 'fumadocs-core/source';
 import { defineConfig } from 'fumapress';
 import type { ConfigContext, ServerPlugin } from 'fumapress';
@@ -91,6 +91,11 @@ const rootLayout = createRootLayout({
         theme: { defaultTheme: 'system' },
     },
 });
+
+// Twoslash popovers open on hover with no wait. `delay` also times the close, so the popup sits flush
+// against its token (1px overlap, no gap to cross): entering it cancels the pending close before it fires.
+const InstantPopup = (props: ComponentProps<typeof Popup>) => <Popup {...props} delay={0} />;
+const FlushPopupContent = (props: ComponentProps<typeof PopupContent>) => <PopupContent {...props} sideOffset={-1} />;
 
 /**
  * Page-data shape carried by the `docs` collection's schema `.extend()` in `source.config.ts`:
@@ -563,8 +568,8 @@ export default defineConfig({
                     Tab,
                     Tabs,
                     TypeTable,
-                    Popup,
-                    PopupContent,
+                    Popup: InstantPopup,
+                    PopupContent: FlushPopupContent,
                     PopupTrigger,
                     AuthorByline,
                     CommunityConnect,
