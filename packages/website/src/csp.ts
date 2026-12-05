@@ -105,12 +105,13 @@ export function generateNonce(): string {
 }
 
 /**
- * The client search index: a large extensionless JSON asset that relies on 304s.
+ * The client search index: a large extensionless JSON asset that relies on 304s. `staticSearchPlugin`
+ * (`src/search-index.ts`) registers its route at this path.
  *
  * Manual-sync hazard: `public/_headers` carries a `Content-Type` rule for this same path, and a static
  * file cannot import this constant. Change the path in both places.
  */
-const SEARCH_INDEX_PATH = '/api/search';
+export const SEARCH_INDEX_PATH = '/api/search';
 
 /**
  * File extensions served as something other than HTML.

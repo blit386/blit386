@@ -59,14 +59,16 @@ call, which fails with `eslint: command not found` and is not a real lint result
 | The homepage layout, first screen, prompt box and example games | `src/components/home-*.tsx`, `src/components/prompt-box*.tsx`, `src/data/chat-prompt.ts`, `src/data/home-examples.ts` - see Homepage |
 | The left menu: shared props, blog entries, folder collapsing, tree lines | `src/components/docs-sidebar.tsx`, `src/blog-menu.ts`, `src/components/folder-collapse-nav.tsx`, `src/folder-scope.ts`, the `#nd-sidebar` rules in `src/app.css` |
 | The Plausible copy event and reading jsDelivr downloads | `src/data/prompt-copy.ts` - see Analytics |
+| The static site search index (`/api/search`): tokenizer, camelCase splitting, size | `src/search-index.ts`, `staticSearchPlugin({ buildIndex })` in `press.config.tsx` - see Site search |
 
-Seven Fumapress `ServerPlugin`s are local to this package rather than upstream. Six live in `src/`: `cspNoncePlugin`
+Eight Fumapress `ServerPlugin`s are local to this package rather than upstream. Seven live in `src/`: `cspNoncePlugin`
 (`src/csp-nonce.ts`), `channelHeadersPlugin` (`src/channel-headers.ts`), `markdownNegotiationPlugin`
-(`src/markdown-negotiation.ts`), `mcpServerPlugin` (`src/mcp-server.ts`), `feedPlugin` (`src/feed.ts`), and
-`methodGuardPlugin` (`src/method-guard.ts`). The seventh, `blogIndexOgImagePlugin`, is defined inline in
+(`src/markdown-negotiation.ts`), `mcpServerPlugin` (`src/mcp-server.ts`), `feedPlugin` (`src/feed.ts`),
+`methodGuardPlugin` (`src/method-guard.ts`), and `staticSearchPlugin` (`src/search-index.ts`, the stock flexsearch
+plugin with different index options - see Site search). The eighth, `blogIndexOgImagePlugin`, is defined inline in
 `press.config.tsx` to give `/blog` an OG card - plus the `blog-post-date` helper (`src/blog-post-date.ts`, which exists
 because the framework's adapter cannot read a post's `date` frontmatter). The rest of the chain in `press.config.tsx` is
-stock: flexsearch, blog, llms, sitemap, takumi OG images, and link validation.
+stock: blog, llms, sitemap, takumi OG images, and link validation.
 
 ## Content-Security-Policy
 
@@ -225,7 +227,7 @@ Two, deliberately, matching the split `packages/blit386` already runs:
 | Suite | Runner | Script | Covers |
 | --- | --- | --- | --- |
 | `scripts/__tests__/*.test.mjs` | `node --test` | `test:scripts` | The build and sync scripts |
-| `src/**/*.test.ts` | Vitest | `test:unit` | The `ServerPlugin`s that run in the deployed Worker, the `src/data/` modules with logic (including the browser-side `prompt-copy.ts`), plus `public/webmcp.js` and the left menu's folder rules (`src/folder-scope.ts`, on `happy-dom`) |
+| `src/**/*.test.ts` | Vitest | `test:unit` | The `ServerPlugin`s that run in the deployed Worker, the `src/data/` modules with logic (including the browser-side `prompt-copy.ts`), plus `public/webmcp.js`, the left menu's folder rules (`src/folder-scope.ts`, on `happy-dom`), and the build-time search index round trip through fumadocs' browser client (`src/search-index.ts`, on `happy-dom`) |
 
 `pnpm run test` runs both, the second with coverage; `preflight` and the `quality-website` CI job call it, so neither
 needs its own wiring. The `scripts/**` suite stays on `node --test` because it is `node:assert` throughout, it finishes
@@ -353,9 +355,48 @@ Two size limits shaped it, both measured with `wrangler deploy --dry-run`:
   (see Deploy, Size limits), but the selection stands. `pnpm run check:deploy-size` fails if adding demos breaks the
   Worker budget.
 - The client search index `/api/search` is a single static asset, capped at 25 MiB per asset; it was 17.1 MiB before
-  these pages and their prose alone pushed it to 27 MiB. `flexsearchPlugin({ buildIndex })` in `press.config.tsx`
+  these pages and their prose alone pushed it to 27 MiB. `staticSearchPlugin({ buildIndex })` in `press.config.tsx`
   indexes the subpages by title and description only (`KIT_PAGES_PREFIX`, a manual-sync copy of the script's `SECTION`).
-  The MCP server's `search_docs` scans full text and is unaffected.
+  That was measured under the old `full` tokenizer. With the prefix-only index (see Site search) the asset is about 14.4
+  MiB with the trim taken out, against 9.30 MiB with it, and the trim stays. The MCP server's `search_docs` scans full
+  text and is unaffected.
+
+## Site search
+
+Search runs in the browser: `mode: 'static'` builds one FlexSearch index at build time, exports it as the static asset
+`/api/search`, and fumadocs' stock static client (`flexsearchStaticClient`, via the plugin's default search dialog)
+fetches and imports it. Cloudflare caps a static asset at 25 MiB uncompressed, so the index size is a deploy limit (see
+Deploy, Size limits); the gzip transfer is a fraction of it.
+
+**The tokenizer was the size, not the content** (BT-885). fumadocs-core's `createDocument()` defaults to
+`tokenize: 'full'`, which indexes every substring of every word; that term map was 21.75 of the 24.54 MiB the asset
+reached on 2026-12-05. `src/search-index.ts` builds with `tokenize: 'forward'` (prefixes only), which took it to 9.30
+MiB. Measured on the same documents: `forward` alone (without the camelCase splitting described below) 9.06 MiB,
+`strict` 3.22 MiB (but typing `pal` or `spr` finds nothing), `resolution: 3` 0.24 MiB less than `forward` (0.63 MiB less
+under `full`), and dropping the text of the changelog, the biggest page, only 4.7 MiB. Splitting the index across
+several assets is not an option without replacing the client: it fetches one URL and imports it into one document.
+
+Three things make this work, and are easy to break:
+
+- **The plugin re-implements `createPages`.** fumapress 0.7.3's `flexsearchPlugin` forwards only `buildIndex`, not
+  FlexSearch's `document` options, so `staticSearchPlugin` spreads the stock plugin (keeping the `init` that registers
+  the static search dialog) and repeats its six-line `createPages` with `document: SEARCH_DOCUMENT_OPTIONS`. Re-check it
+  on a fumapress bump.
+- **The client is still configured for `full`.** That is fine because FlexSearch reads `tokenize` only when adding, not
+  when searching, so the stock client imports a `forward` index unchanged. `src/search-index.test.ts` builds an index
+  through the plugin's `createPages` and searches it with the real `flexsearchStaticClient`, so a fumadocs change to the
+  client's encoder (accent folding, lowercasing), or a dropped `document` option, turns it red.
+- **CamelCase splitting runs at index time only.** `forward` alone stops `noise` from finding `PerlinNoise`.
+  `normalizeSearchText` appends each mixed-case word's parts (`drawSprite draw Sprite`, `IBTDemo IBT Demo`; a plural
+  acronym such as `APIs` stays whole), in a custom `normalize` because FlexSearch lowercases before its `prepare` hook.
+  Queries are still encoded by the client's default normalize, so for anything without camelCase `normalizeSearchText`
+  must return what that default does - a manual-sync copy of the normalize branch in flexsearch's `src/encoder.js`.
+
+What it costs: true mid-word matches are gone (`turn` no longer matches `return`). Under `full` those were mostly noise,
+since the encoder also collapses double letters: `seed` used to match 269 entries, largely words like "used", and
+matches 83 now. Compared through the real client on 20 queries (API symbols, guide topics, blog phrases, prefixes), 12
+kept the same top five pages; the rest dropped those junk matches or reordered the top five. The most visible shift:
+`hot reload` now lists the Hot Reload guide fifth rather than second.
 
 ## Twoslash
 
@@ -455,7 +496,7 @@ fumapress bump and a waku bump as two PRs, neither installable on its own.
 **Do not move `waku` past beta.6 while `fumapress` is on 0.7.x.** waku beta.8 is sanctioned only by `fumapress` 1.0.0
 beta.1 or beta.2, and nothing published sanctions beta.9 at all. That release is a rewrite rather than a bump: it
 renames `ServerPlugin` to `PressPlugin` and `ConfigContext` to `AppShape`, and moves layouts onto the config object. All
-seven local plugins (six in `src/`, one inline in `press.config.tsx`) plus every `createDocsLayoutPage` and
+eight local plugins (seven in `src/`, one inline in `press.config.tsx`) plus every `createDocsLayoutPage` and
 `createRootLayout` call in `press.config.tsx` would need reworking.
 
 Two behavioral changes came in with 0.7.x and are already absorbed. Takumi went v1 to v2 (0.7.2), which re-tuned the
@@ -622,10 +663,13 @@ Cloudflare rejects a deploy on two size limits, and nothing short of `wrangler d
 `build-website` job (not in `preflight`), checks the assets first (an oversized one makes the dry-run itself fail), and
 prints each measured size:
 
-| Limit | Cloudflare | Budget the check enforces | Measured 2026-10-08, before BT-586 | After BT-586 |
-| --- | --- | --- | --- | --- |
-| Any single file under `dist/public` | 25 MiB per asset | 25 MiB (`MAX_ASSET_BYTES`) | `/api/search` 19.13 MiB | unchanged |
-| Worker upload (`dist/server`), uncompressed | 64 MiB, all plans | 51 MiB, 80% (`WORKER_BUDGET_BYTES`) | 66.26 MiB, rejected by Cloudflare | 39.22 MiB |
+| Limit | Cloudflare | Budget the check enforces | Measured 2026-10-08, before BT-586 | After BT-586 | 2026-12-05, before BT-885 | After BT-885 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Any single file under `dist/public` | 25 MiB per asset | 25 MiB (`MAX_ASSET_BYTES`), warns over 80% | `/api/search` 19.13 MiB | unchanged | `/api/search` 24.54 MiB | `/api/search` 9.30 MiB; largest is now a 12.87 MiB blog video |
+| Worker upload (`dist/server`), uncompressed | 64 MiB, all plans | 51 MiB, 80% (`WORKER_BUDGET_BYTES`) | 66.26 MiB, rejected by Cloudflare | 39.22 MiB | 44.20 MiB | 44.21 MiB |
+
+An asset over 80% of the per-asset limit (20 MiB) prints a warning, a GitHub Actions annotation in CI, without failing
+the check, so the next squeeze shows up before it blocks a deploy.
 
 The Worker figure is the uncompressed `Total Upload` from `wrangler deploy --dry-run` (no auth needed). That is the
 number Cloudflare enforces, and wrangler decides which `dist/server` files count as modules. The per-asset sizes are a

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { describe, test } from 'node:test';
 
 import {
+    findNearLimitAssets,
     findOversizedAssets,
     findOversizedWorker,
     listFilesBySize,
@@ -76,6 +77,25 @@ describe('check-deploy-size', () => {
             const [failure, ...rest] = findOversizedAssets(files);
             assert.deepEqual(rest, []);
             assert.match(failure ?? '', /dist\/public\/api\/search is 28\.80 MiB/u);
+        });
+    });
+
+    describe('findNearLimitAssets', () => {
+        test('warns about the 24.54 MiB search index BT-885 shrank', () => {
+            const files = [{ path: 'api/search', bytes: 25729507 }];
+            const [warning, ...rest] = findNearLimitAssets(files);
+            assert.deepEqual(rest, []);
+            assert.match(warning ?? '', /dist\/public\/api\/search is 24\.54 MiB, over 80% of/u);
+        });
+
+        test('stays quiet at exactly 80% and leaves an oversized asset to findOversizedAssets', () => {
+            assert.deepEqual(
+                findNearLimitAssets([
+                    { path: 'a', bytes: 0.8 * MAX_ASSET_BYTES },
+                    { path: 'b', bytes: MAX_ASSET_BYTES + 1 },
+                ]),
+                [],
+            );
         });
     });
 });
