@@ -29,6 +29,45 @@
     color: black;
 }
 
+/*
+ * Unreleased-work banner on the next channel (CHANNEL_BANNER_HTML in plugins/virtual-demos.js).
+ * Copies the look of packages/website/src/components/channel-banner.module.css - keep them in step.
+ * Manual-sync hazard: _shots/sheet.css repeats the sticky breakpoint and the 41px one-line height.
+ */
+#channel-banner {
+    position: relative;
+    z-index: 50;
+    padding: 8px 16px 9px;
+    text-align: center;
+    font:
+        16px / 1.5 system-ui,
+        sans-serif;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background: oklch(59.1% 0.293 322.896);
+    color: white;
+    text-wrap: balance;
+
+    & a {
+        color: inherit;
+        font-weight: 500;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+
+    /* Not sticky on phones, where the wrapped text would take too much of the screen. */
+    @media (width >= 48rem) {
+        position: sticky;
+        top: 0;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        background: oklch(74% 0.238 322.16);
+        color: black;
+    }
+}
+
 /* Footer (_partials/footer.html): below the demo sheet and below every demo's source. */
 
 .site-footer {
@@ -545,6 +584,12 @@ html[data-shell='true'] {
         overflow: hidden;
     }
 
+    /* A column, so the frame takes whatever the demo banner and the optional channel banner leave. */
+    & body {
+        display: flex;
+        flex-direction: column;
+    }
+
     /* Hide embed-only parts. JS removes the canvas and source hosts, so this only covers the
        flash before that; the footer stays in the page and is hidden here for good. */
     & #canvas-container,
@@ -556,7 +601,8 @@ html[data-shell='true'] {
     & #demo-frame {
         display: block;
         width: 100%;
-        height: calc(100dvh - var(--banner-height));
+        flex: 1;
+        min-height: 0;
         border: 0;
         background: black;
     }
