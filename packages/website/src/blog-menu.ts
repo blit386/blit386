@@ -1,7 +1,7 @@
 import type { Folder, Root } from 'fumadocs-core/page-tree';
 
 /** Manual-sync: `pagesIndex` in `content/blog/meta.json` and the `/blog` selectors in `app.css`. */
-const BLOG_URL = '/blog';
+export const BLOG_URL = '/blog';
 
 /**
  * The page tree as the left menu draws it: the Blog folder gains a link to the index. Every post stays in the tree so

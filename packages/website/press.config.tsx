@@ -30,7 +30,7 @@ import { BlogPage } from './src/components/blog-page';
 import { BlogTagPage, BlogTagsPage } from './src/components/blog-tags-page';
 import { BLOG_INDEX_OG_IMAGE_HEIGHT, BLOG_INDEX_OG_IMAGE_WIDTH } from './src/components/blog-page-meta';
 import { DOCS_SIDEBAR_PROPS } from './src/components/docs-sidebar';
-import { addAllPostsLink } from './src/blog-menu';
+import { addAllPostsLink, BLOG_URL } from './src/blog-menu';
 import { FolderCollapseNav } from './src/components/folder-collapse-nav';
 import { CommunityConnect } from './src/components/community-connect';
 import { ChannelBanner } from './src/components/channel-banner';
@@ -501,7 +501,7 @@ export default defineConfig({
                 } else if (url.startsWith('/community')) {
                     priority = 0.6;
                     changefreq = 'monthly';
-                } else if (url.startsWith('/blog')) {
+                } else if (url.startsWith(BLOG_URL)) {
                     priority = 0.7;
                     changefreq = 'monthly';
                 }

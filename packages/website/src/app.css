@@ -765,13 +765,18 @@ code {
     }
 }
 
-/* Prev/next footer nav and breadcrumb pills: match card style. Back to Blog has its own copy in
-   `blog-page.module.css`. `:where` keeps the breadcrumbs' own margin rule above stronger than this one. */
+/* The card-style nav button: breadcrumbs, prev/next footer nav, and Back to Blog (`blog-page.module.css`). */
+@utility nav-pill {
+    @apply mb-3 rounded-none transition-none select-none;
+    @apply bg-fd-card shadow-[0_2px_var(--color-fd-background),0_4px_var(--color-fd-card)];
+    @apply hover:bg-fd-primary hover:text-fd-primary-foreground;
+    @apply hover:shadow-[0_2px_var(--color-fd-background),0_4px_var(--color-fd-primary)];
+}
+
+/* `:where` keeps the breadcrumbs' own margin rule above stronger than this one. */
 #nd-page > .\@container.grid > a,
 #nd-page > :where(div.text-sm) > a {
-    @apply mb-3 mt-8 rounded-none transition-none select-none;
-    @apply bg-fd-card shadow-[0_2px_var(--color-fd-background),0_4px_var(--color-fd-card)];
-    @apply hover:bg-fd-primary hover:shadow-[0_2px_var(--color-fd-background),0_4px_var(--color-fd-primary)];
+    @apply nav-pill mt-8;
 
     & div {
         & svg {
