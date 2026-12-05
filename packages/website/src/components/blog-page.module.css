@@ -7,12 +7,13 @@
 }
 
 /* Matches the docs breadcrumb pill (#nd-page > div.text-sm a in app.css): same
-   bg-fd-card chip, py-1.5 px-3 padding, and stepped shadow, so the "back" link reads as
+   bg-fd-card chip, padding, stepped shadow and hover, so the "back" link reads as
    the same kind of small nav pill instead of a bare underlined text link. */
 .backLink {
-    @apply w-fit rounded-none py-1.5 px-3 text-sm font-medium text-fd-foreground transition-opacity;
-    @apply bg-fd-card hover:opacity-80;
-    @apply shadow-[0_2px_var(--color-fd-background),0_4px_var(--color-fd-card)];
+    @apply mb-3 w-fit rounded-none py-1.5 px-3 text-sm font-medium text-fd-foreground transition-none select-none;
+    @apply bg-fd-card shadow-[0_2px_var(--color-fd-background),0_4px_var(--color-fd-card)];
+    @apply hover:bg-fd-primary hover:text-white dark:hover:text-black;
+    @apply hover:shadow-[0_2px_var(--color-fd-background),0_4px_var(--color-fd-primary)];
 }
 
 /* End-of-post mark: a filled box glued to the end of the last block, magazine-style.

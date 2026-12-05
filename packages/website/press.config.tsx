@@ -29,8 +29,9 @@ import { BlogLayout } from './src/components/blog-layout';
 import { BlogPage } from './src/components/blog-page';
 import { BlogTagPage, BlogTagsPage } from './src/components/blog-tags-page';
 import { BLOG_INDEX_OG_IMAGE_HEIGHT, BLOG_INDEX_OG_IMAGE_WIDTH } from './src/components/blog-page-meta';
-import { SidebarSocials } from './src/components/sidebar-socials';
-import { SidebarLogo } from './src/components/sidebar-logo';
+import { DOCS_SIDEBAR_PROPS } from './src/components/docs-sidebar';
+import { addAllPostsLink } from './src/blog-menu';
+import { FolderCollapseNav } from './src/components/folder-collapse-nav';
 import { CommunityConnect } from './src/components/community-connect';
 import { ChannelBanner } from './src/components/channel-banner';
 import { DemoEmbed } from './src/components/demo-embed';
@@ -192,11 +193,8 @@ const docsPageLayout = createDocsLayoutPage<DocsLayoutContext>({
 
         return {
             layoutProps: {
-                nav: { title: <SidebarLogo /> },
-                sidebar: {
-                    collapsible: false,
-                    footer: <SidebarSocials />,
-                },
+                ...DOCS_SIDEBAR_PROPS,
+                tree: addAllPostsLink((await this.getLoader()).getPageTree(page.locale)),
             },
             body: (
                 <>
@@ -211,8 +209,8 @@ const docsPageLayout = createDocsLayoutPage<DocsLayoutContext>({
 });
 
 /**
- * The layout for `/` alone: no sidebar, a slim top nav, full-width content (`HomeContainer`). The page still comes
- * from `content/index.mdx`, so llms.txt, markdown negotiation, the sitemap, the MCP server and the share image read it
+ * The layout for `/` alone: the docs left menu, no title block or table of contents (`HomeContainer`). The page still
+ * comes from `content/index.mdx`, so llms.txt, markdown negotiation, the sitemap, the MCP server and the share image read it
  * like any other page.
  */
 const homePageLayout = createHomeLayoutPage({ layout: HomeContainer });
@@ -588,13 +586,12 @@ export default defineConfig({
 
     .layouts({
         root({ lang, children }) {
-            const content = IS_NEXT_CHANNEL ? (
+            const content = (
                 <>
-                    <ChannelBanner productionUrl={PRODUCTION_SITE_URL} />
+                    {IS_NEXT_CHANNEL && <ChannelBanner productionUrl={PRODUCTION_SITE_URL} />}
+                    <FolderCollapseNav />
                     {children}
                 </>
-            ) : (
-                children
             );
 
             return rootLayout({ ...(lang !== undefined && { lang }), children: content });

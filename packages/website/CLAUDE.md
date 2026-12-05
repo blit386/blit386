@@ -57,6 +57,7 @@ call, which fails with `eslint: command not found` and is not a real lint result
 | Worker var values (`BLIT386_CHANNEL`, `BLIT386_CSP_REPORT_ONLY`) shared by `scripts/patch-wrangler.mjs` and `src/` | `src/channel-vars.mjs` (plain `.mjs` so the Node script can import it) |
 | The paste-a-prompt text (`/prompt.txt`) and its engine check | `public/prompt.txt`, `scripts/check-chat-prompt.mjs` - see Chat prompt |
 | The homepage layout, first screen, prompt box and example games | `src/components/home-*.tsx`, `src/components/prompt-box*.tsx`, `src/data/chat-prompt.ts`, `src/data/home-examples.ts` - see Homepage |
+| The left menu: shared props, blog entries, folder collapsing, tree lines | `src/components/docs-sidebar.tsx`, `src/blog-menu.ts`, `src/components/folder-collapse-nav.tsx`, `src/folder-scope.ts`, the `#nd-sidebar` rules in `src/app.css` |
 | The Plausible copy event and reading jsDelivr downloads | `src/data/prompt-copy.ts` - see Analytics |
 
 Seven Fumapress `ServerPlugin`s are local to this package rather than upstream. Six live in `src/`: `cspNoncePlugin`
@@ -162,9 +163,16 @@ ASCII.
 share image read it with no special case (BT-856, design in `docs/homepage-research/homepage-design.md`). Only its
 layout differs: `page:` in `press.config.tsx` is a `createLayoutSwitch` that sends the page with no slugs to
 `createHomeLayoutPage({ layout: HomeContainer })` and everything else to `docsPageLayout`. `HomeContainer`
-(`src/components/home-layout.tsx`) is fumadocs-ui's `HomeLayout` nav with no sidebar and a full-width content grid; it
-replaces fumapress's own `createHomeLayout`, whose `<main>` is capped at 1400 px. The root page gets no title prefix
-(`scripts/patch-html-title.mjs`), so its frontmatter title carries "BLIT386 - " itself.
+(`src/components/home-layout.tsx`) is fumadocs-ui's `DocsLayout` with the docs left menu (`DOCS_SIDEBAR_PROPS` in
+`docs-sidebar.tsx`) around a plain content area, with no title block or table of contents. Every left menu shows only
+the three newest blog posts (plus the current one) and an "All blog posts" link: `src/blog-menu.ts` adds the link,
+`src/app.css` hides the rest, and the order comes from `content/blog/meta.json` (a test keeps it newest first). The
+`/blog` URL is repeated by hand in those three places. Collapsing a folder while reading a page inside it opens the
+folder's page (`src/components/folder-collapse-nav.tsx`, mounted in the root layout). In the narrow-screen drawer, and
+for a folder with no page, it stays put and the folder and its parents stay colored through a `data-holds-current` mark
+(`src/folder-scope.ts`, matched by name in `app.css`). A folder that stays closed when navigation lands inside it gets
+the same mark. The root page gets no title prefix (`scripts/patch-html-title.mjs`), so its frontmatter title carries
+"BLIT386 - " itself.
 
 - **One prompt source.** `index.mdx` wraps `<include>../public/prompt.txt</include>` in `<PromptBox>`. fumadocs-mdx
   expands the include into a fenced block before the markdown export runs, and the `stringify` hook on the docs
@@ -217,7 +225,7 @@ Two, deliberately, matching the split `packages/blit386` already runs:
 | Suite | Runner | Script | Covers |
 | --- | --- | --- | --- |
 | `scripts/__tests__/*.test.mjs` | `node --test` | `test:scripts` | The build and sync scripts |
-| `src/**/*.test.ts` | Vitest | `test:unit` | The `ServerPlugin`s that run in the deployed Worker, the `src/data/` modules with logic (including the browser-side `prompt-copy.ts`), plus `public/webmcp.js` |
+| `src/**/*.test.ts` | Vitest | `test:unit` | The `ServerPlugin`s that run in the deployed Worker, the `src/data/` modules with logic (including the browser-side `prompt-copy.ts`), plus `public/webmcp.js` and the left menu's folder rules (`src/folder-scope.ts`, on `happy-dom`) |
 
 `pnpm run test` runs both, the second with coverage; `preflight` and the `quality-website` CI job call it, so neither
 needs its own wiring. The `scripts/**` suite stays on `node --test` because it is `node:assert` throughout, it finishes

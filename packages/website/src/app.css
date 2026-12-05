@@ -45,7 +45,8 @@
 }
 
 :root {
-    --fd-layout-width: 1564px;
+    /* 390px left menu + 1028px page (`#nd-page`) + 268px table of contents. */
+    --fd-layout-width: 1686px;
 }
 
 @theme {
@@ -173,6 +174,170 @@
         }
     }
 
+    /* Folders open and close instantly, without the slide. */
+    & [data-state][id] {
+        @apply animate-none!;
+    }
+
+    /* A folder with no page of its own is a button, not a link: dimmed, since it only opens and closes. */
+    & [data-state] > button[aria-expanded]:not(:hover) {
+        @apply text-fd-foreground/70;
+    }
+
+    /* Every folder the current page sits in takes the current page's color (and stays undimmed). Not a header that is
+       itself current: it has the filled bar. `data-holds-current` is set by `components/folder-collapse-nav.tsx`
+       (manual-sync with `folder-scope.ts`). Violet-700 in light mode: the primary violet misses 4.5:1 on this gray. */
+    & [data-state]:has(> [data-state][id] a[data-active='true']) > :is(a, button):not([data-active='true'], :hover),
+    & [data-state][data-holds-current] > :is(a, button):not([data-active='true'], :hover) {
+        @apply text-violet-700 dark:text-fd-primary;
+    }
+
+    /* The Blog folder shows the three newest posts, the current one if older, and the last entry, "All blog posts"
+       (`blog-menu.ts`, manual-sync for the `/blog` URL). */
+    &
+        [data-state]:has(> a[href='/blog'])
+        > [data-state][id]
+        > div
+        > a:nth-child(n + 4):not([data-active='true'], :last-child) {
+        display: none;
+    }
+
+    /* Folder children hang on a tree line, like the table of contents. `[data-state][id]` is a folder's content;
+       `--rail` is where its line runs, one library indent step (12px) further right per level. */
+    --rail-color: color-mix(in oklab, var(--color-fd-foreground) 20%, transparent);
+
+    & [data-state][id] {
+        --rail: 14px;
+
+        /* No gaps, so the line is unbroken. */
+        & > div {
+            gap: 0;
+            padding-block: 0;
+        }
+
+        /* The line is colored from its top down to the current page: everything before it, the headers of the folders
+           it sits in, and the bends into them. */
+        &
+            > div
+            > :has(
+                ~ a[data-active='true'],
+                ~ * a[data-active='true'],
+                ~ [data-holds-current],
+                ~ * [data-holds-current]
+            ),
+        & > div > :has(> [data-state][id] a[data-active='true']) > :is(a, button),
+        & > div > [data-holds-current] > :is(a, button),
+        & [data-state][id]:has(a[data-active='true'], [data-holds-current])::before {
+            --rail-color: var(--color-fd-primary);
+        }
+
+        /* A folder inside a folder: the line bends into it and back out. The outermost line has plain ends. */
+        & [data-state][id] {
+            --rail: 26px;
+
+            padding-block: 12px;
+
+            & [data-state][id] {
+                --rail: 38px;
+            }
+
+            &::before,
+            &::after {
+                content: '';
+                position: absolute;
+                inset: 0 auto auto calc(var(--rail) - 12px);
+                width: 13px;
+                height: 12px;
+                background: var(--rail-color);
+                mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='12' fill='none' stroke='black'%3E%3Cpath d='M.5 0C.5 6 12.5 6 12.5 12'/%3E%3C/svg%3E");
+            }
+
+            &::after {
+                inset-block: auto 0;
+                transform: scaleY(-1);
+            }
+        }
+
+        /* A folder that ends the whole line does not bend back. Only from the outermost content: a deeper last folder
+           still has to bend back to its parent's line. */
+        &:not(:is(#nd-sidebar, #nd-sidebar-mobile) [data-state][id] [data-state][id])
+            > div
+            > [data-state]:last-child
+            > [data-state][id] {
+            padding-bottom: 0;
+
+            &::after {
+                display: none;
+            }
+
+            & > div > [data-state]:last-child > [data-state][id] {
+                padding-bottom: 0;
+
+                &::after {
+                    display: none;
+                }
+            }
+        }
+
+        /* The library draws its own line here. */
+        &::before {
+            display: none;
+        }
+
+        & [data-state][id]::before {
+            display: block;
+        }
+
+        /* 4px more indent. A transparent border, because the library sets the padding inline (per depth) and the border
+           stays under the hover fill. */
+        & :is(a, button) {
+            @apply border-s-4 border-solid border-transparent;
+
+            position: relative;
+
+            &::before {
+                content: '';
+                display: block;
+                position: absolute;
+                inset: 0 auto 0 calc(var(--rail) - 4px);
+                width: 1px;
+                background: var(--rail-color);
+            }
+        }
+
+        /* The current page is marked on the line, with no fill. */
+        & a[data-active='true'] {
+            &:not(:hover) {
+                @apply bg-transparent text-violet-700 dark:text-fd-primary;
+            }
+
+            &::before {
+                background: var(--color-fd-primary);
+            }
+
+            &::after {
+                content: '';
+                position: absolute;
+                bottom: 0;
+                left: calc(var(--rail) - 6px);
+                width: 5px;
+                height: 5px;
+                border-radius: 9999px;
+                background: var(--color-fd-primary);
+            }
+        }
+
+        /* No line over the hover fill, where it has no contrast. After the active rules, which it ties with. */
+        @media (hover: hover) {
+            & :is(a, button):hover {
+                &::before,
+                &::after {
+                    display: none;
+                }
+            }
+        }
+    }
+
     & > div:first-child {
         @apply gap-4 pt-4;
     }
@@ -184,15 +349,14 @@ div[data-state]:has(+ #nd-sidebar-mobile) {
     @apply animate-none! transition-none!;
 }
 
+/* No blur behind the drawer; the same cover as behind the search dialog (below) hides the page instead. */
+div[data-state]:has(+ #nd-sidebar-mobile) {
+    @apply backdrop-blur-none! bg-white/80 dark:bg-black/80;
+}
+
 /* Logo in the navbar is 64px; bump the header body past the default h-14 (56px). */
 [data-header-body] {
     @apply h-24;
-}
-
-/* The same 64px logo in the homepage's top bar (fumadocs-ui HomeLayout, `/` only): the header and its row are h-14. */
-#nd-nav,
-#nd-nav nav {
-    @apply h-20;
 }
 
 /* fumadocs-ui computes --fd-docs-row-2 (the mobile "Features" TOC-popover's sticky top
@@ -211,6 +375,19 @@ div[data-state]:has(+ #nd-sidebar-mobile) {
 @media (width < 48rem) {
     #nd-docs-layout {
         --fd-header-height: 80px;
+    }
+}
+
+/* Wider left menu than the library's 268px. Unlayered, so it beats the utility class that sets that default. */
+@media (width >= 48rem) {
+    #nd-docs-layout {
+        --fd-sidebar-width: 280px;
+    }
+}
+
+@media (width >= 1180px) {
+    #nd-docs-layout {
+        --fd-sidebar-width: 390px;
     }
 }
 
@@ -244,7 +421,7 @@ div[data-state]:has(+ #nd-sidebar-mobile) {
 
     & h1 {
         @apply text-[66px] max-xl:text-[44px] max-sm:text-[22px] antialiased uppercase mt-7;
-        @apply leading-16 max-xl:leading-11 max-sm:leading-6;
+        @apply leading-16 max-xl:leading-11 max-sm:leading-6 text-balance;
     }
 }
 
@@ -415,7 +592,7 @@ code {
 
     /* A filled note with a hard accent bar, in place of the typography plugin's italic quoted text. */
     & blockquote {
-        @apply bg-fd-card border-s-4 border-solid border-fd-primary px-5 py-4 not-italic font-normal;
+        @apply bg-fd-card border-s-2 border-solid border-fd-primary px-5 py-4 not-italic font-normal;
 
         & p {
             @apply my-0 before:content-none after:content-none text-balance;
@@ -588,8 +765,10 @@ code {
     }
 }
 
-/* Prev/next footer nav: match card style */
-#nd-page > div:has(> a) > a {
+/* Prev/next footer nav and breadcrumb pills: match card style. Back to Blog has its own copy in
+   `blog-page.module.css`. `:where` keeps the breadcrumbs' own margin rule above stronger than this one. */
+#nd-page > .\@container.grid > a,
+#nd-page > :where(div.text-sm) > a {
     @apply mb-3 mt-8 rounded-none transition-none select-none;
     @apply bg-fd-card shadow-[0_2px_var(--color-fd-background),0_4px_var(--color-fd-card)];
     @apply hover:bg-fd-primary hover:shadow-[0_2px_var(--color-fd-background),0_4px_var(--color-fd-primary)];

@@ -498,6 +498,9 @@ importers:
       fumadocs-twoslash:
         specifier: ^3.3.1
         version: 3.3.1(5be52f63bc6f97f4abc60e61f6441e4e)
+      happy-dom:
+        specifier: ^21.0.4
+        version: 21.0.4
       knip:
         specifier: ^6.32.0
         version: 6.48.0

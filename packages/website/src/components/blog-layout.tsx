@@ -1,8 +1,8 @@
 import { getPressContext } from 'fumapress';
 import { DocsLayout } from 'fumadocs-ui/layouts/docs';
-import { SidebarSocials } from './sidebar-socials';
-import { SidebarLogo } from './sidebar-logo';
+import { DOCS_SIDEBAR_PROPS } from './docs-sidebar';
 import type { ReactNode } from 'react';
+import { addAllPostsLink } from '../blog-menu';
 
 export async function BlogLayout({ lang, children }: { lang?: string; children: ReactNode }) {
     const ctx = getPressContext();
@@ -10,12 +10,7 @@ export async function BlogLayout({ lang, children }: { lang?: string; children: 
     const inherited = await ctx.layouts.defaultProps?.call(ctx, { lang });
 
     return (
-        <DocsLayout
-            tree={source.getPageTree(lang)}
-            {...inherited}
-            nav={{ title: <SidebarLogo /> }}
-            sidebar={{ collapsible: false, footer: <SidebarSocials /> }}
-        >
+        <DocsLayout tree={addAllPostsLink(source.getPageTree(lang))} {...inherited} {...DOCS_SIDEBAR_PROPS}>
             {children}
         </DocsLayout>
     );

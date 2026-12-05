@@ -1,7 +1,7 @@
 @reference '../app.css';
 
 .embed {
-    @apply aspect-4/3 w-full overflow-hidden mb-1;
+    @apply aspect-4/3 overflow-hidden mb-1;
 }
 
 .embedFill {

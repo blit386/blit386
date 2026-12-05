@@ -1,3 +1,11 @@
 {
-  "pages": ["[Home](/)", "blog", "docs", "showcase", "community", "mcp-server"]
+  "pages": [
+    "[Home](/)",
+    "external:[Demos](https://demos.blit386.dev)",
+    "blog",
+    "docs",
+    "showcase",
+    "community",
+    "mcp-server"
+  ]
 }

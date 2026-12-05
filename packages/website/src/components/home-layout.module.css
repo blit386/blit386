@@ -2,11 +2,13 @@
 
 /*
  * Every MDX block sits in a centered 64rem column, and a block marked `data-full-bleed` (the first screen, set in
- * `home-start-client.tsx`) spans edge to edge. Side margins, not a grid: grid items never collapse their vertical
+ * `home-start-client.tsx`) spans the whole area beside the left menu. Side margins, not a grid: grid items never collapse their vertical
  * margins, which doubled the prose spacing.
  */
 .home {
-    @apply pb-16;
+    @apply min-w-0 pb-16;
+
+    grid-area: main;
 }
 
 .home > * {
