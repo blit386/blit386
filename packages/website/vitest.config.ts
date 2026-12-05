@@ -17,7 +17,8 @@ export default defineConfig({
 
         // The plugins under test import `fumapress` type-only, so esbuild strips those imports
         // and Waku never loads. Node supplies Request/Response/Headers, which is the entire
-        // web-standard surface the plugins touch - no setup file and no DOM are needed.
+        // web-standard surface the plugins touch - no setup file and no DOM. A test that needs a DOM asks for
+        // `happy-dom` in its own `@vitest-environment` comment (`folder-scope.test.ts`).
         environment: 'node',
 
         coverage: {

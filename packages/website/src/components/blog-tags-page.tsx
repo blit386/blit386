@@ -5,6 +5,7 @@ import { createBlogTagPage, createBlogTagsPage } from 'fumapress/layouts/blog.ta
 import { SITE_NAME } from '../data/site';
 import { renderBlogTagMeta, renderBlogTagsMeta } from './blog-page-meta';
 import styles from './blog-layout.module.css';
+import { TocFiller } from './toc-filler';
 
 const DefaultBlogTagsPage = createBlogTagsPage();
 const DefaultBlogTagPage = createBlogTagPage();
@@ -27,10 +28,14 @@ export function BlogTagsPage(props: ComponentProps<typeof DefaultBlogTagsPage>) 
     const { tagsPath } = getBlogContext();
 
     return (
-        <div className={styles.main}>
-            {tagsPath !== false && renderBlogTagsMeta(ctx, tagsPath, TAGS_TITLE, TAGS_DESCRIPTION)}
-            <DefaultBlogTagsPage {...props} />
-        </div>
+        <>
+            <div className={styles.main}>
+                {tagsPath !== false && renderBlogTagsMeta(ctx, tagsPath, TAGS_TITLE, TAGS_DESCRIPTION)}
+                <DefaultBlogTagsPage {...props} />
+            </div>
+
+            <TocFiller />
+        </>
     );
 }
 
@@ -39,9 +44,13 @@ export function BlogTagPage(props: ComponentProps<typeof DefaultBlogTagPage>) {
     const { tagsPath } = getBlogContext();
 
     return (
-        <div className={styles.main}>
-            {tagsPath !== false && renderBlogTagMeta(ctx, tagsPath, props.tag)}
-            <DefaultBlogTagPage {...props} />
-        </div>
+        <>
+            <div className={styles.main}>
+                {tagsPath !== false && renderBlogTagMeta(ctx, tagsPath, props.tag)}
+                <DefaultBlogTagPage {...props} />
+            </div>
+
+            <TocFiller />
+        </>
     );
 }

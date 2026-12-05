@@ -42,6 +42,10 @@ game that comes back. Everything else on the page supports that, or serves devel
   for (owner).
 - Moving any URL. Docs, blog and every other page stay where they are; nothing moves to a subdomain (owner).
 
+**Changed after launch:** `/` now has the docs left menu (search included) instead of the slim top nav, and renders in
+fumadocs-ui's `DocsLayout`. This replaces "no sidebar" and "top nav" wherever they appear in sections 3-6; see Homepage
+in `packages/website/CLAUDE.md`.
+
 ## 3. Approaches considered
 
 1. **Keep `content/index.mdx` as the page's content and give `/` its own page layout with `createLayoutSwitch`**

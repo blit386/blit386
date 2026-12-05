@@ -3,7 +3,7 @@
 @reference '../app.css';
 
 .index {
-    @apply my-8;
+    @apply lg:max-xl:px-6!;
 }
 
 .header {
@@ -16,7 +16,7 @@
 }
 
 .grid {
-    @apply grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3;
+    @apply grid grid-cols-1 gap-4;
 }
 
 .info {
@@ -24,7 +24,7 @@
 }
 
 .cardTitle {
-    @apply font-departure text-[22px] uppercase antialiased leading-6 text-balance;
+    @apply font-departure text-[33px] max-sm:text-[22px] uppercase antialiased leading-8 max-sm:leading-6 text-balance pb-2;
 
     @media (hover: hover) {
         :global(.group):hover & {
@@ -34,7 +34,7 @@
 }
 
 .cardDescription {
-    @apply text-sm text-balance;
+    @apply text-base leading-6 text-balance;
 
     @media (hover: hover) {
         :global(.group):hover & {

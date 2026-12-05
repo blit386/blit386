@@ -1,5 +1,10 @@
 @reference '../app.css';
 
+/* The left menu takes part of the window, so the breakpoints below measure this block, not the viewport. */
+.start {
+    container-type: inline-size;
+}
+
 /* Game band and strip (design doc 4.2). */
 
 .band {
@@ -8,7 +13,7 @@
 
 /*
  * Whole-number scale only, so pixels stay crisp: 2x (640x480) when the window is at least twice the game's height and
- * wide enough, else 1x. The game page scales its canvas to fill the iframe, so this size is the scale.
+ * the area wide enough, else 1x. The game page scales its canvas to fill the iframe, so this size is the scale.
  */
 .game {
     @apply block border-0;
@@ -17,10 +22,12 @@
     height: 240px;
 }
 
-@media (min-width: 640px) and (min-height: 960px) {
-    .game {
-        width: 640px;
-        height: 480px;
+@media (min-height: 960px) {
+    @container (min-width: 640px) {
+        .game {
+            width: 640px;
+            height: 480px;
+        }
     }
 }
 
@@ -112,7 +119,7 @@
     grid-template-areas: 'head' 'sub' 'box' 'copy' 'dev';
 }
 
-@media (min-width: 768px) {
+@container (min-width: 768px) {
     .intro {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
         grid-template-areas: 'head box' 'sub box' 'copy box' '. box' 'dev dev';

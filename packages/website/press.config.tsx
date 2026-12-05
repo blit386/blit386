@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import type { Page, PageData } from 'fumadocs-core/source';
 import { defineConfig } from 'fumapress';
 import type { ConfigContext, ServerPlugin } from 'fumapress';
@@ -29,8 +29,9 @@ import { BlogLayout } from './src/components/blog-layout';
 import { BlogPage } from './src/components/blog-page';
 import { BlogTagPage, BlogTagsPage } from './src/components/blog-tags-page';
 import { BLOG_INDEX_OG_IMAGE_HEIGHT, BLOG_INDEX_OG_IMAGE_WIDTH } from './src/components/blog-page-meta';
-import { SidebarSocials } from './src/components/sidebar-socials';
-import { SidebarLogo } from './src/components/sidebar-logo';
+import { DOCS_SIDEBAR_PROPS } from './src/components/docs-sidebar';
+import { addAllPostsLink, BLOG_URL } from './src/blog-menu';
+import { FolderCollapseNav } from './src/components/folder-collapse-nav';
 import { CommunityConnect } from './src/components/community-connect';
 import { ChannelBanner } from './src/components/channel-banner';
 import { DemoEmbed } from './src/components/demo-embed';
@@ -91,6 +92,11 @@ const rootLayout = createRootLayout({
         theme: { defaultTheme: 'system' },
     },
 });
+
+// Twoslash popovers open on hover with no wait. `delay` also times the close, so the popup sits flush
+// against its token (1px overlap, no gap to cross): entering it cancels the pending close before it fires.
+const InstantPopup = (props: ComponentProps<typeof Popup>) => <Popup {...props} delay={0} />;
+const FlushPopupContent = (props: ComponentProps<typeof PopupContent>) => <PopupContent {...props} sideOffset={-1} />;
 
 /**
  * Page-data shape carried by the `docs` collection's schema `.extend()` in `source.config.ts`:
@@ -187,11 +193,8 @@ const docsPageLayout = createDocsLayoutPage<DocsLayoutContext>({
 
         return {
             layoutProps: {
-                nav: { title: <SidebarLogo /> },
-                sidebar: {
-                    collapsible: false,
-                    footer: <SidebarSocials />,
-                },
+                ...DOCS_SIDEBAR_PROPS,
+                tree: addAllPostsLink((await this.getLoader()).getPageTree(page.locale)),
             },
             body: (
                 <>
@@ -206,8 +209,8 @@ const docsPageLayout = createDocsLayoutPage<DocsLayoutContext>({
 });
 
 /**
- * The layout for `/` alone: no sidebar, a slim top nav, full-width content (`HomeContainer`). The page still comes
- * from `content/index.mdx`, so llms.txt, markdown negotiation, the sitemap, the MCP server and the share image read it
+ * The layout for `/` alone: the docs left menu, no title block or table of contents (`HomeContainer`). The page still
+ * comes from `content/index.mdx`, so llms.txt, markdown negotiation, the sitemap, the MCP server and the share image read it
  * like any other page.
  */
 const homePageLayout = createHomeLayoutPage({ layout: HomeContainer });
@@ -498,7 +501,7 @@ export default defineConfig({
                 } else if (url.startsWith('/community')) {
                     priority = 0.6;
                     changefreq = 'monthly';
-                } else if (url.startsWith('/blog')) {
+                } else if (url.startsWith(BLOG_URL)) {
                     priority = 0.7;
                     changefreq = 'monthly';
                 }
@@ -563,8 +566,8 @@ export default defineConfig({
                     Tab,
                     Tabs,
                     TypeTable,
-                    Popup,
-                    PopupContent,
+                    Popup: InstantPopup,
+                    PopupContent: FlushPopupContent,
                     PopupTrigger,
                     AuthorByline,
                     CommunityConnect,
@@ -583,13 +586,12 @@ export default defineConfig({
 
     .layouts({
         root({ lang, children }) {
-            const content = IS_NEXT_CHANNEL ? (
+            const content = (
                 <>
-                    <ChannelBanner productionUrl={PRODUCTION_SITE_URL} />
+                    {IS_NEXT_CHANNEL && <ChannelBanner productionUrl={PRODUCTION_SITE_URL} />}
+                    <FolderCollapseNav />
                     {children}
                 </>
-            ) : (
-                children
             );
 
             return rootLayout({ ...(lang !== undefined && { lang }), children: content });

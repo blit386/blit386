@@ -6,6 +6,7 @@ import { CHANNEL_DESCRIPTION } from '../feed';
 import { renderBlogIndexMeta } from './blog-page-meta';
 import styles from './blog-index.module.css';
 import layoutStyles from './blog-layout.module.css';
+import { TocFiller } from './toc-filler';
 
 /** Also used by press.config.tsx to build the /blog.webp OG image's title. */
 export const BLOG_TITLE = 'Blog';
@@ -67,6 +68,8 @@ export async function BlogIndexPage({ lang }: BlogIndexPageProps) {
                     ))}
                 </div>
             </div>
+
+            <TocFiller />
         </>
     );
 }
