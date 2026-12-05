@@ -20,6 +20,16 @@ body {
     -webkit-font-smoothing: none;
 }
 
+/*
+ * Keeps a keyboard-focused tile out from under the sticky channel banner: 41px is its
+ * one-line height, and it sticks only at this width (#channel-banner in layout.css).
+ */
+@media (width >= 48rem) {
+    :root:has(#channel-banner) {
+        scroll-padding-top: 41px;
+    }
+}
+
 /* Banner */
 
 #demo-banner .sheet-banner-title {

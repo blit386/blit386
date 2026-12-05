@@ -38,10 +38,9 @@ const SHEET_META_ENTRY = {
 // html[data-embed='true']) - the shell iframe loads this same page at ?embed, so without
 // that rule the banner would render a second time inside the canvas iframe.
 const CHANNEL_BANNER_HTML =
-    '<div id="channel-banner" style="position:relative;padding:8px 16px;text-align:center;font:14px/1.4 system-ui,sans-serif;' +
-    'background:#f5c518;color:#000;">' +
+    '<div id="channel-banner" role="note">' +
     'This site tracks unreleased work and may document features not yet on npm. ' +
-    '<a href="https://demos.blit386.dev" style="color:#000;font-weight:600;">Go to the released site</a>.' +
+    '<a href="https://demos.blit386.dev">Go to the released site</a>.' +
     '</div>';
 
 /**

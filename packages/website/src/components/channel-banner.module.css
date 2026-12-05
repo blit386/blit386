@@ -1,7 +1,16 @@
+/** biome-ignore-all lint/correctness/noUnknownPseudoClass: :global() is valid CSS Modules syntax */
 @reference '../app.css';
 
+/* Manual-sync hazard: #channel-banner in packages/demos/styles/layout.css copies this look. Change both together. */
 .banner {
-    @apply sticky top-0 z-50 border-b border-amber-600/30 bg-amber-500/90 px-4 py-2 text-center text-sm text-black;
+    /* Not sticky on phones: the wrapped text is taller than the mobile header and would cover it. */
+    @apply relative md:sticky md:top-0 z-50 px-4 pt-[8px] pb-[9px] text-center select-none text-balance;
+    @apply bg-fuchsia-600 text-white;
+}
+
+/* :global(.dark), not the dark: variant - see the note on .unreleased in page-changelog.module.css. */
+:global(.dark) .banner {
+    @apply bg-fuchsia-400 text-black;
 }
 
 .link {
