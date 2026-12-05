@@ -92,7 +92,8 @@ No unit tests for demo _content_ (`src/*.js`) by design - see `/test demos`.
 
 Not in `preflight` (CI's `build-website` job runs them, in this order): `build` (`CLOUDFLARE=1 waku build`),
 `check:deploy-size` (fails when any `dist/public` file exceeds Cloudflare's 25 MiB per-asset limit or the Worker upload
-exceeds its 51 MiB budget), and `check:well-known-urls`. Run them by hand for a change that touches the build output.
+exceeds its 51 MiB budget, and warns when a file passes 80% of the per-asset limit), and `check:well-known-urls`. Run
+them by hand for a change that touches the build output.
 
 `typecheck` and `test` each start with `pnpm run sync:docs`, which regenerates the gitignored docs mirror
 (`content/docs/<section>/`, `src/data/api-history.generated.json`) - so a fresh checkout needs no setup step, and the

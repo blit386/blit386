@@ -4,7 +4,8 @@
  *
  * - Every static asset under `dist/public` must stay under Cloudflare's 25 MiB per-asset
  *   cap. The client search index `/api/search` is the one at risk - BT-557's kit pages
- *   briefly pushed it to 28.8 MiB, and only a manual dry-run caught it.
+ *   briefly pushed it to 28.8 MiB, and only a manual dry-run caught it. An asset over 80% of the
+ *   cap prints a warning (a GitHub Actions annotation in CI) without failing (BT-885).
  * - The Worker upload (`dist/server`) must stay under a 51 MiB budget, 80% of Cloudflare's
  *   64 MiB uncompressed limit, so growth shows up as a failing check with headroom left.
  *   Twoslash-heavy API pages are what grow it (BT-586). There is no compressed limit:
@@ -35,6 +36,7 @@ const DIST_SERVER_WRANGLER_CONFIG = join(PACKAGE_ROOT, 'dist', 'server', 'wrangl
 const KIB = 1024;
 const MIB = 1024 * KIB;
 export const MAX_ASSET_BYTES = 25 * MIB;
+const ASSET_WARNING_BYTES = 0.8 * MAX_ASSET_BYTES;
 const WORKER_BUDGET_BYTES = 51 * MIB;
 
 const TOTAL_UPLOAD_PATTERN = /Total Upload:\s*([\d.]+)\s*KiB/u;
@@ -96,6 +98,19 @@ export function findOversizedAssets(files) {
         );
 }
 
+/**
+ * @param {{ path: string, bytes: number }[]} files
+ * @returns {string[]} One warning per file over 80% of the per-asset limit but not over it.
+ */
+export function findNearLimitAssets(files) {
+    return files
+        .filter((file) => file.bytes > ASSET_WARNING_BYTES && file.bytes <= MAX_ASSET_BYTES)
+        .map(
+            (file) =>
+                `dist/public/${file.path} is ${formatMiB(file.bytes)}, over 80% of Cloudflare's ${formatMiB(MAX_ASSET_BYTES)} per-asset limit`,
+        );
+}
+
 /** @param {string[]} failures @returns {never} */
 function fail(failures) {
     console.error('Deploy size check failed:');
@@ -134,6 +149,10 @@ function main() {
 
     if (oversized.length > 0) {
         fail(oversized);
+    }
+
+    for (const warning of findNearLimitAssets([largest, ...rest])) {
+        console.warn(`${process.env.GITHUB_ACTIONS === 'true' ? '::warning::' : 'Warning: '}${warning}`);
     }
 
     // Run wrangler's own bin with this Node rather than `pnpm exec`: no `.cmd` shim to need a
