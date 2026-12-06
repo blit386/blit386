@@ -13,7 +13,7 @@
 
   "packages/demos/**/*.{js,cjs,mjs}": [
     "biome check --write --no-errors-on-unmatched",
-    "packages/demos/node_modules/.bin/eslint --fix --max-warnings 0",
+    "packages/demos/node_modules/.bin/eslint --fix --max-warnings 0 --no-warn-ignored",
     "sh -c 'cspell --no-progress --no-must-find-files --gitignore-root \"$(git rev-parse --show-toplevel)\" \"$@\"' --"
   ],
 

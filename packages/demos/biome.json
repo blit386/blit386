@@ -3,7 +3,16 @@
   "root": false,
   "extends": ["../../biome.json"],
   "files": {
-    "includes": ["**/*.js", "**/*.mjs", "**/*.cjs", "**/*.json", "**/*.jsonc", "**/*.css", "!styles/twoslash-rich.css"]
+    "includes": [
+      "**/*.js",
+      "**/*.mjs",
+      "**/*.cjs",
+      "**/*.json",
+      "**/*.jsonc",
+      "**/*.css",
+      "!styles/twoslash-rich.css",
+      "!public/examples/blit386.js"
+    ]
   },
   "css": {
     "parser": {

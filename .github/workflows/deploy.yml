@@ -60,6 +60,10 @@ jobs:
       - name: Set up workspace
         uses: ./.github/actions/setup
 
+      # The homepage placeholder games and their vendored engine build exist to test the next channel only.
+      - name: Refuse placeholder examples
+        run: pnpm --filter blit386-website run check:no-placeholders
+
       # demos consumes the engine as workspace:*, so the engine build is a prerequisite.
       - name: Build engine (workspace dependency)
         run: pnpm --filter blit386 run build
@@ -119,6 +123,10 @@ jobs:
 
       - name: Set up workspace
         uses: ./.github/actions/setup
+
+      # The homepage placeholder games and their vendored engine build exist to test the next channel only.
+      - name: Refuse placeholder examples
+        run: pnpm --filter blit386-website run check:no-placeholders
 
       # website consumes the engine as workspace:*, so the engine build is a
       # prerequisite. `build` sets CLOUDFLARE=1 (Twoslash) and its postbuild lifecycle
