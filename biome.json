@@ -17,6 +17,7 @@
       "**/*.jsonc",
       "!.blit",
       "!packages/demos/public/shots",
+      "!packages/demos/public/examples/blit386.js",
       "!.agents/hooks.json",
       "!.agents/mcp_config.json",
       "!.codex/hooks.json",

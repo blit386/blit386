@@ -242,7 +242,10 @@ split across the release PR and a post-tag PR, and the wrong split silently misl
    lists all three `package.json` files, the engine's version constants, `engineRange`, `BLIT386_RANGE`, and both
    jsDelivr pins, then run `pnpm run bump:check` - it must report `Lockstep is in step at X.Y.Z.`
 2. Mark the changelog as released (below), verify docs coverage (below), and move `UNRELEASED_VERSION` and regenerate
-   `docs/_api-history.json` (below).
+   `docs/_api-history.json` (below). Also run `pnpm --filter blit386-website run check:no-placeholders`: it fails while
+   the homepage placeholder example games (`packages/demos/docs/placeholder-examples.md`) are still in
+   `packages/demos/public/examples/`, and the same check fails both production deploys after the tag, when it is too
+   late to find out.
 3. Land the bump through a PR: `main` is protected - branch, PR, wait for checks, merge (`gh pr merge --merge`; squash
    merging is disabled on the repository).
 4. From the merged `main` commit: publish the engine (`cd packages/blit386 && pnpm run release`, which builds then

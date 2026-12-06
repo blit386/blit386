@@ -10,8 +10,10 @@
 
 <!-- blit386.dev-banner:end -->
 
-BLIT386 is mine - [Václav](https://vancura.dev)'s - and so far nobody else's. One person, one repo, one stubborn idea
-about palettes.
+BLIT386 is my personal project, and so far nobody else's. I'm [Václav Vančura](https://vancura.dev). By day I'm a
+Principal Design Engineer at Red Hat, working on Podman Desktop, and before that I was the Design Lead for Visual Studio
+for Mac at Microsoft. I have written many games over the years, and one of them, Laserboy, is on Steam. BLIT386 is what
+I build on my own time: one person, one repo, one stubborn idea about palettes, since the '90s.
 
 I am not much of a gamer. I am the one who builds the thing the gamer never thinks about: the loop, the blitter, the 256
 little color slots. I have worked on this long enough that I can't quite remember why I started, which is probably the

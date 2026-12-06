@@ -13,6 +13,8 @@ export default [
             '**/*.md',
             '**/*.mdx',
             '**/*.min.js',
+            // Vendored engine build for the placeholder example games (docs/placeholder-examples.md).
+            'public/examples/blit386.js',
             '**/build/**',
             '**/coverage/**',
             '**/dist/**',
