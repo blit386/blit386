@@ -24,7 +24,7 @@ export function DemoShowcase() {
                                     src={demo.thumbnail}
                                     alt={demo.title}
                                     width={320}
-                                    height={180}
+                                    height={240}
                                     className={styles.thumbnailImage}
                                 />
                             </div>

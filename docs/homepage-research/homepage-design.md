@@ -75,7 +75,7 @@ owner.
 | (ring) Rocks - made in <app> (<plan>) from the prompt below,   < o*o o > |  strip
 |        first try, unedited                                               |
 +--------------------------------------------------------------------------+
-| Make your first game this weekend.  | I want to make a small game with   |
+| Make your first game tonight.       | I want to make a small game with   |
 | Tell your AI what you want to play. | BLIT386, a free retro game engine  |
 | Type your idea into the prompt,     | My game idea:                      |
 | copy it, paste it into your AI.     | [ asteroids, but the rocks split ] |  idea line, editable
@@ -136,23 +136,21 @@ caption: no ring, no arrows, no dots, and nothing rolls.
   its caption says "made from an earlier version of this prompt", linking to that version's text. The band never goes
   empty, and no caption claims more than is true.
 
-**Band height until BT-864 (responsive canvas) ships (owner):** the example games are fixed-size (320x240), and pixels
-must stay crisp. The game is drawn at the largest whole-number scale whose height fits within half the window height: 2x
-(a 480 px band) on most desktops, 1x (240 px) on short laptop screens. The band is as tall as the scaled game, full
-width, the game centered, and the rest filled with the example's stored fill color (the host page cannot read the color
-from inside the cross-origin iframe), so it still reads as edge to edge. The host sizes the iframe to the exact scaled
-game size; the prompt's page skeleton scales the canvas to fill its own viewport (`min(100vw, 100vh*4/3)`), so an iframe
-of exactly 640x480 shows the game at exactly 2x with the game's HTML left byte-for-byte. When BT-864 lands, examples
-made with the responsive mode fill the band for real at the owner's original fixed height.
+**Band, as built (owner):** the iframe spans the whole band, 240 px tall (480 px when the window is at least twice that
+tall), so a responsive-display game (blit386 1.10.0+, BT-864) fills it and resizes with the window. A fixed-size game
+(320x240, from the pinned 1.9.2 prompt) is centered by its own page on that page's background; the host cannot read that
+color from inside the cross-origin iframe, so the example's stored fill color only paints the band until the game's page
+loads. The earlier plan - a fixed whole-number scale with the rest of the band filled in the stored color - is gone with
+the fixed iframe size.
 
 ### 4.3 Headline, prompt box and button
 
 **Owner:** layout B - the prompt itself is on the page, and the visitor types their idea into it before copying. It
 shows there is no trick: it is just text.
 
-- **Headline (draft):** "Make your first game this weekend." **Sub-line (draft):** "Tell your AI what you want to play.
-  Type your idea into the prompt, copy it, and paste it into your AI." Final copy gets its own pass; it must name no
-  chat app until BT-859 says which ones pass.
+- **Headline (draft):** "Make your first game tonight." **Sub-line (draft):** "Tell your AI what you want to play. Type
+  your idea into the prompt, copy it, and paste it into your AI." Final copy gets its own pass; it must name no chat app
+  until BT-859 says which ones pass.
 - **Prompt box:** shows the first lines of the real prompt (BT-858), the idea line as an editable field, then a
   collapsed "+N more lines" that expands in place. The text shown and the text copied are the same string, from one
   source file, so they cannot drift.
@@ -250,7 +248,7 @@ The existing `<CommunityConnect title="Join the community" />` block, unchanged.
   examples change rarely. Preview a new example locally before deploying it.
 - **Share image and title:** `/` keeps its Open Graph image route. The root page gets no "BLIT386 - " title prefix
   (`packages/website/scripts/patch-html-title.mjs`), so the frontmatter title must carry the name itself: "BLIT386 -
-  Make your first game this weekend". The description becomes the sub-line.
+  Make your first game tonight". The description becomes the sub-line.
 - **Analytics (BT-860):** Plausible custom events for "Copy the prompt" (with whether the idea was edited), the
   developer-line copy, and example navigation (dots and arrows). No event carries the typed idea text.
 

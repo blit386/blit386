@@ -12,7 +12,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { BASE_CSP, NON_HTML_CSP } from './csp';
+import { BASE_CSP, NEXT_DEMOS_ORIGIN, NON_HTML_CSP } from './csp';
 import { cspNoncePlugin, type CspNonceOptions, type HtmlRewriterLike } from './csp-nonce';
 import { SECURITY_HEADERS } from './security-headers';
 
@@ -390,5 +390,23 @@ describe('which fetch gets wrapped', () => {
                 >[0],
             ),
         ).not.toThrow();
+    });
+});
+
+describe('next channel (placeholder examples)', () => {
+    const frameSrc = (policy: string | null) => policy?.split('; ').find((entry) => entry.startsWith('frame-src '));
+
+    it('lets the next.blit386.dev preview frame the next demos host, and production not', async () => {
+        const fetchWith = (env?: unknown) =>
+            wrap(htmlResponse(), { createRewriter: createRewriterSpy().createRewriter })(
+                new Request('https://next.blit386.dev/'),
+                env,
+            );
+
+        const next = await fetchWith({ BLIT386_CHANNEL: 'next' });
+        const production = await fetchWith();
+
+        expect(frameSrc(next.headers.get('content-security-policy'))).toContain(NEXT_DEMOS_ORIGIN);
+        expect(frameSrc(production.headers.get('content-security-policy'))).not.toContain(NEXT_DEMOS_ORIGIN);
     });
 });

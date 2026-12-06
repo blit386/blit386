@@ -166,12 +166,15 @@ share image read it with no special case (BT-856, design in `docs/homepage-resea
 layout differs: `page:` in `press.config.tsx` is a `createLayoutSwitch` that sends the page with no slugs to
 `createHomeLayoutPage({ layout: HomeContainer })` and everything else to `docsPageLayout`. `HomeContainer`
 (`src/components/home-layout.tsx`) is fumadocs-ui's `DocsLayout` with the docs left menu (`DOCS_SIDEBAR_PROPS` in
-`docs-sidebar.tsx`) around a plain content area, with no title block or table of contents. Every left menu shows only
-the three newest blog posts (plus the current one) and an "All blog posts" link: `src/blog-menu.ts` adds the link,
-`src/app.css` hides the rest, and the order comes from `content/blog/meta.json` (a test keeps it newest first). The
-`/blog` URL is repeated by hand in those three places. Collapsing a folder while reading a page inside it opens the
-folder's page (`src/components/folder-collapse-nav.tsx`, mounted in the root layout). In the narrow-screen drawer, and
-for a folder with no page, it stays put and the folder and its parents stay colored through a `data-holds-current` mark
+`docs-sidebar.tsx`) around a plain content area, with no title block or table of contents. Its content is a centered
+64rem column with the docs side padding (`home-layout.module.css`); from `xl` the right 268px stay empty
+(`--home-toc-reserve`, the width `TocFiller` reserves), and the first-screen block (`data-full-bleed`) spans the whole
+area, its headline and prompt box back in the column. Every left menu shows only the three newest blog posts (plus the
+current one) and an "All blog posts" link: `src/blog-menu.ts` adds the link, `src/app.css` hides the rest, and the order
+comes from `content/blog/meta.json` (a test keeps it newest first). The `/blog` URL is repeated by hand in those three
+places. Collapsing a folder while reading a page inside it opens the folder's page
+(`src/components/folder-collapse-nav.tsx`, mounted in the root layout). In the narrow-screen drawer, and for a folder
+with no page, it stays put and the folder and its parents stay colored through a `data-holds-current` mark
 (`src/folder-scope.ts`, matched by name in `app.css`). A folder that stays closed when navigation lands inside it gets
 the same mark. The root page gets no title prefix (`scripts/patch-html-title.mjs`), so its frontmatter title carries
 "BLIT386 - " itself.
@@ -193,15 +196,20 @@ the same mark. The root page gets no title prefix (`scripts/patch-html-title.mjs
   active during that blur: CSS cannot see focus inside a cross-origin iframe) and the idea field pause it, typing an
   idea stops it for the visit, and `prefers-reduced-motion` removes it.
 - **Example games are data.** Each is `packages/demos/public/examples/<slug>.html` (the chat app's file, unedited) plus
-  `<slug>.json` (name, idea, app, plan, model, date, prompt version, prompt commit, fill color).
-  `src/data/home-examples.ts` globs the JSON at build time, validates it with zod (a bad file fails the build), and
-  builds the caption; a `promptVersion` other than the prompt's pinned engine version adds "an earlier version of the
-  prompt" and a link to `prompt.txt` at `promptCommit`, the full SHA of a commit holding the exact text the run used
-  (not a release tag: the 1.9.2 tag predates the file). With no files the band and strip are not rendered; with one
-  there is no ring, arrows or dots. The game runs in a sandboxed iframe (the same sandbox as `DemoEmbed`) from
-  demos.blit386.dev, whose `/examples/*` CSP allows jsDelivr (`packages/demos/docs/SECURITY-HEADERS.md`); blit386.dev's
-  own CSP is unchanged. Only runs from a chat app that passed BT-859 belong there, and a new example needs a demos
-  deploy before the website shows it working.
+  `<slug>.json` (name, idea, app, plan, model, date, prompt version, prompt commit, fill color). The `placeholder-*`
+  examples exist only to test the band on the next channel: the two production deploy jobs (`deploy.yml`) fail while one
+  exists (`pnpm run check:no-placeholders`, `scripts/check-no-placeholders.mjs`; not a module-level check:
+  `home-examples.ts` re-runs in the Worker on cold start), and `packages/demos/docs/placeholder-examples.md` says what
+  to delete. `src/data/home-examples.ts` globs the JSON at build time, validates it with zod (a bad file fails the
+  build), and builds the caption; a `promptVersion` other than the prompt's pinned engine version adds "an earlier
+  version of the prompt" and a link to `prompt.txt` at `promptCommit`, the full SHA of a commit holding the exact text
+  the run used (not a release tag: the 1.9.2 tag predates the file). With no files the band and strip are not rendered;
+  with one there is no ring, arrows or dots. The game runs in a sandboxed iframe (the same sandbox as `DemoEmbed`) from
+  demos.blit386.dev (next.demos.blit386.dev on the next channel, so `main` can be checked before a tag:
+  `examplesOrigin`), whose `/examples/*` CSP allows jsDelivr (`packages/demos/docs/SECURITY-HEADERS.md`); blit386.dev's
+  own CSP frames only demos.blit386.dev, plus `NEXT_DEMOS_ORIGIN` on the next channel (`buildCsp(nonce, nextChannel)`,
+  stamped per request from `c.env.BLIT386_CHANNEL` by `src/csp-nonce.ts`). Only runs from a chat app that passed BT-859
+  belong there, and a new example needs a demos deploy before the website shows it working.
 
 ## Analytics
 
@@ -624,15 +632,15 @@ push-triggered `ci.yml` run):
   prerelease suffix) or a manual `workflow_dispatch`.
 - `deploy-website-next` deploys to the `blit386-next` Worker (`next.blit386.dev`) on every push to `main`, no path
   filter. It sets `BLIT386_CHANNEL=next` on the build step, which makes `press.config.tsx` render the unreleased-work
-  banner, add `<meta name="robots" content="noindex">`, and point canonical/OG/sitemap URLs at `next.blit386.dev`
-  instead of production - all baked into the static HTML once during the build (`process.env.BLIT386_CHANNEL`, Node
-  context). `src/channel-headers.ts` sets `X-Robots-Tag: noindex` and serves a disallow-all `robots.txt` the same way,
-  but reads `c.env.BLIT386_CHANNEL` at **request time** instead: that module's top level re-runs inside the deployed
-  Worker on every cold start (to rebuild the Fumapress plugin list), where the CI build step's shell env is gone and the
-  channel arrives only as a Worker var. `scripts/patch-wrangler.mjs` injects `vars.BLIT386_CHANNEL: 'next'` into
-  `dist/server/wrangler.json` for exactly this reason. Under `nodejs_compat` `workerd` also copies that var into
-  `process.env` (which is why the request-time `/feed.xml` links to `next.blit386.dev`), but `c.env` is the binding
-  itself and `channel-headers.test.ts` pins that it wins.
+  banner, add `<meta name="robots" content="noindex">`, point canonical/OG/sitemap URLs at `next.blit386.dev` instead of
+  production, and load the homepage example games from `next.demos.blit386.dev` - all baked into the static HTML once
+  during the build (`process.env.BLIT386_CHANNEL`, Node context). `src/channel-headers.ts` sets `X-Robots-Tag: noindex`
+  and serves a disallow-all `robots.txt` the same way, but reads `c.env.BLIT386_CHANNEL` at **request time** instead:
+  that module's top level re-runs inside the deployed Worker on every cold start (to rebuild the Fumapress plugin list),
+  where the CI build step's shell env is gone and the channel arrives only as a Worker var. `scripts/patch-wrangler.mjs`
+  injects `vars.BLIT386_CHANNEL: 'next'` into `dist/server/wrangler.json` for exactly this reason. Under `nodejs_compat`
+  `workerd` also copies that var into `process.env` (which is why the request-time `/feed.xml` links to
+  `next.blit386.dev`), but `c.env` is the binding itself and `channel-headers.test.ts` pins that it wins.
 
 The Worker is named `blit386` (custom domain `blit386.dev`); the preview Worker is `blit386-next` (custom domain
 `next.blit386.dev`). The config actually deployed is `dist/server/wrangler.json`, regenerated by Waku on every build and

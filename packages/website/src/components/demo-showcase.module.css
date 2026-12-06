@@ -13,11 +13,11 @@
 }
 
 .thumbnail {
-    @apply aspect-video w-full overflow-hidden bg-fd-muted;
+    @apply aspect-4/3 w-full overflow-hidden bg-fd-muted;
 }
 
 .thumbnailImage {
-    @apply h-full w-full object-cover;
+    @apply h-full w-full object-contain;
 }
 
 .info {
@@ -37,10 +37,10 @@
 }
 
 .viewAllButton {
-    @apply inline-flex items-center px-4 pt-1.5 pb-2 transition-none!;
-    @apply font-semibold;
-    @apply border-fd-card-foreground border-6 text-fd-card-foreground!;
-    @apply hover:bg-fd-accent hover:border-fd-accent hover:text-fd-background!;
+    @apply nav-button flex w-full items-center justify-center;
+
+    /* `nav-pill` sets a bottom margin for the breadcrumbs; the footer spaces this button itself. */
+    margin-bottom: 0;
 }
 
 .card {

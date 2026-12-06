@@ -5,7 +5,7 @@ export type AuthorEntry = {
 
 const authors: Record<string, AuthorEntry> = {
     vancura: {
-        name: 'Vaclav Vancura',
+        name: 'Václav Vančura',
         url: 'https://vancura.dev',
     },
 };
