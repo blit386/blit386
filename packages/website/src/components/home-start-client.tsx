@@ -5,10 +5,9 @@ import type { HomeExample } from '../data/home-examples';
 import styles from './home-start.module.css';
 
 // The demos site isn't running in production during `waku dev`; same switch as `DemoEmbed`. Cloudflare Pages serves
-// `<slug>.html` at the extensionless path and redirects the `.html` one, so production asks for that path directly.
-const EXAMPLE_SRC = import.meta.env.DEV
-    ? (slug: string) => `http://localhost:5173/examples/${slug}.html`
-    : (slug: string) => `https://demos.blit386.dev/examples/${slug}`;
+// `<slug>.html` at the extensionless path and redirects the `.html` one, so a deployed build asks for that path directly.
+const exampleSrc = (origin: string, slug: string) =>
+    import.meta.env.DEV ? `http://localhost:5173/examples/${slug}.html` : `${origin}/examples/${slug}`;
 
 /** The exact prompt text a run used, at the commit its metadata records. */
 const promptAtCommitUrl = (commit: string) =>
@@ -25,7 +24,9 @@ interface HomeStartState {
     touched: boolean;
 
     ideaFocused: boolean;
+
     setIdea: (idea: string) => void;
+
     setIdeaFocused: (focused: boolean) => void;
 }
 
@@ -45,7 +46,7 @@ export function useHomeStart(): HomeStartState {
 /** The countdown ring: a circle that empties over one example's turn, then advances (`onAnimationEnd`). */
 function Ring({ onDone }: { onDone: () => void }) {
     return (
-        <svg className={styles.ring} viewBox="0 0 20 20" aria-hidden="true">
+        <svg className={styles.ring} viewBox="1 0 20 20" aria-hidden="true">
             <circle className={styles.ringTrack} cx="10" cy="10" r="8" pathLength="1" />
             <circle className={styles.ringProgress} cx="10" cy="10" r="8" pathLength="1" onAnimationEnd={onDone} />
         </svg>
@@ -54,6 +55,10 @@ function Ring({ onDone }: { onDone: () => void }) {
 
 interface HomeStartClientProps {
     examples: HomeExample[];
+
+    /** The demos site the games load from in a deployed build, from `examplesOrigin`. */
+    origin: string;
+
     children: ReactNode;
 }
 
@@ -66,7 +71,7 @@ interface HomeStartClientProps {
  *
  * shortcut: the next game is not preloaded before its turn; add a hidden second iframe if the swap feels slow.
  */
-export function HomeStartClient({ examples, children }: HomeStartClientProps) {
+export function HomeStartClient({ examples, origin, children }: HomeStartClientProps) {
     const [index, setIndex] = useState(0);
     const [idea, setIdeaState] = useState('');
     const [touched, setTouched] = useState(false);
@@ -113,7 +118,7 @@ export function HomeStartClient({ examples, children }: HomeStartClientProps) {
                             <iframe
                                 key={example.slug}
                                 ref={gameRef}
-                                src={EXAMPLE_SRC(example.slug)}
+                                src={exampleSrc(origin, example.slug)}
                                 title={`${example.name}, an example game`}
                                 className={styles.game}
                                 onPointerEnter={() => {
@@ -145,7 +150,7 @@ export function HomeStartClient({ examples, children }: HomeStartClientProps) {
                             {several && (
                                 <nav className={styles.pager} aria-label="Example games">
                                     <button type="button" onClick={() => go(-1)} aria-label="Previous example">
-                                        &lt;
+                                        &larr;
                                     </button>
 
                                     {examples.map((entry, entryIndex) => (
@@ -160,7 +165,7 @@ export function HomeStartClient({ examples, children }: HomeStartClientProps) {
                                     ))}
 
                                     <button type="button" onClick={() => go(1)} aria-label="Next example">
-                                        &gt;
+                                        &rarr;
                                     </button>
                                 </nav>
                             )}

@@ -1,5 +1,5 @@
 import type { ConfigContext, ServerPlugin } from 'fumapress';
-import { REPORT_ONLY_ENABLED } from './channel-vars.mjs';
+import { NEXT_CHANNEL, REPORT_ONLY_ENABLED } from './channel-vars.mjs';
 import { buildCsp, generateNonce, NON_HTML_CSP } from './csp';
 import { HTTP_GET } from './http-methods';
 import { SECURITY_HEADERS } from './security-headers';
@@ -24,6 +24,7 @@ declare const HTMLRewriter: new () => HtmlRewriterLike;
 
 interface CspEnv {
     BLIT386_CSP_REPORT_ONLY?: string;
+    BLIT386_CHANNEL?: string;
 }
 
 /** The Worker's `fetch`, as Cloudflare calls it. */
@@ -86,7 +87,12 @@ function isStampableHtml(response: Response, method: string): boolean {
  * cost is a full HTML body instead of a 304 on repeat visits; at `max-age=0` the round trip happened
  * either way.
  */
-function stampNonce(response: Response, createRewriter: () => HtmlRewriterLike, reportOnly: boolean): Response {
+function stampNonce(
+    response: Response,
+    createRewriter: () => HtmlRewriterLike,
+    reportOnly: boolean,
+    nextChannel: boolean,
+): Response {
     const nonce = generateNonce();
 
     // A real tokenizer, not a string replace. `<script` occurs inside the RSC flight payload as
@@ -108,9 +114,9 @@ function stampNonce(response: Response, createRewriter: () => HtmlRewriterLike, 
         // blank page. Nothing is enforced here - the base policy that `public/_headers` applied has
         // to go too, or it would block the very scripts the report is meant to be measuring.
         headers.delete('content-security-policy');
-        headers.set('content-security-policy-report-only', buildCsp(nonce));
+        headers.set('content-security-policy-report-only', buildCsp(nonce, nextChannel));
     } else {
-        headers.set('content-security-policy', buildCsp(nonce));
+        headers.set('content-security-policy', buildCsp(nonce, nextChannel));
     }
 
     headers.delete('etag');
@@ -161,8 +167,9 @@ function wrapFetch(inner: EntryFetch, options: CspNonceOptions): EntryFetch {
         }
 
         const reportOnly = (env as CspEnv | undefined)?.BLIT386_CSP_REPORT_ONLY === REPORT_ONLY_ENABLED;
+        const nextChannel = (env as CspEnv | undefined)?.BLIT386_CHANNEL === NEXT_CHANNEL;
 
-        return stampNonce(response, createRewriter, reportOnly);
+        return stampNonce(response, createRewriter, reportOnly, nextChannel);
     };
 }
 

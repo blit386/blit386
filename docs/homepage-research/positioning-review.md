@@ -12,8 +12,8 @@
 ## Verdict
 
 Today a reader takes away "a technical engine for people who already know what a palette, WebGPU and a fallback renderer
-are". The owner wants them to take away "I can make a game this weekend by telling my AI assistant to do it". Nothing on
-the page connects to that second message: AI agents, the kit, `testState()` play-testing and the docs MCP server are the
+are". The owner wants them to take away "I can make a game tonight by telling my AI assistant to do it". Nothing on the
+page connects to that second message: AI agents, the kit, `testState()` play-testing and the docs MCP server are the
 actual differentiators, and none of them appears above the fold or in the feature cards. The page sells the mechanism
 (palette-first) to an audience that cannot yet value it, and hides the outcome (a working game) the new audience came
 for.
@@ -50,8 +50,8 @@ empty.
   copy that would help is hidden in `sr-only`.
 - **Before:** "BLIT386 / A palette-first retro game engine for the web. Change what a color means, and everything drawn
   in it changes at once." [Copy Markdown] [Open]
-- **After:** "Make your first game this weekend. Tell your AI assistant what you want to play - BLIT386 gives it
-  everything it needs to build it, run it, and test it." [Copy the prompt] [See games people made]
+- **After:** "Make your first game tonight. Tell your AI assistant what you want to play - BLIT386 gives it everything
+  it needs to build it, run it, and test it." [Copy the prompt] [See games people made]
 
 ### 2. Lead with the agent differentiator instead of the render backend
 

@@ -4,7 +4,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { HOME_EXAMPLES, parseExamples } from './home-examples';
+import { examplesOrigin, HOME_EXAMPLES, parseExamples } from './home-examples';
 
 const ROCKS = {
     name: 'Rocks',
@@ -61,5 +61,12 @@ describe('caption', () => {
 describe('HOME_EXAMPLES', () => {
     it('loads the committed examples without throwing', () => {
         expect(Array.isArray(HOME_EXAMPLES)).toBe(true);
+    });
+});
+
+describe('examplesOrigin', () => {
+    it('loads games from the next demos site on the next channel, and from production otherwise', () => {
+        expect(examplesOrigin('next')).toBe('https://next.demos.blit386.dev');
+        expect(examplesOrigin(undefined)).toBe('https://demos.blit386.dev');
     });
 });

@@ -1,5 +1,6 @@
 'use client';
 
+import type { CSSProperties } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { CHAT_PROMPT, withIdea } from '../data/chat-prompt';
 import { copyPrompt, IDEA_EDITED, ideaSource, trackPromptCopy } from '../data/prompt-copy';
@@ -57,7 +58,11 @@ export function PromptBoxClient() {
     return (
         <div className={styles.prompt}>
             <div className={styles.box}>
-                <div className={styles.promptText}>
+                {/* The field fills the rest of its line: the prefix's width in `ch` (the box is monospace) comes off 100%. */}
+                <div
+                    className={styles.promptText}
+                    style={{ '--prefix-ch': CHAT_PROMPT.ideaPrefix.length } as CSSProperties}
+                >
                     {CHAT_PROMPT.head}
                     {CHAT_PROMPT.ideaPrefix}
                     <input

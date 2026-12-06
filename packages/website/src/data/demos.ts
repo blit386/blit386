@@ -37,11 +37,10 @@ export const flagshipDemos: readonly DemoEntry[] = [
         href: 'https://demos.blit386.dev/patterns',
     },
     {
-        title: 'Sprite Effects',
-        description:
-            'Palette offsets as game effects: damage flash, silhouette, ghost fade, team colors, and day or night.',
-        thumbnail: '/demos/thumb-sprite-effects.webp',
-        href: 'https://demos.blit386.dev/sprite-effects',
+        title: 'Bunnymark',
+        description: 'Spawn bouncing bunnies by the hundred and count the ones held back by the WebGPU sprite cap.',
+        thumbnail: '/demos/thumb-bunnymark.webp',
+        href: 'https://demos.blit386.dev/bunnymark',
     },
     {
         title: 'Starfield',
@@ -50,25 +49,18 @@ export const flagshipDemos: readonly DemoEntry[] = [
         href: 'https://demos.blit386.dev/starfield',
     },
     {
-        title: 'Flurry',
+        title: 'Palette Animation',
         description:
-            'A retro screensaver port of the classic macOS Flurry: particle physics driving palette animation.',
-        thumbnail: '/demos/thumb-flurry.webp',
-        href: 'https://demos.blit386.dev/flurry',
+            'Change palette entries every tick to animate a whole scene at once, without redrawing any pixels.',
+        thumbnail: '/demos/thumb-palette-animation.webp',
+        href: 'https://demos.blit386.dev/palette-animation',
     },
     {
-        title: 'Palette Cycling',
+        title: 'Music Playback',
         description:
-            'Classic retro color rotation with BT.paletteCycle: rotate palette slots to make a still image flow.',
-        thumbnail: '/demos/thumb-palette-cycling.webp',
-        href: 'https://demos.blit386.dev/palette-cycling',
-    },
-    {
-        title: 'Snake Game',
-        description:
-            'Grid snake with walls, food, keyboard, D-pad, and swipe steering, plus PipBoy CRT post-processing.',
-        thumbnail: '/demos/thumb-snake-game.webp',
-        href: 'https://demos.blit386.dev/snake-game',
+            'Crossfade two looping tracks with different fade profiles, plus a third with a seamless loop point.',
+        thumbnail: '/demos/thumb-music.webp',
+        href: 'https://demos.blit386.dev/music',
     },
     {
         title: 'Hypercube',
@@ -78,23 +70,29 @@ export const flagshipDemos: readonly DemoEntry[] = [
         href: 'https://demos.blit386.dev/hypercube',
     },
     {
-        title: 'Coordinate Patterns',
-        description:
-            'An endless world computed from hash1i, hash2i, and hash3i that stores no tiles, yet never changes.',
-        thumbnail: '/demos/thumb-coordinate-patterns.webp',
-        href: 'https://demos.blit386.dev/coordinate-patterns',
-    },
-    {
         title: 'Noise',
         description: 'Value, Perlin, and Simplex noise at matched settings, with an octaves slider and a terrain ramp.',
         thumbnail: '/demos/thumb-noise.webp',
         href: 'https://demos.blit386.dev/noise',
     },
     {
-        title: 'Palette Exposure Fade',
+        title: 'Reduced Motion',
+        description: 'A warp starfield whose speed, streaks, shake, and blinking all damp for reduced motion.',
+        thumbnail: '/demos/thumb-reduced-motion.webp',
+        href: 'https://demos.blit386.dev/reduced-motion',
+    },
+    {
+        title: 'Snake Game',
         description:
-            'The plain palette fade and the camera-style exposure fade side by side, running on one shared palette.',
-        thumbnail: '/demos/thumb-palette-exposure-fade.webp',
-        href: 'https://demos.blit386.dev/palette-exposure-fade',
+            'Grid snake with walls, food, keyboard, D-pad, and swipe steering, plus PipBoy CRT post-processing.',
+        thumbnail: '/demos/thumb-snake-game.webp',
+        href: 'https://demos.blit386.dev/snake-game',
+    },
+    {
+        title: 'Flurry',
+        description:
+            'A retro screensaver port of the classic macOS Flurry: particle physics driving palette animation.',
+        thumbnail: '/demos/thumb-flurry.webp',
+        href: 'https://demos.blit386.dev/flurry',
     },
 ] as const;

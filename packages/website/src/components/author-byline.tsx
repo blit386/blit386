@@ -17,7 +17,7 @@ export function AuthorByline({ author }: AuthorBylineProps) {
             <span>
                 {'By '}
                 {entry.url ? (
-                    <a href={entry.url} className={styles.nameLink} target="_blank" rel="noopener noreferrer">
+                    <a href={entry.url} className={styles.nameLink} target="_blank" rel="author noopener noreferrer">
                         {entry.name}
                     </a>
                 ) : (

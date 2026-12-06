@@ -6,33 +6,34 @@
 }
 
 /* Game band and strip (design doc 4.2). */
-
 .band {
     @apply flex w-full justify-center;
 }
 
 /*
- * Whole-number scale only, so pixels stay crisp: 2x (640x480) when the window is at least twice the game's height and
- * the area wide enough, else 1x. The game page scales its canvas to fill the iframe, so this size is the scale.
+ * The game spans the whole band, so a responsive-display game (blit386 1.10.0+) fills it, resizing with the window.
+ * The height doubles to 480px when the window is at least twice that tall and the area wide enough; a fixed-size game
+ * centers itself in the iframe on its own page background.
  */
 .game {
-    @apply block border-0;
+    @apply block w-full border-0;
 
-    width: 320px;
     height: 240px;
 }
 
 @media (min-height: 960px) {
     @container (min-width: 640px) {
         .game {
-            width: 640px;
             height: 480px;
         }
     }
 }
 
 .strip {
-    @apply mx-auto flex max-w-6xl items-center gap-3 border-b-2 border-fd-card px-4 py-3 text-sm text-fd-muted-foreground;
+    @apply mx-auto flex items-start gap-3 px-3 pt-3 pb-3.5 select-none;
+    @apply bg-fd-card text-fd-muted-foreground;
+    @apply shadow-[0_2px_var(--color-fd-background),0_4px_var(--color-fd-card)];
+    @apply text-sm text-balance;
 }
 
 .caption {
@@ -48,15 +49,22 @@
 }
 
 .pager button {
-    @apply cursor-pointer px-1 text-fd-foreground;
+    @apply cursor-pointer px-2 py-1 -my-1 text-fd-foreground;
 }
 
 .pager .dot {
-    @apply size-2.5 rounded-full border border-fd-foreground p-0;
+    @apply relative mx-1 size-2.5 rounded-full border border-fd-foreground p-0 -mt-0.5 opacity-60;
+}
+
+/* A 24px touch target (WCAG 2.5.8) around the 10px dot (inset from inside its 1px border); the margin keeps neighboring targets from overlapping. */
+.pager .dot::after {
+    @apply absolute -inset-2;
+
+    content: '';
 }
 
 .pager .dot[aria-current='true'] {
-    @apply bg-fd-foreground;
+    @apply bg-fd-foreground opacity-100;
 }
 
 .ring {
@@ -66,12 +74,12 @@
 .ringTrack,
 .ringProgress {
     fill: none;
-    stroke-width: 3;
+    stroke-width: 1;
 }
 
-/* Not `--color-fd-border`: app.css sets it to transparent, so every border here names `fd-card` like the rest of the site. */
 .ringTrack {
-    stroke: var(--color-fd-card);
+    stroke: var(--color-fd-foreground);
+    opacity: 0.1;
 }
 
 .ringProgress {
@@ -113,17 +121,19 @@
 /* Headline, prompt box and button (design doc 4.3). The MDX children are placed by grid area. */
 
 .intro {
-    @apply mx-auto grid max-w-6xl items-start gap-x-12 gap-y-5 px-4 py-10;
+    @apply grid items-start gap-x-12 gap-y-5 pt-10;
+
+    /*
+     * The same column as the content below (`home-layout.module.css`): at most 64rem, centered, with the gutter as the
+     * minimum margin. This block sits inside the full-bleed wrapper, so at xl it also leaves the table-of-contents
+     * space the wrapper borrows (`--home-toc-reserve`, set in `home-layout.module.css`).
+     */
+    --intro-margin: max(var(--home-gutter, 1rem), (100% - var(--home-toc-reserve, 0px) - 64rem) / 2);
+
+    margin-inline: var(--intro-margin) calc(var(--intro-margin) + var(--home-toc-reserve, 0px));
 
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'head' 'sub' 'box' 'copy' 'dev';
-}
-
-@container (min-width: 768px) {
-    .intro {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-        grid-template-areas: 'head box' 'sub box' 'copy box' '. box' 'dev dev';
-    }
 }
 
 /*
@@ -131,7 +141,9 @@
  * this module, so the size and line height hold there and not only under `waku dev`.
  */
 .intro.intro > h1 {
-    @apply m-0 text-4xl leading-tight;
+    /* Same sizes, line heights and breakpoints as the docs h1 in app.css. */
+    @apply m-0 text-[66px] max-xl:text-[44px] max-sm:text-[22px] antialiased uppercase;
+    @apply leading-16 max-xl:leading-11 max-sm:leading-6 text-balance;
 
     grid-area: head;
 }
@@ -143,7 +155,7 @@
 }
 
 .intro > p:last-of-type {
-    @apply m-0 border-t-2 border-fd-card pt-5 text-fd-muted-foreground;
+    @apply m-0 pt-5 text-fd-muted-foreground;
 
     grid-area: dev;
 }
@@ -154,13 +166,16 @@
 }
 
 .copy {
-    @apply cursor-pointer justify-self-start rounded-md bg-fd-primary px-5 py-3 font-semibold text-fd-primary-foreground;
+    @apply cursor-pointer justify-self-start bg-fd-primary px-5 py-3 font-semibold text-fd-primary-foreground;
+    /* Same double line as the cards, in the button's own color. */
+    @apply shadow-[0_2px_var(--color-fd-background),0_4px_var(--color-fd-primary)];
 
     grid-area: copy;
 }
 
 .box {
-    @apply rounded-md border-2 border-fd-card bg-fd-card p-4;
+    @apply bg-fd-card p-4;
+    @apply shadow-[0_2px_var(--color-fd-background),0_4px_var(--color-fd-card)];
 
     grid-area: box;
 }
@@ -172,7 +187,10 @@
 }
 
 .idea {
-    @apply inline-block w-full max-w-[40ch] border-b-2 border-fd-primary bg-transparent font-mono outline-none;
+    @apply inline-block border-b-2 border-fd-primary bg-transparent font-mono outline-none;
+
+    /* The 1px absorbs rounding, so the field never wraps to a line of its own. */
+    width: calc(100% - var(--prefix-ch, 14) * 1ch - 1px);
 }
 
 /* Plain CSS, not `outline-2`: `outline-none` above sets Tailwind's outline-style variable to none. */

@@ -22,6 +22,12 @@
  * allowance. Worth revisiting only if third-party scripts ever start loading further scripts.
  */
 
+/**
+ * The next.blit386.dev preview's demos host. Production demos deploy only on release tags, so the preview's homepage
+ * band loads its example games from here (`examplesOrigin`), and only that channel's policy may frame it.
+ */
+export const NEXT_DEMOS_ORIGIN = 'https://next.demos.blit386.dev';
+
 /** Placeholder occupying the nonce's slot in {@link CSP_DIRECTIVES}; removed when no nonce is given. */
 const NONCE_PLACEHOLDER = '<nonce>';
 
@@ -61,9 +67,10 @@ const CSP_DIRECTIVES: readonly (readonly [directive: string, ...sources: string[
  * Serializes the policy, substituting `nonce` into `script-src`.
  *
  * @param nonce Base64 nonce to allow inline scripts with. Omit for the nonce-free base policy.
+ * @param nextChannel Whether this is the next.blit386.dev preview, which may also frame {@link NEXT_DEMOS_ORIGIN}.
  * @returns The `Content-Security-Policy` header value.
  */
-export function buildCsp(nonce?: string): string {
+export function buildCsp(nonce?: string, nextChannel = false): string {
     return CSP_DIRECTIVES.map(([directive, ...sources]) =>
         [
             directive,
@@ -74,6 +81,7 @@ export function buildCsp(nonce?: string): string {
 
                 return nonce === undefined ? [] : [`'nonce-${nonce}'`];
             }),
+            ...(nextChannel && directive === 'frame-src' ? [NEXT_DEMOS_ORIGIN] : []),
         ].join(' '),
     ).join('; ');
 }

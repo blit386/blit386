@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { CDN_PIN_RE } from '../../../../scripts/lib/cdn-pin.mjs';
+import { NEXT_CHANNEL } from '../channel-vars.mjs';
+import { NEXT_DEMOS_ORIGIN } from '../csp';
 import { CHAT_PROMPT_TEXT } from './chat-prompt';
 
 /**
@@ -35,7 +37,10 @@ const exampleSchema = z
          */
         promptCommit: z.string().regex(/^[0-9a-f]{40}$/u),
 
-        /** Band color around the centered game. The host cannot read it from inside the cross-origin iframe. */
+        /**
+         * Band color shown until the game's page paints. The host cannot read the game's own background from inside the
+         * cross-origin iframe, and the iframe spans the band, so a fixed-size game is centered on its page's background.
+         */
         fill: z.string().regex(/^#[0-9a-f]{6}$/iu),
     })
     .strict();
@@ -51,6 +56,15 @@ export interface HomeExample extends z.infer<typeof exampleSchema> {
     /** The strip text after the game's name, built from the metadata so it is never typed by hand. */
     caption: string;
 }
+
+/**
+ * The demos site the band's iframes load from. Production demos deploy only on release tags, so the next.blit386.dev
+ * preview (`BLIT386_CHANNEL=next`, built from `main`) points at next.demos.blit386.dev, which deploys from `main` too.
+ *
+ * @param channel `process.env.BLIT386_CHANNEL` at build time.
+ */
+export const examplesOrigin = (channel: string | undefined): string =>
+    channel === NEXT_CHANNEL ? NEXT_DEMOS_ORIGIN : 'https://demos.blit386.dev';
 
 const SLUG_RE = /([a-z0-9]+(?:-[a-z0-9]+)*)\.json$/u;
 

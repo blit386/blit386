@@ -567,6 +567,12 @@ code {
         @apply opacity-100 decoration-fd-foreground hover:text-fd-primary hover:decoration-fd-primary;
     }
 
+    /* `--color-fd-border` is transparent here, so a bare `hr` is invisible: name the card color, like the
+       other dividers on the site. */
+    & hr {
+        @apply border-t-2 border-fd-card;
+    }
+
     & h1,
     & h2,
     & h3,
@@ -632,8 +638,9 @@ code {
             @apply pb-2 font-departure text-[22px] uppercase antialiased leading-6;
         }
 
+        /* Only a card with an `href` renders as a link; the rest are not clickable and get no rollover. */
         @media (hover: hover) {
-            &:hover {
+            &:is(a):hover {
                 @apply bg-fd-accent text-white;
                 @apply shadow-[0_2px_var(--color-fd-background),0_4px_var(--color-fd-primary)];
 
@@ -771,6 +778,14 @@ code {
     @apply bg-fd-card shadow-[0_2px_var(--color-fd-background),0_4px_var(--color-fd-card)];
     @apply hover:bg-fd-primary hover:text-fd-primary-foreground;
     @apply hover:shadow-[0_2px_var(--color-fd-background),0_4px_var(--color-fd-primary)];
+}
+
+/* A `nav-pill` sized as a standalone button: Back to Blog (`blog-page.module.css`) and View all demos (`demo-showcase.module.css`). */
+@utility nav-button {
+    @apply nav-pill py-1.5 px-3 text-sm font-medium text-fd-foreground;
+
+    /* Important, so `.prose a:hover` (link color on hover) cannot paint the label the same color as the hover fill. */
+    @apply hover:text-fd-primary-foreground!;
 }
 
 /* `:where` keeps the breadcrumbs' own margin rule above stronger than this one. */

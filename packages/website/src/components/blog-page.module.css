@@ -6,9 +6,9 @@
     @apply mb-4 flex flex-col gap-2;
 }
 
-/* The same small nav pill as the docs breadcrumbs (`nav-pill` in app.css), instead of a bare underlined text link. */
+/* The same small nav pill as the docs breadcrumbs (`nav-button` in app.css), instead of a bare underlined text link. */
 .backLink {
-    @apply nav-pill w-fit py-1.5 px-3 text-sm font-medium text-fd-foreground;
+    @apply nav-button w-fit;
 }
 
 /* End-of-post mark: a filled box glued to the end of the last block, magazine-style.
