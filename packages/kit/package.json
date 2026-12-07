@@ -89,7 +89,7 @@
     }
   },
   "devDependencies": {
-    "@opencode-ai/plugin": "^1.19.5",
+    "@opencode-ai/plugin": "^1.19.6",
     "@types/node": "^22.20.1",
     "playwright-core": "^1.64.1",
     "tsup": "^8.5.1",
