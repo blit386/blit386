@@ -39,6 +39,7 @@ import { DemoShowcase } from './src/components/demo-showcase';
 import { VideoEmbed } from './src/components/video-embed';
 import { HomeContainer } from './src/components/home-layout';
 import { HomeStart } from './src/components/home-start';
+import { NotFound } from './src/components/not-found';
 import { PromptBox } from './src/components/prompt-box';
 import { ApiAvailability } from './src/components/api-availability';
 import { PageChangelog } from './src/components/page-changelog';
@@ -51,7 +52,6 @@ import { InlineTOC } from 'fumadocs-ui/components/inline-toc';
 import { Step, Steps } from 'fumadocs-ui/components/steps';
 import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 import { TypeTable } from 'fumadocs-ui/components/type-table';
-import { DefaultNotFound } from 'fumadocs-ui/layouts/home/not-found';
 import { Popup, PopupContent, PopupTrigger } from 'fumadocs-twoslash/ui';
 import { blog, docs } from './.source/server';
 import { NEXT_CHANNEL } from './src/channel-vars.mjs';
@@ -636,7 +636,7 @@ export default defineConfig({
                     <title>{title}</title>
                     <meta property="og:title" content={title} />
                     {!IS_NEXT_CHANNEL && <meta name="robots" content="noindex" />}
-                    <DefaultNotFound />
+                    <NotFound />
                 </>
             );
         },
