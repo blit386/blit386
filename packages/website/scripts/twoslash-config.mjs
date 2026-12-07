@@ -29,7 +29,7 @@ export const TWOSLASH_COMPILER_OPTIONS = { types: ['@webgpu/types', 'node'] };
  * @returns {boolean}
  */
 export function isTwoslashEnabled(env = process.env) {
-    const override = env[TWOSLASH_ENV_VAR];
+    const override = env[TWOSLASH_ENV_VAR]?.trim();
 
     if (override !== undefined && override !== '') {
         return !EXPLICIT_OFF.has(override.toLowerCase());
