@@ -174,15 +174,15 @@ layout differs: `page:` in `press.config.tsx` is a `createLayoutSwitch` that sen
 area, its headline and prompt box back in the column. Every left menu shows only the three newest blog posts (plus the
 current one) and an "All blog posts" link: `src/blog-menu.ts` adds the link, `src/left-menu.css` hides the rest, and the
 order comes from `content/blog/meta.json` (a test keeps it newest first). The `/blog` URL is repeated by hand in those
-three places. Collapsing a folder while reading a page inside it opens the folder's page
-(`src/components/folder-collapse-nav.tsx`, mounted in the root layout). In the narrow-screen drawer, and for a folder
-with no page, it stays put and the folder and its parents stay colored through a `data-holds-current` mark
-(`src/folder-scope.ts`, matched by name in `left-menu.css`). A folder that stays closed when navigation lands inside it
-gets the same mark. The root page gets no title prefix (`scripts/patch-html-title.mjs`), so its frontmatter title
-carries "BLIT386 - " itself. A title that already starts with "BLIT386" (the root page, the release posts) is left as it
-is (`pageTitle` in `src/page-title.mjs`). The patch only reaches the static HTML: after hydration React sets
-`document.title` back to the raw `page.data.title` from the RSC payload, so the prefix and suffix are gone in the live
-tab.
+three places (`BLOG_URL` in `blog-menu.ts` is the one code constant; `blog-index.tsx` reads it). Collapsing a folder
+while reading a page inside it opens the folder's page (`src/components/folder-collapse-nav.tsx`, mounted in the root
+layout). In the narrow-screen drawer, and for a folder with no page, it stays put and the folder and its parents stay
+colored through a `data-holds-current` mark (`src/folder-scope.ts`, matched by name in `left-menu.css`). A folder that
+stays closed when navigation lands inside it gets the same mark. The root page gets no title prefix
+(`scripts/patch-html-title.mjs`), so its frontmatter title carries "BLIT386 - " itself. A title that already starts with
+"BLIT386" (the root page, the release posts) is left as it is (`pageTitle` in `src/page-title.mjs`). The patch only
+reaches the static HTML: after hydration React sets `document.title` back to the raw `page.data.title` from the RSC
+payload, so the prefix and suffix are gone in the live tab.
 
 - **One prompt source.** `index.mdx` wraps `<include>../public/prompt.txt</include>` in `<PromptBox>`. fumadocs-mdx
   expands the include into a fenced block before the markdown export runs, and the `stringify` hook on the docs
