@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { CDN_PIN_RE } from '../../../../scripts/lib/cdn-pin.mjs';
 import { NEXT_CHANNEL } from '../channel-vars.mjs';
-import { NEXT_DEMOS_ORIGIN } from '../csp';
+import { DEMOS_ORIGIN, NEXT_DEMOS_ORIGIN } from '../csp';
 import { CHAT_PROMPT_TEXT } from './chat-prompt';
 
 /**
@@ -64,7 +64,7 @@ export interface HomeExample extends z.infer<typeof exampleSchema> {
  * @param channel `process.env.BLIT386_CHANNEL` at build time.
  */
 export const examplesOrigin = (channel: string | undefined): string =>
-    channel === NEXT_CHANNEL ? NEXT_DEMOS_ORIGIN : 'https://demos.blit386.dev';
+    channel === NEXT_CHANNEL ? NEXT_DEMOS_ORIGIN : DEMOS_ORIGIN;
 
 const SLUG_RE = /([a-z0-9]+(?:-[a-z0-9]+)*)\.json$/u;
 

@@ -1,3 +1,4 @@
+import { DEMOS_ORIGIN } from '../csp';
 import styles from './demo-embed.module.css';
 
 interface DemoEmbedProps {
@@ -11,7 +12,7 @@ interface DemoEmbedProps {
 // targets the demos package's own dev server (`pnpm --filter blit386-demos run dev`) instead.
 const DEMO_SRC = import.meta.env.DEV
     ? (demo: string) => `http://localhost:5173/demos/${demo}.html?embed`
-    : (demo: string) => `https://demos.blit386.dev/${demo}?embed`;
+    : (demo: string) => `${DEMOS_ORIGIN}/${demo}?embed`;
 
 export function DemoEmbed({ demo, title, fill = false, className }: DemoEmbedProps) {
     return (
