@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { SITE_NAME } from './data/site';
 import { pageTitle, TITLE_BRAND } from './page-title.mjs';
+import { headingTitle } from './page-title.mjs';
 
 describe('pageTitle', () => {
     test('TITLE_BRAND matches SITE_NAME', () => {
@@ -33,5 +34,16 @@ describe('pageTitle', () => {
 
     test('defaults to no section suffix without a path', () => {
         expect(pageTitle('Palette')).toBe('BLIT386 - Palette');
+    });
+});
+
+describe('headingTitle', () => {
+    test('adds the API suffix without the brand', () => {
+        expect(headingTitle('Audio', '/docs/api/audio')).toBe('Audio API reference');
+    });
+
+    test('leaves every other page alone, kit guides included', () => {
+        expect(headingTitle('Audio', '/docs/guides/audio')).toBe('Audio');
+        expect(headingTitle('Input', '/docs/build-a-game/kit-guides/input')).toBe('Input');
     });
 });

@@ -1,39 +1,12 @@
-import { Fragment } from 'react';
 import type { AppContext } from 'fumapress';
 import { FEDIVERSE_HANDLE } from '../data/site';
-
-type MetaPage = AppContext['$context']['page'];
+import { pageTitle } from '../page-title.mjs';
 
 /** Dimensions of the hand-rolled `/blog.webp` OG image (press.config.tsx); must match the
  * `width`/`height` passed to its `ImageResponse` call, the same coupling `takumiPlugin` keeps
  * internally for every content-loader page. */
 export const BLOG_INDEX_OG_IMAGE_WIDTH = 1200;
 export const BLOG_INDEX_OG_IMAGE_HEIGHT = 630;
-
-/**
- * Reconstructs fumapress's internal `renderPageMeta` (`title`, `og:title`/`og:description`,
- * the site's `meta.page()` block from `press.config.tsx`, and every `ctx.data['core:page-meta']`
- * hook - notably `takumiPlugin`'s `og:image`/`width`/`height`). That function
- * itself is not part of fumapress's public API, only exercised internally by the framework's own
- * `docsPageLayout` and stock blog layout - `BlogPage` replaces the latter with a hand-rolled
- * component (for the docs-style TOC sidebar, see its own doc comment) and lost this call in the
- * process. `getPressContext()`'s public `AppContext` type exposes both pieces (`metaConfig` and
- * `data`) needed to rebuild it without reaching into fumapress internals.
- */
-export function renderBlogPostMeta(page: MetaPage, ctx: AppContext) {
-    return (
-        <>
-            <title>{page.data.title}</title>
-            <meta property="og:title" content={page.data.title} />
-            {page.data.description && <meta property="og:description" content={page.data.description} />}
-            {ctx.metaConfig?.page?.call(ctx, page)}
-            {ctx.data['core:page-meta']?.map((hook, i) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: hooks come from the static plugin chain (press.config.tsx .plugins(...)), never reordered at runtime
-                <Fragment key={i}>{hook(page)}</Fragment>
-            ))}
-        </>
-    );
-}
 
 interface ListingMetaOptions {
     /** Only `/blog` itself carries this: `takumiPlugin` generates an OG image per content-loader
@@ -54,8 +27,8 @@ interface ListingMetaOptions {
 
 /**
  * Shared by `renderBlogIndexMeta`, `renderBlogTagsMeta`, and `renderBlogTagMeta` below: none of
- * `/blog`, `/blog/tags`, or `/blog/tags/<tag>` key off a single `Page`, so fumapress's own
- * `renderPageMeta` (see `renderBlogPostMeta`'s doc comment) has nothing to call for any of them -
+ * `/blog`, `/blog/tags`, or `/blog/tags/<tag>` key off a single `Page`, so neither fumapress's own
+ * `renderPageMeta` nor ours (`src/page-meta.tsx`) has anything to call for any of them -
  * `createBlogIndexPage()`/`createBlogTagsPage()`/`createBlogTagPage()` never call it either, which
  * left all three shipping with no `<title>` at all.
  */
@@ -67,6 +40,7 @@ function renderListingMeta(
     options: ListingMetaOptions = {},
 ) {
     const url = ctx.siteConfig.baseUrl ? `${ctx.siteConfig.baseUrl}${path}` : path;
+    const fullTitle = pageTitle(title, path);
 
     // Escape </ so a field value containing "</script>" cannot terminate the tag, mirroring
     // press.config.tsx's meta.page(). \/ is a valid JSON escape, so parsers handle it correctly.
@@ -82,10 +56,10 @@ function renderListingMeta(
 
     return (
         <>
-            <title>{title}</title>
+            <title>{fullTitle}</title>
             <meta name="description" content={description} />
 
-            <meta property="og:title" content={title} />
+            <meta property="og:title" content={fullTitle} />
             <meta property="og:description" content={description} />
             <meta property="og:url" content={url} />
             <meta property="og:type" content="website" />

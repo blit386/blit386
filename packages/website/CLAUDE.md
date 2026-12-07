@@ -60,7 +60,7 @@ call, which fails with `eslint: command not found` and is not a real lint result
 | The left menu: shared props, blog entries, folder collapsing, tree lines | `src/components/docs-sidebar.tsx`, `src/blog-menu.ts`, `src/components/folder-collapse-nav.tsx`, `src/folder-scope.ts`, the `#nd-sidebar` rules in `src/left-menu.css` |
 | The Plausible copy event and reading jsDelivr downloads | `src/data/prompt-copy.ts` - see Analytics |
 | The static site search index (`/api/search`): tokenizer, camelCase splitting, size | `src/search-index.ts`, `staticSearchPlugin({ buildIndex })` in `press.config.tsx` - see Site search |
-| A page's `<title>` / `og:title`: the brand prefix and the per-section suffix (`API reference`, `(Build a Game)`) | `src/page-title.mjs`, applied by `meta.page()` in `press.config.tsx` and post-build by `scripts/patch-html-title.mjs`; the 404 page's by the `notFound` layout in `press.config.tsx`, whose body is `src/components/not-found.tsx` |
+| A page's `<title>` / `og:title`: the brand prefix and the per-section suffix (`API reference`, `(Build a Game)`) | `src/page-title.mjs`, rendered by `src/page-meta.tsx`, which replaces fumapress's own page meta in the docs layout (a `layoutProps.children` transformer in `press.config.tsx`, BT-893) and in `BlogPage`; the blog listings apply it in `src/components/blog-page-meta.tsx`, and the 404 page in the `notFound` layout in `press.config.tsx`, whose body is `src/components/not-found.tsx`. An API page's heading gets the `API reference` suffix too, without the brand (`headingTitle`, swapped in by `replaceDocsHeading`); kit guides keep their plain heading, and the sidebar keeps the raw title |
 | Sitemap priority, `changefreq` and `lastmod` (only synced docs pages have a date); `noindex, follow` on the blog tag pages | `sitemapPlugin({ getEntry })` in `press.config.tsx`, `renderListingMeta` in `src/components/blog-page-meta.tsx`. Router routes (`/blog`, `/blog/tags/...`) bypass `getEntry` and land in the sitemap at priority 1 (BT-894) |
 
 Eight Fumapress `ServerPlugin`s are local to this package rather than upstream. Seven live in `src/`: `cspNoncePlugin`
@@ -178,11 +178,10 @@ three places (`BLOG_URL` in `blog-menu.ts` is the one code constant; `blog-index
 while reading a page inside it opens the folder's page (`src/components/folder-collapse-nav.tsx`, mounted in the root
 layout). In the narrow-screen drawer, and for a folder with no page, it stays put and the folder and its parents stay
 colored through a `data-holds-current` mark (`src/folder-scope.ts`, matched by name in `left-menu.css`). A folder that
-stays closed when navigation lands inside it gets the same mark. The root page gets no title prefix
-(`scripts/patch-html-title.mjs`), so its frontmatter title carries "BLIT386 - " itself. A title that already starts with
-"BLIT386" (the root page, the release posts) is left as it is (`pageTitle` in `src/page-title.mjs`). The patch only
-reaches the static HTML: after hydration React sets `document.title` back to the raw `page.data.title` from the RSC
-payload, so the prefix and suffix are gone in the live tab.
+stays closed when navigation lands inside it gets the same mark. The root page gets no title prefix (its layout keeps
+fumapress's own page meta), so its frontmatter title carries "BLIT386 - " itself. A title that already starts with
+"BLIT386" (the root page, the release posts) is left as it is (`pageTitle` in `src/page-title.mjs`). The title is
+rendered by React, not patched into the built HTML, so the live tab keeps it after hydration (BT-893).
 
 - **One prompt source.** `index.mdx` wraps `<include>../public/prompt.txt</include>` in `<PromptBox>`. fumadocs-mdx
   expands the include into a fenced block before the markdown export runs, and the `stringify` hook on the docs
