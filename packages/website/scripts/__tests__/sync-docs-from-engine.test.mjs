@@ -178,6 +178,12 @@ describe('transformBody', () => {
         assert.deepEqual(comments, []);
     });
 
+    test('still strips a real comment after an inline code span on the same line (BT-891)', () => {
+        const { body, comments } = transformBody('`x` <!-- note --> y', 'docs');
+        assert.equal(body, '`x`  y');
+        assert.deepEqual(comments, [' note ']);
+    });
+
     test('escapes braces in plain prose outside fenced blocks', () => {
         const { body } = transformBody('```\n{ safe }\n```\n\n{escaped}', 'docs');
         assert.ok(body.includes('{ safe }'));

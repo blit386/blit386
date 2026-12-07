@@ -279,6 +279,9 @@ const transformBody = (markdown, sourceRepoDir, source = sourceRepoDir) => {
     let commentStartLine = 0;
     let commentStartText = '';
     // An inline code span (kept verbatim, so `<!--` in code opens nothing) or a comment opener.
+    // shortcut: spans are matched within one line, so a code span wrapped across a line break does not
+    // protect a `<!--` in it (the sync then strips text or fails as unclosed); track an open backtick
+    // across lines if a doc ever needs that.
     const commentOpenPattern = /`[^`]*`|<!--/u;
 
     // Remove HTML comments by consuming `<!--` ... `-->` delimiters, tracking
