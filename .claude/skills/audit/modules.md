@@ -79,9 +79,9 @@ directory or demo cannot be forgotten. How the units are read: `SKILL.md` in thi
 | `demos-shared` | code | packages/demos/src/shared | 2026-11-08 | BT-764 |
 | `demos-scripts` | code | packages/demos/scripts | 2026-11-08 | BT-761 |
 | `demos-build` | code | packages/demos/plugins, packages/demos/_partials, packages/demos/_shots, packages/demos/styles | 2026-11-08 | BT-762 |
-| `website-src` | code | packages/website/src | 2026-11-08 | BT-772 |
-| `website-scripts` | code | packages/website/scripts | 2026-11-08 | BT-774 |
-| `website-content` | prose | packages/website/content | 2026-11-08 | BT-773 |
+| `website-src` | code | packages/website/src | 2026-12-07 | BT-892 |
+| `website-scripts` | code | packages/website/scripts | 2026-12-07 | BT-891 |
+| `website-content` | prose | packages/website/content | 2026-12-07 | BT-890 |
 | `kit-src` | code | packages/kit/src | 2026-11-08 | BT-776 |
 | `kit-hooks` | code | packages/kit/content/hooks, packages/kit/content/hooks.manifest.json | 2026-11-08 | BT-775 |
 | `kit-skills` | prose | packages/kit/content/skills | 2026-11-08 | BT-778 |
