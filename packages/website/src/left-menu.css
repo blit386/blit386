@@ -1,0 +1,202 @@
+/** biome-ignore-all lint/style/noDescendingSpecificity: Too noisy */
+
+#nd-sidebar,
+#nd-sidebar-mobile {
+    @apply border-none bg-zinc-300 dark:bg-zinc-900;
+
+    & a {
+        @apply py-1.5 rounded-none transition-none text-fd-foreground text-balance hover:bg-fd-primary hover:text-white dark:hover:text-black;
+
+        &.font-medium {
+            @apply h-auto font-departure text-[22px] antialiased hover:bg-transparent hover:text-inherit;
+        }
+
+        &[data-active='true'] {
+            @apply font-bold bg-fd-foreground text-white dark:text-black before:hidden;
+        }
+    }
+
+    & button {
+        @apply rounded-none border-none transition-none cursor-pointer! text-fd-foreground hover:bg-fd-primary hover:text-white dark:hover:text-black;
+
+        & kbd {
+            @apply rounded-none border-none font-departure antialiased text-[11px] leading-5 bg-fd-foreground text-fd-background;
+        }
+
+        @media (hover: hover) {
+            &:hover {
+                & kbd {
+                    @apply bg-white text-fd-primary dark:bg-black;
+                }
+            }
+        }
+    }
+
+    /* Folders open and close instantly, without the slide. */
+    & [data-state][id] {
+        @apply animate-none!;
+    }
+
+    /* A folder with no page of its own is a button, not a link: dimmed, since it only opens and closes. */
+    & [data-state] > button[aria-expanded]:not(:hover) {
+        @apply text-fd-foreground/70;
+    }
+
+    /* Every folder the current page sits in takes the current page's color (and stays undimmed). Not a header that is
+       itself current: it has the filled bar. `data-holds-current` is set by `components/folder-collapse-nav.tsx`
+       (manual-sync with `folder-scope.ts`). Violet-700 in light mode: the primary violet misses 4.5:1 on this gray. */
+    & [data-state]:has(> [data-state][id] a[data-active='true']) > :is(a, button):not([data-active='true'], :hover),
+    & [data-state][data-holds-current] > :is(a, button):not([data-active='true'], :hover) {
+        @apply text-violet-700 dark:text-fd-primary;
+    }
+
+    /* The Blog folder shows the three newest posts, the current one if older, and the last entry, "All blog posts"
+       (`blog-menu.ts`, manual-sync for the `/blog` URL). */
+    &
+        [data-state]:has(> a[href='/blog'])
+        > [data-state][id]
+        > div
+        > a:nth-child(n + 4):not([data-active='true'], :last-child) {
+        display: none;
+    }
+
+    /* Folder children hang on a tree line, like the table of contents. `[data-state][id]` is a folder's content;
+       `--rail` is where its line runs, one library indent step (12px) further right per level. */
+    --rail-color: color-mix(in oklab, var(--color-fd-foreground) 20%, transparent);
+
+    & [data-state][id] {
+        --rail: 14px;
+
+        /* No gaps, so the line is unbroken. */
+        & > div {
+            gap: 0;
+            padding-block: 0;
+        }
+
+        /* The line is colored from its top down to the current page: everything before it, the headers of the folders
+           it sits in, and the bends into them. */
+        &
+            > div
+            > :has(
+                ~ a[data-active='true'],
+                ~ * a[data-active='true'],
+                ~ [data-holds-current],
+                ~ * [data-holds-current]
+            ),
+        & > div > :has(> [data-state][id] a[data-active='true']) > :is(a, button),
+        & > div > [data-holds-current] > :is(a, button),
+        & [data-state][id]:has(a[data-active='true'], [data-holds-current])::before {
+            --rail-color: var(--color-fd-primary);
+        }
+
+        /* A folder inside a folder: the line bends into it and back out. The outermost line has plain ends. */
+        & [data-state][id] {
+            --rail: 26px;
+
+            padding-block: 12px;
+
+            & [data-state][id] {
+                --rail: 38px;
+            }
+
+            &::before,
+            &::after {
+                content: '';
+                position: absolute;
+                inset: 0 auto auto calc(var(--rail) - 12px);
+                width: 13px;
+                height: 12px;
+                background: var(--rail-color);
+                mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='12' fill='none' stroke='black'%3E%3Cpath d='M.5 0C.5 6 12.5 6 12.5 12'/%3E%3C/svg%3E");
+            }
+
+            &::after {
+                inset-block: auto 0;
+                transform: scaleY(-1);
+            }
+        }
+
+        /* A folder that ends the whole line does not bend back. Only from the outermost content: a deeper last folder
+           still has to bend back to its parent's line. */
+        &:not(:is(#nd-sidebar, #nd-sidebar-mobile) [data-state][id] [data-state][id])
+            > div
+            > [data-state]:last-child
+            > [data-state][id] {
+            padding-bottom: 0;
+
+            &::after {
+                display: none;
+            }
+
+            & > div > [data-state]:last-child > [data-state][id] {
+                padding-bottom: 0;
+
+                &::after {
+                    display: none;
+                }
+            }
+        }
+
+        /* The library draws its own line here. */
+        &::before {
+            display: none;
+        }
+
+        & [data-state][id]::before {
+            display: block;
+        }
+
+        /* 4px more indent. A transparent border, because the library sets the padding inline (per depth) and the border
+           stays under the hover fill. */
+        & :is(a, button) {
+            @apply border-s-4 border-solid border-transparent;
+
+            position: relative;
+
+            &::before {
+                content: '';
+                display: block;
+                position: absolute;
+                inset: 0 auto 0 calc(var(--rail) - 4px);
+                width: 1px;
+                background: var(--rail-color);
+            }
+        }
+
+        /* The current page is marked on the line, with no fill. */
+        & a[data-active='true'] {
+            &:not(:hover) {
+                @apply bg-transparent text-violet-700 dark:text-fd-primary;
+            }
+
+            &::before {
+                background: var(--color-fd-primary);
+            }
+
+            &::after {
+                content: '';
+                position: absolute;
+                bottom: 0;
+                left: calc(var(--rail) - 6px);
+                width: 5px;
+                height: 5px;
+                border-radius: 9999px;
+                background: var(--color-fd-primary);
+            }
+        }
+
+        /* No line over the hover fill, where it has no contrast. After the active rules, which it ties with. */
+        @media (hover: hover) {
+            & :is(a, button):hover {
+                &::before,
+                &::after {
+                    display: none;
+                }
+            }
+        }
+    }
+
+    & > div:first-child {
+        @apply gap-4 pt-4;
+    }
+}
