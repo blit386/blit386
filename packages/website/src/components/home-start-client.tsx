@@ -46,7 +46,7 @@ export function useHomeStart(): HomeStartState {
 /** The countdown ring: a circle that empties over one example's turn, then advances (`onAnimationEnd`). */
 function Ring({ onDone }: { onDone: () => void }) {
     return (
-        <svg className={styles.ring} viewBox="1 0 20 20" aria-hidden="true">
+        <svg className={styles.ring} viewBox="0 0 20 20" aria-hidden="true">
             <circle className={styles.ringTrack} cx="10" cy="10" r="8" pathLength="1" />
             <circle className={styles.ringProgress} cx="10" cy="10" r="8" pathLength="1" onAnimationEnd={onDone} />
         </svg>
