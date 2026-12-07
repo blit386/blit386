@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { checkNoPlaceholders } from '../check-no-placeholders.mjs';
+import { checkNoPlaceholders, listExamples } from '../check-no-placeholders.mjs';
 
 const FILES = ['README.md', 'placeholder-1.html', 'placeholder-1.json', 'blit386.js', 'rocks.html', 'rocks.json'];
 
@@ -20,5 +20,9 @@ describe('check-no-placeholders', () => {
 
     test('passes a production build with only real examples', () => {
         assert.deepEqual(checkNoPlaceholders(['README.md', 'rocks.html', 'rocks.json'], undefined), []);
+    });
+
+    test('reads a missing examples directory as empty, as git leaves it once the last file is deleted', () => {
+        assert.deepEqual(listExamples(new URL('./no-such-examples-dir/', import.meta.url)), []);
     });
 });
