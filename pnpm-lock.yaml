@@ -306,7 +306,7 @@ importers:
         specifier: workspace:*
         version: link:../kit
       '@clack/prompts':
-        specifier: ^1.8.1
+        specifier: ^1.9.0
         version: 1.9.0
     devDependencies:
       '@types/node':
@@ -9584,7 +9584,7 @@ snapshots:
 
   jest-worker@27.5.1:
     dependencies:
-      '@types/node': 25.9.12
+      '@types/node': 22.20.7
       merge-stream: 2.0.0
       supports-color: 8.1.1
 
