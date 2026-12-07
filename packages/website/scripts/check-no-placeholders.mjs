@@ -7,7 +7,7 @@
  * Worker on every cold start, where the channel is not in `process.env`, so a check there would break the next site.
  */
 
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -18,6 +18,14 @@ const EXAMPLES_DIR = fileURLToPath(new URL('../../demos/public/examples/', impor
 /** The file-name prefix of the stand-in games, and the name of the vendored engine build they load. */
 const PLACEHOLDER_PREFIX = 'placeholder-';
 const VENDORED_ENGINE = 'blit386.js';
+
+/**
+ * @param {string | URL} dir The examples directory.
+ * @returns {string[]} The file names in it; none when it is gone, as git leaves it once its last file is deleted.
+ */
+export function listExamples(dir = EXAMPLES_DIR) {
+    return existsSync(dir) ? readdirSync(dir) : [];
+}
 
 /**
  * @param {string[]} fileNames The file names in the examples directory.
@@ -42,7 +50,7 @@ export function checkNoPlaceholders(fileNames, channel) {
 }
 
 function main() {
-    const failures = checkNoPlaceholders(readdirSync(EXAMPLES_DIR), process.env.BLIT386_CHANNEL);
+    const failures = checkNoPlaceholders(listExamples(), process.env.BLIT386_CHANNEL);
 
     if (failures.length > 0) {
         console.error('Placeholder example check failed:');
