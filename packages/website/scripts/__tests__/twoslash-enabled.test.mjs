@@ -34,6 +34,17 @@ describe('isTwoslashEnabled (BT-188)', () => {
         assert.equal(isTwoslashEnabled({ [TWOSLASH_ENV_VAR]: 'FALSE' }), false);
     });
 
+    test(`${TWOSLASH_ENV_VAR}=off or no is off, case-insensitively (BT-891)`, () => {
+        assert.equal(isTwoslashEnabled({ CLOUDFLARE: '1', [TWOSLASH_ENV_VAR]: 'off' }), false);
+        assert.equal(isTwoslashEnabled({ CLOUDFLARE: '1', [TWOSLASH_ENV_VAR]: 'No' }), false);
+    });
+
+    test(`${TWOSLASH_ENV_VAR} ignores surrounding whitespace (BT-891)`, () => {
+        assert.equal(isTwoslashEnabled({ CLOUDFLARE: '1', [TWOSLASH_ENV_VAR]: ' off ' }), false);
+        assert.equal(isTwoslashEnabled({ [TWOSLASH_ENV_VAR]: '  ', CLOUDFLARE: '1' }), true);
+        assert.equal(isTwoslashEnabled({ [TWOSLASH_ENV_VAR]: '  ' }), false);
+    });
+
     test(`an empty ${TWOSLASH_ENV_VAR} falls through to adapter detection`, () => {
         assert.equal(isTwoslashEnabled({ [TWOSLASH_ENV_VAR]: '' }), false);
         assert.equal(isTwoslashEnabled({ [TWOSLASH_ENV_VAR]: '', CLOUDFLARE: '1' }), true);

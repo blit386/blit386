@@ -233,6 +233,24 @@ const escapeMdxText = (text) =>
 const FENCE_PATTERN = /^\s*(`{3,}|~{3,})(.*)$/u;
 
 /**
+ * Track CommonMark fences line by line: given the fence open before `line` ('' for none), return the one
+ * open after it. A fence is 3+ backticks or tildes; only a run of the same character, at least as long
+ * and with nothing after it, closes it.
+ */
+const advanceFence = (openFence, line) => {
+    const run = FENCE_PATTERN.exec(line);
+
+    if (openFence !== '') {
+        const isClose = run && run[1][0] === openFence[0] && run[1].length >= openFence.length && !run[2].trim();
+
+        return isClose ? '' : openFence;
+    }
+
+    // A backtick fence's info string cannot itself contain a backtick (that line is inline code).
+    return run && !(run[1][0] === '`' && run[2].includes('`')) ? run[1] : '';
+};
+
+/**
  * Transform body lines outside fenced code blocks: strip HTML comments (MDX
  * does not support them, and source comments such as cspell directives are
  * meaningless in the mirror), rewrite Markdown links, and escape MDX-hostile
@@ -256,12 +274,21 @@ const transformBody = (markdown, sourceRepoDir, source = sourceRepoDir) => {
     let openFence = '';
     let isInHtmlComment = false;
     let commentBuffer = '';
+    // Where the open comment began, for the end-of-document error: its 1-based line in this body (the
+    // caller has already dropped the H1, banner or frontmatter, so it is not the source line) and that line.
+    let commentStartLine = 0;
+    let commentStartText = '';
+    // An inline code span (kept verbatim, so `<!--` in code opens nothing) or a comment opener.
+    // shortcut: spans are matched within one line, so a code span wrapped across a line break does not
+    // protect a `<!--` in it (the sync then strips text or fails as unclosed); track an open backtick
+    // across lines if a doc ever needs that.
+    const commentOpenPattern = /`[^`]*`|<!--/u;
 
     // Remove HTML comments by consuming `<!--` ... `-->` delimiters, tracking
     // open state across lines so multi-line comments are fully stripped. Walking
     // the delimiters (rather than a single regex replace) leaves no partial
     // `<!--` / `-->` behind.
-    const stripComments = (line) => {
+    const stripComments = (line, lineNumber) => {
         let result = '';
         let rest = line;
 
@@ -281,15 +308,25 @@ const transformBody = (markdown, sourceRepoDir, source = sourceRepoDir) => {
                 rest = rest.slice(end + 3);
                 isInHtmlComment = false;
             } else {
-                const start = rest.indexOf('<!--');
+                const match = commentOpenPattern.exec(rest);
 
-                if (start === -1) {
+                if (match === null) {
                     return result + rest;
                 }
 
-                result += rest.slice(0, start);
-                rest = rest.slice(start + 4);
+                const end = match.index + match[0].length;
+
+                if (match[0] !== '<!--') {
+                    result += rest.slice(0, end);
+                    rest = rest.slice(end);
+                    continue;
+                }
+
+                result += rest.slice(0, match.index);
+                rest = rest.slice(end);
                 isInHtmlComment = true;
+                commentStartLine = lineNumber;
+                commentStartText = line.trim();
             }
         }
 
@@ -310,22 +347,12 @@ const transformBody = (markdown, sourceRepoDir, source = sourceRepoDir) => {
         selfCloses: (segment.replace(NON_MDX_SELF_CLOSE_PATTERN, '').match(/\/>/gu) ?? []).length,
     });
 
-    const lines = markdown.split('\n').map((line) => {
-        // CommonMark: a fence is 3+ backticks or tildes; only a run of the same character,
-        // at least as long and with nothing after it, closes it.
-        const run = FENCE_PATTERN.exec(line);
+    const lines = markdown.split('\n').map((line, lineIndex) => {
+        // Fence lines (opener, body, closer) pass through verbatim.
+        const fenceBefore = openFence;
+        openFence = advanceFence(openFence, line);
 
-        if (openFence !== '') {
-            const isClose = run && run[1][0] === openFence[0] && run[1].length >= openFence.length && !run[2].trim();
-            openFence = isClose ? '' : openFence;
-
-            return line;
-        }
-
-        // A backtick fence's info string cannot itself contain a backtick (that line is inline code).
-        if (run && !(run[1][0] === '`' && run[2].includes('`'))) {
-            openFence = run[1];
-
+        if (fenceBefore !== '' || openFence !== '') {
             return line;
         }
 
@@ -333,8 +360,10 @@ const transformBody = (markdown, sourceRepoDir, source = sourceRepoDir) => {
         // that labels containing inline code, e.g. [`code`](url), are matched
         // correctly. Code spans are consumed by the combined pattern and left
         // unchanged; only complete link targets are rewritten.
-        const withLinks = stripComments(line).replace(linkTokenPattern, (match, codeSpan, label, target, title) =>
-            codeSpan ? match : `${label}(${rewriteTarget(target, sourceRepoDir)}${title ?? ''})`,
+        const withLinks = stripComments(line, lineIndex + 1).replace(
+            linkTokenPattern,
+            (match, codeSpan, label, target, title) =>
+                codeSpan ? match : `${label}(${rewriteTarget(target, sourceRepoDir)}${title ?? ''})`,
         );
 
         // Split on inline code spans (odd indices) so MDX escaping applies
@@ -401,6 +430,15 @@ const transformBody = (markdown, sourceRepoDir, source = sourceRepoDir) => {
         return rendered;
     });
 
+    // An unclosed comment would otherwise drop every later line of the page without a word.
+    if (isInHtmlComment) {
+        throw new Error(
+            `Unclosed HTML comment in ${source} (body line ${commentStartLine}: "${commentStartText}"): ` +
+                '"<!--" has no matching "-->". ' +
+                'Close it, or put a literal "<!--" in inline code.',
+        );
+    }
+
     // A miscounted tag silently switches escaping off (or on) for the rest of the page, so fail here.
     if (mdxDepth !== 0) {
         throw new Error(
@@ -415,7 +453,14 @@ const transformBody = (markdown, sourceRepoDir, source = sourceRepoDir) => {
 /** Strip the leading H1 and return the title plus the remaining body. */
 const extractTitleAndBody = (markdown, source) => {
     const lines = markdown.split('\n');
-    const headingIndex = lines.findIndex((line) => /^#\s+/u.test(line));
+    // A `# comment` inside a code fence is not a heading.
+    let openFence = '';
+    const headingIndex = lines.findIndex((line) => {
+        const fenceBefore = openFence;
+        openFence = advanceFence(openFence, line);
+
+        return fenceBefore === '' && openFence === '' && /^#\s+/u.test(line);
+    });
 
     if (headingIndex === -1) {
         throw new Error(`Source doc "${source}" has no H1 to use as the page title.`);

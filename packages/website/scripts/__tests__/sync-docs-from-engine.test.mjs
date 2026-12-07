@@ -164,6 +164,26 @@ describe('transformBody', () => {
         assert.ok(comments.length > 0);
     });
 
+    test('fails on an HTML comment still open at the end of the document, naming file, line and text (BT-891)', () => {
+        assert.throws(
+            () => transformBody('intro\n<!-- todo\n\nA paragraph.\n\n## Heading', 'docs', 'docs/page.md'),
+            /docs\/page\.md \(body line 2: "<!-- todo"\)/u,
+        );
+    });
+
+    test('keeps `<!--` inside an inline code span and the text after it (BT-891)', () => {
+        const input = 'Write `<!--` to open a comment.\nNext line kept?';
+        const { body, comments } = transformBody(input, 'docs');
+        assert.equal(body, input);
+        assert.deepEqual(comments, []);
+    });
+
+    test('still strips a real comment after an inline code span on the same line (BT-891)', () => {
+        const { body, comments } = transformBody('`x` <!-- note --> y', 'docs');
+        assert.equal(body, '`x`  y');
+        assert.deepEqual(comments, [' note ']);
+    });
+
     test('escapes braces in plain prose outside fenced blocks', () => {
         const { body } = transformBody('```\n{ safe }\n```\n\n{escaped}', 'docs');
         assert.ok(body.includes('{ safe }'));
@@ -272,6 +292,12 @@ describe('extractTitleAndBody', () => {
     test('handles H1 that is not on the first line', () => {
         const { title } = extractTitleAndBody('Preamble\n# Late Title\nBody.', 'test.md');
         assert.equal(title, 'Late Title');
+    });
+
+    test('skips a # line inside a code fence (BT-891)', () => {
+        const { title, body } = extractTitleAndBody('```sh\n# a shell comment\n```\n# Real Title\nBody.', 'test.md');
+        assert.equal(title, 'Real Title');
+        assert.equal(body, '```sh\n# a shell comment\n```\nBody.');
     });
 });
 

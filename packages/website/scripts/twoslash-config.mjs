@@ -4,12 +4,12 @@
 // instead of a copy that could drift out of sync.
 
 // Explicit human override, honored in both directions: set it to turn Twoslash
-// on in dev (`pnpm run dev:twoslash`), or to '0'/'false' to turn it off during a
+// on in dev (`pnpm run dev:twoslash`), or to '0'/'false'/'off'/'no' to turn it off during a
 // production build for a faster iteration loop. Also read from package.json, so
 // scripts/__tests__/twoslash-enabled.test.mjs asserts the two copies agree.
 export const TWOSLASH_ENV_VAR = 'BLIT386_TWOSLASH';
 
-const EXPLICIT_OFF = new Set(['0', 'false']);
+const EXPLICIT_OFF = new Set(['0', 'false', 'off', 'no']);
 
 export const TWOSLASH_COMPILER_OPTIONS = { types: ['@webgpu/types', 'node'] };
 
@@ -29,7 +29,7 @@ export const TWOSLASH_COMPILER_OPTIONS = { types: ['@webgpu/types', 'node'] };
  * @returns {boolean}
  */
 export function isTwoslashEnabled(env = process.env) {
-    const override = env[TWOSLASH_ENV_VAR];
+    const override = env[TWOSLASH_ENV_VAR]?.trim();
 
     if (override !== undefined && override !== '') {
         return !EXPLICIT_OFF.has(override.toLowerCase());
