@@ -448,7 +448,7 @@ read for plain truthiness, so `CLOUDFLARE=0` counts as on. That asymmetry is del
 iff Waku selected its Cloudflare adapter", and checking only `CLOUDFLARE` is what let a Cloudflare Workers Builds run
 ship the site with every popup missing, silently, because `throws: false` degrades rather than errors (BT-188).
 `BLIT386_TWOSLASH` is the human escape hatch and gets human semantics: set it to force Twoslash on in dev, or to
-`0`/`false` to force it off during a build for a faster loop. `NODE_ENV` is not a usable signal because
+`0`/`false`/`off`/`no` to force it off during a build for a faster loop. `NODE_ENV` is not a usable signal because
 `source.config.ts` is evaluated by the fumadocs-mdx Vite plugin before Vite writes `NODE_ENV=production`.
 
 Keep the check in `twoslash-config.mjs`; do not re-inline an env read into `source.config.ts`.
