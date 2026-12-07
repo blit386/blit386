@@ -592,5 +592,7 @@ export function main(argv) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-    process.exit(main(process.argv.slice(2)));
+    const argv = process.argv.slice(2);
+    // `pnpm run audit:modules -- --stamp ...` forwards the `--`; without this drop the flag is missed and a full sync runs.
+    process.exit(main(argv[0] === '--' ? argv.slice(1) : argv));
 }

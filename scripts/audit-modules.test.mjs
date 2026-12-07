@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
 import {
@@ -267,6 +268,13 @@ describe('syncLedger and stampLedger on disk', () => {
         } finally {
             rmSync(root, { recursive: true, force: true });
         }
+    });
+
+    it('accepts the separator `pnpm run audit:modules -- --list` forwards', () => {
+        // `--check` keeps a regression read-only: an unparsed `--list` falls through to a sync, which must not write.
+        const script = fileURLToPath(new URL('./audit-modules.mjs', import.meta.url));
+        const out = execFileSync(process.execPath, [script, '--', '--list', '--json', '--check'], { encoding: 'utf8' });
+        assert.ok(JSON.parse(out).some((unit) => unit.key === 'website-src'));
     });
 
     it('refuses to write while a path has no unit', () => {
