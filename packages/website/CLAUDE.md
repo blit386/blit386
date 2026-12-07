@@ -376,6 +376,14 @@ Search runs in the browser: `mode: 'static'` builds one FlexSearch index at buil
 fetches and imports it. Cloudflare caps a static asset at 25 MiB uncompressed, so the index size is a deploy limit (see
 Deploy, Size limits); the gzip transfer is a fraction of it.
 
+**The index loads on first open, not with the page.** `flexsearchStaticClient` fetches the index the moment it is
+created, and fumadocs-ui's `SearchProvider` mounts the dialog (creating the client) at page load unless `preload` is
+`false`. With the default, every page view downloaded the whole index (2.2 MB compressed, 75-80% of the bytes of the
+pages measured on 2026-12-07) and imported it on the main thread; mobile Lighthouse runs of `/` and `/docs/api/palette`
+showed an unattributed 430-440 ms task at about the point that import would run. `createRootLayout`'s
+`providerProps.search.preload: false` in `press.config.tsx` defers both to the first time search opens, and that first
+search waits for the download.
+
 **The tokenizer was the size, not the content** (BT-885). fumadocs-core's `createDocument()` defaults to
 `tokenize: 'full'`, which indexes every substring of every word; that term map was 21.75 of the 24.54 MiB the asset
 reached on 2026-12-05. `src/search-index.ts` builds with `tokenize: 'forward'` (prefixes only), which took it to 9.30

@@ -90,6 +90,10 @@ const getOgLogoDataUrl = (() => {
 const rootLayout = createRootLayout({
     providerProps: {
         theme: { defaultTheme: 'system' },
+
+        // Mount the search dialog on first open, not at load: mounting creates the static client, which
+        // fetches the whole /api/search index (about 2.2 MB compressed) on every page view otherwise.
+        search: { preload: false },
     },
 });
 
