@@ -3,10 +3,10 @@
  * `components/folder-collapse-nav.tsx`, so it can be tested.
  */
 
-/** Marks a left-menu folder that holds the current page. Manual-sync: `app.css` matches this attribute by name. */
+/** Marks a left-menu folder that holds the current page. Manual-sync: `left-menu.css` matches this attribute by name. */
 export const HOLDS_CURRENT = 'data-holds-current';
 
-// The library's own ids and attributes, which `app.css` also matches by name.
+// The library's own ids and attributes, which `left-menu.css` also matches by name.
 const DESKTOP_SIDEBAR = '#nd-sidebar';
 const SIDEBARS = `${DESKTOP_SIDEBAR}, #nd-sidebar-mobile`;
 const FOLDER_CONTENT = '[data-state][id]';
@@ -23,7 +23,7 @@ export function isWithin(pathname: string, scope: string): boolean {
 
 /**
  * Marks every folder around the current page's link with `HOLDS_CURRENT`, storing the path it covers. The library
- * unmounts a closed folder's content, so once it closes, `app.css` can no longer find the link and colors the parents
+ * unmounts a closed folder's content, so once it closes, `left-menu.css` can no longer find the link and colors the parents
  * by this mark instead.
  */
 function markCurrentFolders(content: Element, pathname: string): void {

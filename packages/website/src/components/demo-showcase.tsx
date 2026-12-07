@@ -1,8 +1,6 @@
+import { DEMOS_ORIGIN } from '../csp';
 import { flagshipDemos } from '../data/demos';
 import styles from './demo-showcase.module.css';
-
-const SHOW_THUMBNAILS = true;
-const SHOW_FOOTER_LINK = true;
 
 export function DemoShowcase() {
     return (
@@ -18,17 +16,15 @@ export function DemoShowcase() {
                         rel="noopener noreferrer"
                         className={`group ${styles.card}`}
                     >
-                        {SHOW_THUMBNAILS && (
-                            <div className={styles.thumbnail}>
-                                <img
-                                    src={demo.thumbnail}
-                                    alt={demo.title}
-                                    width={320}
-                                    height={240}
-                                    className={styles.thumbnailImage}
-                                />
-                            </div>
-                        )}
+                        <div className={styles.thumbnail}>
+                            <img
+                                src={demo.thumbnail}
+                                alt={demo.title}
+                                width={320}
+                                height={240}
+                                className={styles.thumbnailImage}
+                            />
+                        </div>
 
                         <div className={styles.info}>
                             <span className={styles.cardTitle}>{demo.title}</span>
@@ -38,18 +34,11 @@ export function DemoShowcase() {
                 ))}
             </div>
 
-            {SHOW_FOOTER_LINK && (
-                <div className={styles.footer}>
-                    <a
-                        href="https://demos.blit386.dev"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={styles.viewAllButton}
-                    >
-                        View all demos
-                    </a>
-                </div>
-            )}
+            <div className={styles.footer}>
+                <a href={DEMOS_ORIGIN} target="_blank" rel="noopener noreferrer" className={styles.viewAllButton}>
+                    View all demos
+                </a>
+            </div>
         </div>
     );
 }

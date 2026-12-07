@@ -78,6 +78,10 @@ with `sandbox="allow-scripts allow-same-origin"`, the same as its demo embeds: t
 origin, which is cross-origin to blit386.dev, so it cannot reach the host page. With an opaque origin the games never
 rendered.
 
+The origin `https://demos.blit386.dev` is one named constant on the website side (`DEMOS_ORIGIN` in
+`packages/website/src/csp.ts`, which also feeds blit386.dev's `frame-src`); this doc cannot import it, so a host change
+is edited in both places.
+
 Next to each `<slug>.html` sits `<slug>.json` with the metadata the homepage's strip caption is built from; the website
 reads and validates it at build time (`packages/website/src/data/home-examples.ts`). Adding or changing an example needs
 a demos deploy and a website deploy, which the next release tag does. A manual `workflow_dispatch` run of `deploy.yml`

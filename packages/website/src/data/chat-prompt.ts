@@ -6,7 +6,7 @@ import promptText from '../../public/prompt.txt?raw';
  * changing these two constants; `splitPrompt` throws at build time when they no longer match.
  */
 const IDEA_LINE_PREFIX = 'My game idea: ';
-const IDEA_PLACEHOLDER = '[describe your game in a sentence or two]';
+const IDEA_FIELD_PLACEHOLDER = '[describe your game in a sentence or two]';
 
 /** The prompt cut around its idea line, so the page can show an editable field in that line's place. */
 export interface ChatPrompt {
@@ -32,7 +32,7 @@ export interface ChatPrompt {
  * @throws When the idea line is missing or appears more than once - the page cannot know which line to edit.
  */
 export function splitPrompt(text: string): ChatPrompt {
-    const line = `${IDEA_LINE_PREFIX}${IDEA_PLACEHOLDER}`;
+    const line = `${IDEA_LINE_PREFIX}${IDEA_FIELD_PLACEHOLDER}`;
     const lines = text.split('\n');
     const index = lines.indexOf(line);
 
@@ -48,7 +48,7 @@ export function splitPrompt(text: string): ChatPrompt {
             .map((entry) => `${entry}\n`)
             .join(''),
         ideaPrefix: IDEA_LINE_PREFIX,
-        ideaPlaceholder: IDEA_PLACEHOLDER,
+        ideaPlaceholder: IDEA_FIELD_PLACEHOLDER,
         tail: tailLines.map((entry) => `\n${entry}`).join(''),
 
         // A trailing newline at the end of the file leaves one empty entry that is not a line of its own.

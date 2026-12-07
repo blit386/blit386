@@ -57,7 +57,7 @@ call, which fails with `eslint: command not found` and is not a real lint result
 | Worker var values (`BLIT386_CHANNEL`, `BLIT386_CSP_REPORT_ONLY`) shared by `scripts/patch-wrangler.mjs` and `src/` | `src/channel-vars.mjs` (plain `.mjs` so the Node script can import it) |
 | The paste-a-prompt text (`/prompt.txt`) and its engine check | `public/prompt.txt`, `scripts/check-chat-prompt.mjs` - see Chat prompt |
 | The homepage layout, first screen, prompt box and example games | `src/components/home-*.tsx`, `src/components/prompt-box*.tsx`, `src/data/chat-prompt.ts`, `src/data/home-examples.ts` - see Homepage |
-| The left menu: shared props, blog entries, folder collapsing, tree lines | `src/components/docs-sidebar.tsx`, `src/blog-menu.ts`, `src/components/folder-collapse-nav.tsx`, `src/folder-scope.ts`, the `#nd-sidebar` rules in `src/app.css` |
+| The left menu: shared props, blog entries, folder collapsing, tree lines | `src/components/docs-sidebar.tsx`, `src/blog-menu.ts`, `src/components/folder-collapse-nav.tsx`, `src/folder-scope.ts`, the `#nd-sidebar` rules in `src/left-menu.css` |
 | The Plausible copy event and reading jsDelivr downloads | `src/data/prompt-copy.ts` - see Analytics |
 | The static site search index (`/api/search`): tokenizer, camelCase splitting, size | `src/search-index.ts`, `staticSearchPlugin({ buildIndex })` in `press.config.tsx` - see Site search |
 | A page's `<title>` / `og:title`: the brand prefix and the per-section suffix (`API reference`, `(Build a Game)`) | `src/page-title.mjs`, applied by `meta.page()` in `press.config.tsx` and post-build by `scripts/patch-html-title.mjs` |
@@ -172,17 +172,17 @@ layout differs: `page:` in `press.config.tsx` is a `createLayoutSwitch` that sen
 64rem column with the docs side padding (`home-layout.module.css`); from `xl` the right 268px stay empty
 (`--home-toc-reserve`, the width `TocFiller` reserves), and the first-screen block (`data-full-bleed`) spans the whole
 area, its headline and prompt box back in the column. Every left menu shows only the three newest blog posts (plus the
-current one) and an "All blog posts" link: `src/blog-menu.ts` adds the link, `src/app.css` hides the rest, and the order
-comes from `content/blog/meta.json` (a test keeps it newest first). The `/blog` URL is repeated by hand in those three
-places. Collapsing a folder while reading a page inside it opens the folder's page
-(`src/components/folder-collapse-nav.tsx`, mounted in the root layout). In the narrow-screen drawer, and for a folder
-with no page, it stays put and the folder and its parents stay colored through a `data-holds-current` mark
-(`src/folder-scope.ts`, matched by name in `app.css`). A folder that stays closed when navigation lands inside it gets
-the same mark. The root page gets no title prefix (`scripts/patch-html-title.mjs`), so its frontmatter title carries
-"BLIT386 - " itself. A title that already starts with "BLIT386" (the root page, the release posts) is left as it is
-(`pageTitle` in `src/page-title.mjs`). The patch only reaches the static HTML: after hydration React sets
-`document.title` back to the raw `page.data.title` from the RSC payload, so the prefix and suffix are gone in the live
-tab.
+current one) and an "All blog posts" link: `src/blog-menu.ts` adds the link, `src/left-menu.css` hides the rest, and the
+order comes from `content/blog/meta.json` (a test keeps it newest first). The `/blog` URL is repeated by hand in those
+three places (`BLOG_URL` in `blog-menu.ts` is the one code constant; `blog-index.tsx` reads it). Collapsing a folder
+while reading a page inside it opens the folder's page (`src/components/folder-collapse-nav.tsx`, mounted in the root
+layout). In the narrow-screen drawer, and for a folder with no page, it stays put and the folder and its parents stay
+colored through a `data-holds-current` mark (`src/folder-scope.ts`, matched by name in `left-menu.css`). A folder that
+stays closed when navigation lands inside it gets the same mark. The root page gets no title prefix
+(`scripts/patch-html-title.mjs`), so its frontmatter title carries "BLIT386 - " itself. A title that already starts with
+"BLIT386" (the root page, the release posts) is left as it is (`pageTitle` in `src/page-title.mjs`). The patch only
+reaches the static HTML: after hydration React sets `document.title` back to the raw `page.data.title` from the RSC
+payload, so the prefix and suffix are gone in the live tab.
 
 - **One prompt source.** `index.mdx` wraps `<include>../public/prompt.txt</include>` in `<PromptBox>`. fumadocs-mdx
   expands the include into a fenced block before the markdown export runs, and the `stringify` hook on the docs

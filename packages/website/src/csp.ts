@@ -22,6 +22,9 @@
  * allowance. Worth revisiting only if third-party scripts ever start loading further scripts.
  */
 
+/** The production demos host: framed by every channel's policy and the source of the demo embeds and links. */
+export const DEMOS_ORIGIN = 'https://demos.blit386.dev';
+
 /**
  * The next.blit386.dev preview's demos host. Production demos deploy only on release tags, so the preview's homepage
  * band loads its example games from here (`examplesOrigin`), and only that channel's policy may frame it.
@@ -41,7 +44,7 @@ const NONCE_BYTES = 16;
  * `<script>` in an HTML response execute and undercut most of the rest of this policy.
  *
  * Load-bearing entries that must not be tightened (see `CLAUDE.md`, "Blog media"): `media-src 'self'`
- * for the self-hosted blog clips, and `frame-src https://demos.blit386.dev` for embedded demos.
+ * for the self-hosted blog clips, and `frame-src` {@link DEMOS_ORIGIN} for embedded demos.
  * `style-src 'unsafe-inline'` remains - Fumadocs and Tailwind both emit inline styles, and removing it
  * is a separate piece of work from BT-191.
  */
@@ -57,7 +60,7 @@ const CSP_DIRECTIVES: readonly (readonly [directive: string, ...sources: string[
     ['media-src', "'self'"],
     ['worker-src', "'self'", 'blob:'],
     ['child-src', "'none'"],
-    ['frame-src', "'self'", 'https://demos.blit386.dev'],
+    ['frame-src', "'self'", DEMOS_ORIGIN],
     ['form-action', "'self'"],
     ['frame-ancestors', "'none'"],
     ['upgrade-insecure-requests'],

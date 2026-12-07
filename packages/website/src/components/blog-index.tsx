@@ -1,6 +1,7 @@
 import { getPressContext } from 'fumapress';
 import { getBlogContext } from 'fumapress/plugins/blog';
 import Link from 'fumadocs-core/link';
+import { BLOG_URL } from '../blog-menu';
 import { getPostDate } from '../blog-post-date';
 import { CHANNEL_DESCRIPTION } from '../feed';
 import { renderBlogIndexMeta } from './blog-page-meta';
@@ -45,7 +46,7 @@ export async function BlogIndexPage({ lang }: BlogIndexPageProps) {
         <>
             {renderBlogIndexMeta(
                 ctx,
-                typeof indexPath === 'string' ? indexPath : '/blog',
+                typeof indexPath === 'string' ? indexPath : BLOG_URL,
                 BLOG_TITLE,
                 CHANNEL_DESCRIPTION,
             )}

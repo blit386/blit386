@@ -138,9 +138,7 @@ function withSecurityHeaders(response: Response): Response {
         ([name]) => !response.headers.has(name),
     );
 
-    const isHtml = response.headers.get('content-type')?.toLowerCase().startsWith('text/html') === true;
-
-    if (!isHtml && !response.headers.has('content-security-policy')) {
+    if (!isHtml(response) && !response.headers.has('content-security-policy')) {
         missing.push(['content-security-policy', NON_HTML_CSP]);
     }
 
