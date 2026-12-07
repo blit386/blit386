@@ -1,0 +1,27 @@
+@reference '../app.css';
+
+/* Centered in the page, as fumadocs-ui's `DefaultNotFound` lays it out. */
+.page {
+    @apply flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center;
+}
+
+.code {
+    @apply text-[33px] antialiased leading-6;
+}
+
+.heading {
+    @apply text-[22px] antialiased leading-6;
+}
+
+.text {
+    @apply max-w-md text-fd-muted-foreground;
+}
+
+/* The `nav-button` pill in the homepage copy button's colors (`.copy` in `home-start.module.css`). */
+.home {
+    @apply nav-button mt-4 bg-fd-primary text-fd-primary-foreground!;
+    @apply shadow-[0_2px_var(--color-fd-background),0_4px_var(--color-fd-primary)];
+
+    /* `nav-pill` sets a bottom margin for the breadcrumbs; the gap above spaces this button. */
+    margin-bottom: 0;
+}

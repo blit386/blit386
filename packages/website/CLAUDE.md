@@ -60,7 +60,7 @@ call, which fails with `eslint: command not found` and is not a real lint result
 | The left menu: shared props, blog entries, folder collapsing, tree lines | `src/components/docs-sidebar.tsx`, `src/blog-menu.ts`, `src/components/folder-collapse-nav.tsx`, `src/folder-scope.ts`, the `#nd-sidebar` rules in `src/left-menu.css` |
 | The Plausible copy event and reading jsDelivr downloads | `src/data/prompt-copy.ts` - see Analytics |
 | The static site search index (`/api/search`): tokenizer, camelCase splitting, size | `src/search-index.ts`, `staticSearchPlugin({ buildIndex })` in `press.config.tsx` - see Site search |
-| A page's `<title>` / `og:title`: the brand prefix and the per-section suffix (`API reference`, `(Build a Game)`) | `src/page-title.mjs`, applied by `meta.page()` in `press.config.tsx` and post-build by `scripts/patch-html-title.mjs` |
+| A page's `<title>` / `og:title`: the brand prefix and the per-section suffix (`API reference`, `(Build a Game)`) | `src/page-title.mjs`, applied by `meta.page()` in `press.config.tsx` and post-build by `scripts/patch-html-title.mjs`; the 404 page's by the `notFound` layout in `press.config.tsx`, whose body is `src/components/not-found.tsx` |
 | Sitemap priority, `changefreq` and `lastmod` (only synced docs pages have a date); `noindex, follow` on the blog tag pages | `sitemapPlugin({ getEntry })` in `press.config.tsx`, `renderListingMeta` in `src/components/blog-page-meta.tsx`. Router routes (`/blog`, `/blog/tags/...`) bypass `getEntry` and land in the sitemap at priority 1 (BT-894) |
 
 Eight Fumapress `ServerPlugin`s are local to this package rather than upstream. Seven live in `src/`: `cspNoncePlugin`
