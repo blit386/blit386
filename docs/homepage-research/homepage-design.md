@@ -247,8 +247,8 @@ The existing `<CommunityConnect title="Join the community" />` block, unchanged.
   **Call:** accept that adding or changing an example needs a demos deploy (a manual run is enough, no release needed);
   examples change rarely. Preview a new example locally before deploying it.
 - **Share image and title:** `/` keeps its Open Graph image route. The root page gets no "BLIT386 - " title prefix
-  (`packages/website/scripts/patch-html-title.mjs`), so the frontmatter title must carry the name itself: "BLIT386 -
-  Make your first game tonight". The description becomes the sub-line.
+  (`packages/website/src/page-title.mjs`), so the frontmatter title must carry the name itself: "BLIT386 - Make your
+  first game tonight". The description becomes the sub-line.
 - **Analytics (BT-860):** Plausible custom events for "Copy the prompt" (with whether the idea was edited), the
   developer-line copy, and example navigation (dots and arrows). No event carries the typed idea text.
 

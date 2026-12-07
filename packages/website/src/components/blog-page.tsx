@@ -7,7 +7,7 @@ import type { TOCItemType } from 'fumadocs-core/toc';
 import Link from 'fumadocs-core/link';
 import { callFirstAdapter } from '../plugin-context';
 import { AuthorByline } from './author-byline';
-import { renderBlogPostMeta } from './blog-page-meta';
+import { renderPageMeta } from '../page-meta';
 import styles from './blog-page.module.css';
 
 type BlogPost = AppContext['$context']['page'];
@@ -48,7 +48,7 @@ export async function BlogPage({ page }: BlogPageProps) {
 
     return (
         <>
-            {renderBlogPostMeta(page, ctx)}
+            {renderPageMeta(page, ctx)}
 
             <DocsPage toc={toc} breadcrumb={{ enabled: false }} footer={{ enabled: false }}>
                 <div className={styles.header}>
