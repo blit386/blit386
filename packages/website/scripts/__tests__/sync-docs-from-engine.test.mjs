@@ -287,6 +287,12 @@ describe('extractTitleAndBody', () => {
         const { title } = extractTitleAndBody('Preamble\n# Late Title\nBody.', 'test.md');
         assert.equal(title, 'Late Title');
     });
+
+    test('skips a # line inside a code fence (BT-891)', () => {
+        const { title, body } = extractTitleAndBody('```sh\n# a shell comment\n```\n# Real Title\nBody.', 'test.md');
+        assert.equal(title, 'Real Title');
+        assert.equal(body, '```sh\n# a shell comment\n```\nBody.');
+    });
 });
 
 describe('dropDuplicateIntro', () => {

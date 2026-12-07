@@ -233,6 +233,24 @@ const escapeMdxText = (text) =>
 const FENCE_PATTERN = /^\s*(`{3,}|~{3,})(.*)$/u;
 
 /**
+ * Track CommonMark fences line by line: given the fence open before `line` ('' for none), return the one
+ * open after it. A fence is 3+ backticks or tildes; only a run of the same character, at least as long
+ * and with nothing after it, closes it.
+ */
+const advanceFence = (openFence, line) => {
+    const run = FENCE_PATTERN.exec(line);
+
+    if (openFence !== '') {
+        const isClose = run && run[1][0] === openFence[0] && run[1].length >= openFence.length && !run[2].trim();
+
+        return isClose ? '' : openFence;
+    }
+
+    // A backtick fence's info string cannot itself contain a backtick (that line is inline code).
+    return run && !(run[1][0] === '`' && run[2].includes('`')) ? run[1] : '';
+};
+
+/**
  * Transform body lines outside fenced code blocks: strip HTML comments (MDX
  * does not support them, and source comments such as cspell directives are
  * meaningless in the mirror), rewrite Markdown links, and escape MDX-hostile
@@ -327,21 +345,11 @@ const transformBody = (markdown, sourceRepoDir, source = sourceRepoDir) => {
     });
 
     const lines = markdown.split('\n').map((line, lineIndex) => {
-        // CommonMark: a fence is 3+ backticks or tildes; only a run of the same character,
-        // at least as long and with nothing after it, closes it.
-        const run = FENCE_PATTERN.exec(line);
+        // Fence lines (opener, body, closer) pass through verbatim.
+        const fenceBefore = openFence;
+        openFence = advanceFence(openFence, line);
 
-        if (openFence !== '') {
-            const isClose = run && run[1][0] === openFence[0] && run[1].length >= openFence.length && !run[2].trim();
-            openFence = isClose ? '' : openFence;
-
-            return line;
-        }
-
-        // A backtick fence's info string cannot itself contain a backtick (that line is inline code).
-        if (run && !(run[1][0] === '`' && run[2].includes('`'))) {
-            openFence = run[1];
-
+        if (fenceBefore !== '' || openFence !== '') {
             return line;
         }
 
@@ -442,7 +450,14 @@ const transformBody = (markdown, sourceRepoDir, source = sourceRepoDir) => {
 /** Strip the leading H1 and return the title plus the remaining body. */
 const extractTitleAndBody = (markdown, source) => {
     const lines = markdown.split('\n');
-    const headingIndex = lines.findIndex((line) => /^#\s+/u.test(line));
+    // A `# comment` inside a code fence is not a heading.
+    let openFence = '';
+    const headingIndex = lines.findIndex((line) => {
+        const fenceBefore = openFence;
+        openFence = advanceFence(openFence, line);
+
+        return fenceBefore === '' && openFence === '' && /^#\s+/u.test(line);
+    });
 
     if (headingIndex === -1) {
         throw new Error(`Source doc "${source}" has no H1 to use as the page title.`);
