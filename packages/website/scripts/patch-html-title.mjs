@@ -2,32 +2,34 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { pageTitle } from '../src/page-title.mjs';
 
 // Fumapress hard-codes <title> and <meta property="og:title"> from page.data.title
-// before the meta.page() callback runs, so there is no config hook to prefix them.
-// This script post-processes the static HTML output and prepends "BLIT386 - " to both
+// before the meta.page() callback runs, so there is no config hook to change them.
+// This script post-processes the static HTML output and applies pageTitle() to both
 // on every non-root page so social-card scrapers and browser tabs show the site name.
 
 const DIST_DIR = join(process.cwd(), 'dist/public');
-const PREFIX = 'BLIT386 - ';
 
 /**
- * Prepend `BLIT386 - ` to the `<title>` and first `og:title` in an HTML string.
- * Idempotent: tags already prefixed are left unchanged. Returns a new string.
+ * Apply `pageTitle` (`src/page-title.mjs`) to the `<title>` and first `og:title` in an HTML string,
+ * for the page served at `path`. Idempotent: a title already starting with the brand is left
+ * unchanged. Returns a new string.
  */
-export const patchTitleHtml = (html) =>
+export const patchTitleHtml = (html, path = '') =>
     html
-        // <title> - skip only if the exact prefix is already present
-        .replace(/<title>(?!BLIT386 - )([^<]+)<\/title>/, `<title>${PREFIX}$1</title>`)
-        // first <meta property="og:title"> - skip only if the exact prefix is already present
+        .replace(/<title>([^<]+)<\/title>/, (_, title) => `<title>${pageTitle(title, path)}</title>`)
         .replace(
-            /<meta property="og:title" content="(?!BLIT386 - )([^"]+)"/,
-            `<meta property="og:title" content="${PREFIX}$1"`,
+            /<meta property="og:title" content="([^"]+)"/,
+            (_, title) => `<meta property="og:title" content="${pageTitle(title, path)}"`,
         );
 
-const patchFile = (filePath) => {
+/** `docs/api/audio/index.html` -> `/docs/api/audio`. */
+export const pagePathFromEntry = (entry) => `/${entry.replace(/(^|\/)index\.html$/, '')}`;
+
+const patchFile = (filePath, path) => {
     const original = readFileSync(filePath, 'utf8');
-    const patched = patchTitleHtml(original);
+    const patched = patchTitleHtml(original, path);
 
     if (patched !== original) {
         writeFileSync(filePath, patched);
@@ -47,7 +49,7 @@ const main = () => {
         const fullPath = join(DIST_DIR, entry);
         const rel = relative(DIST_DIR, fullPath);
 
-        if (patchFile(fullPath)) {
+        if (patchFile(fullPath, pagePathFromEntry(entry))) {
             console.log(`patched: ${rel}`);
             count++;
         }

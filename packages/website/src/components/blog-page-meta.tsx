@@ -46,6 +46,10 @@ interface ListingMetaOptions {
     /** Only `/blog` carries a JSON-LD `Blog` block; the tags listing and per-tag pages are
      * navigational, not content the site wants indexed as structured data. */
     jsonLd?: boolean;
+
+    /** The tags listing and per-tag pages: thin lists of links to posts that are indexed on their
+     * own, so they ask search engines not to index them but still follow their links. */
+    noindex?: boolean;
 }
 
 /**
@@ -86,6 +90,8 @@ function renderListingMeta(
             <meta property="og:url" content={url} />
             <meta property="og:type" content="website" />
             <meta property="og:site_name" content={ctx.siteConfig.name} />
+
+            {options.noindex && <meta name="robots" content="noindex, follow" />}
 
             {options.ogImage && (
                 <>
@@ -129,7 +135,7 @@ export function renderBlogIndexMeta(ctx: AppContext, indexPath: string, title: s
 /** `/blog/tags` - see `renderListingMeta`'s doc comment. No OG image: out of scope, no template
  * exists for what a tags-listing card should show. */
 export function renderBlogTagsMeta(ctx: AppContext, tagsPath: string, title: string, description: string) {
-    return renderListingMeta(ctx, tagsPath, title, description);
+    return renderListingMeta(ctx, tagsPath, title, description, { noindex: true });
 }
 
 /** `/blog/tags/<tag>` - see `renderListingMeta`'s doc comment. `title`/`description` are synthetic
@@ -138,5 +144,5 @@ export function renderBlogTagMeta(ctx: AppContext, tagsPath: string, tag: string
     const title = `Tag "${tag}"`;
     const description = `Blog posts tagged "${tag}" on ${ctx.siteConfig.name}.`;
 
-    return renderListingMeta(ctx, `${tagsPath}/${tag}`, title, description);
+    return renderListingMeta(ctx, `${tagsPath}/${tag}`, title, description, { noindex: true });
 }
