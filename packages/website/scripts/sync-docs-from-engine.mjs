@@ -256,12 +256,18 @@ const transformBody = (markdown, sourceRepoDir, source = sourceRepoDir) => {
     let openFence = '';
     let isInHtmlComment = false;
     let commentBuffer = '';
+    // Where the open comment began, for the end-of-document error: its 1-based line in this body (the
+    // caller has already dropped the H1, banner or frontmatter, so it is not the source line) and that line.
+    let commentStartLine = 0;
+    let commentStartText = '';
+    // An inline code span (kept verbatim, so `<!--` in code opens nothing) or a comment opener.
+    const commentOpenPattern = /`[^`]*`|<!--/u;
 
     // Remove HTML comments by consuming `<!--` ... `-->` delimiters, tracking
     // open state across lines so multi-line comments are fully stripped. Walking
     // the delimiters (rather than a single regex replace) leaves no partial
     // `<!--` / `-->` behind.
-    const stripComments = (line) => {
+    const stripComments = (line, lineNumber) => {
         let result = '';
         let rest = line;
 
@@ -281,15 +287,25 @@ const transformBody = (markdown, sourceRepoDir, source = sourceRepoDir) => {
                 rest = rest.slice(end + 3);
                 isInHtmlComment = false;
             } else {
-                const start = rest.indexOf('<!--');
+                const match = commentOpenPattern.exec(rest);
 
-                if (start === -1) {
+                if (match === null) {
                     return result + rest;
                 }
 
-                result += rest.slice(0, start);
-                rest = rest.slice(start + 4);
+                const end = match.index + match[0].length;
+
+                if (match[0] !== '<!--') {
+                    result += rest.slice(0, end);
+                    rest = rest.slice(end);
+                    continue;
+                }
+
+                result += rest.slice(0, match.index);
+                rest = rest.slice(end);
                 isInHtmlComment = true;
+                commentStartLine = lineNumber;
+                commentStartText = line.trim();
             }
         }
 
@@ -310,7 +326,7 @@ const transformBody = (markdown, sourceRepoDir, source = sourceRepoDir) => {
         selfCloses: (segment.replace(NON_MDX_SELF_CLOSE_PATTERN, '').match(/\/>/gu) ?? []).length,
     });
 
-    const lines = markdown.split('\n').map((line) => {
+    const lines = markdown.split('\n').map((line, lineIndex) => {
         // CommonMark: a fence is 3+ backticks or tildes; only a run of the same character,
         // at least as long and with nothing after it, closes it.
         const run = FENCE_PATTERN.exec(line);
@@ -333,8 +349,10 @@ const transformBody = (markdown, sourceRepoDir, source = sourceRepoDir) => {
         // that labels containing inline code, e.g. [`code`](url), are matched
         // correctly. Code spans are consumed by the combined pattern and left
         // unchanged; only complete link targets are rewritten.
-        const withLinks = stripComments(line).replace(linkTokenPattern, (match, codeSpan, label, target, title) =>
-            codeSpan ? match : `${label}(${rewriteTarget(target, sourceRepoDir)}${title ?? ''})`,
+        const withLinks = stripComments(line, lineIndex + 1).replace(
+            linkTokenPattern,
+            (match, codeSpan, label, target, title) =>
+                codeSpan ? match : `${label}(${rewriteTarget(target, sourceRepoDir)}${title ?? ''})`,
         );
 
         // Split on inline code spans (odd indices) so MDX escaping applies
@@ -400,6 +418,15 @@ const transformBody = (markdown, sourceRepoDir, source = sourceRepoDir) => {
 
         return rendered;
     });
+
+    // An unclosed comment would otherwise drop every later line of the page without a word.
+    if (isInHtmlComment) {
+        throw new Error(
+            `Unclosed HTML comment in ${source} (body line ${commentStartLine}: "${commentStartText}"): ` +
+                '"<!--" has no matching "-->". ' +
+                'Close it, or put a literal "<!--" in inline code.',
+        );
+    }
 
     // A miscounted tag silently switches escaping off (or on) for the rest of the page, so fail here.
     if (mdxDepth !== 0) {

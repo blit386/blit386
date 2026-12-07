@@ -164,6 +164,20 @@ describe('transformBody', () => {
         assert.ok(comments.length > 0);
     });
 
+    test('fails on an HTML comment still open at the end of the document, naming file, line and text (BT-891)', () => {
+        assert.throws(
+            () => transformBody('intro\n<!-- todo\n\nA paragraph.\n\n## Heading', 'docs', 'docs/page.md'),
+            /docs\/page\.md \(body line 2: "<!-- todo"\)/u,
+        );
+    });
+
+    test('keeps `<!--` inside an inline code span and the text after it (BT-891)', () => {
+        const input = 'Write `<!--` to open a comment.\nNext line kept?';
+        const { body, comments } = transformBody(input, 'docs');
+        assert.equal(body, input);
+        assert.deepEqual(comments, []);
+    });
+
     test('escapes braces in plain prose outside fenced blocks', () => {
         const { body } = transformBody('```\n{ safe }\n```\n\n{escaped}', 'docs');
         assert.ok(body.includes('{ safe }'));
