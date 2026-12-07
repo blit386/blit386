@@ -36,21 +36,24 @@ npm run dev
 </Tabs>
 
 In a terminal the scaffolder asks for the language, which AI coding assistants to set up, and whether to add GitHub
-Actions CI. Without an interactive terminal (an AI agent or CI) it takes the defaults: JavaScript, no assistant files,
-no CI. These flags go after the `--` with npm:
+Actions CI. Without an interactive terminal (an AI agent or CI) it takes the defaults: JavaScript, no CI, and assistant
+files for the coding agent it finds running the command (none under CI, and none for Antigravity or Zed, which set no
+marker, so name them with `--agent`). `--yes` in a real terminal takes the defaults with no assistant files. These flags
+go after the `--` with npm:
 
 | Flag | Effect |
 | --- | --- |
 | `--ts` | Use the TypeScript starter instead of JavaScript |
 | `--yes`, `-y` | Skip the prompts and take the defaults |
+| `--agent <names>` | Set up assistant files for these assistants (comma-separate several): `claude`, `cursor`, `antigravity`, `codex`, `copilot`, `gemini`, `opencode`, `zed` |
 | `--no-install` | Do not install dependencies (run `npm install` yourself before `npm run dev`) |
 | `--no-git` | Do not initialize a git repository |
 
 The generated project includes a playable starter, an `index.html`, a Vite config, and a kid-friendly `README.md`. See
 [create-blit386](https://github.com/blit386/blit386/tree/main/packages/create-blit386) for the scaffolder. Inside the
 project, `npx blit <command>` runs the project CLI from
-[`@blit386/kit`](https://github.com/blit386/blit386/tree/main/packages/kit): `run`, `play`, `doctor`, `upgrade`,
-`migrate`, `agents`, `clean`, and `help`.
+[`@blit386/kit`](https://github.com/blit386/blit386/tree/main/packages/kit): `run`, `play`, `bundle`, `doctor`,
+`upgrade`, `migrate`, `agents`, `clean`, and `help`.
 
 ## Manual install
 

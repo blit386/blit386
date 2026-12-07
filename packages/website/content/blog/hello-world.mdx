@@ -14,9 +14,9 @@ server, nothing to deploy but static files.
 
 ## What BLIT386 gives you
 
-A fixed 256-entry color palette and integer coordinates throughout. Sprites are loaded as `SpriteSheet` instances, fonts
-as `.btfont` bitmaps, and all draw calls go through the static `BT` namespace - `BT.drawSprite`, `BT.systemPrint`,
-`BT.drawRectFill`, and so on.
+An indexed color palette of up to 256 entries and integer coordinates throughout. Sprites are loaded as `SpriteSheet`
+instances, fonts as `.btfont` bitmaps, and all draw calls go through the static `BT` namespace - `BT.drawSprite`,
+`BT.systemPrint`, `BT.drawRectFill`, and so on.
 
 The dual-backend design means the same demo code runs on WebGPU hardware and on older or locked-down devices without any
 changes. The active backend is queryable at runtime via `BT.activeBackend`.
