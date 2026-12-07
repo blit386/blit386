@@ -331,8 +331,10 @@ description, rewrites intra-doc links to site paths (`/docs/...`) and everything
 against the monorepo root (`blob/main/packages/blit386/docs/...`), adds frontmatter (`title`, `description`, and
 `lastModified` from git, consumed by `docsPageLayout`; `lastModified` is always a UTC `+00:00` timestamp, because newer
 git prints `Z` for the same instant and the generator normalizes it, so the output does not depend on the local git
-version), and copies `packages/blit386/docs/_api-history.json` across. There is no `editUrl`: the site renders no edit
-link (see `docsPageLayout` in `press.config.tsx`).
+version), strips HTML comments (warning about any that look like real content, and failing the sync on a `<!--` with no
+`-->`, naming the file, the body line and its text; a literal `<!--` belongs in inline code), and copies
+`packages/blit386/docs/_api-history.json` across. There is no `editUrl`: the site renders no edit link (see
+`docsPageLayout` in `press.config.tsx`).
 
 MDX components: the generator passes PascalCase tags through verbatim and is MDX-aware, escaping stray braces in prose
 while leaving JSX expression props (`type={{ ... }}`, `items={[ ... ]}`) intact. Any component the engine docs use must
