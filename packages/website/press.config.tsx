@@ -51,6 +51,7 @@ import { InlineTOC } from 'fumadocs-ui/components/inline-toc';
 import { Step, Steps } from 'fumadocs-ui/components/steps';
 import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 import { TypeTable } from 'fumadocs-ui/components/type-table';
+import { DefaultNotFound } from 'fumadocs-ui/layouts/home/not-found';
 import { Popup, PopupContent, PopupTrigger } from 'fumadocs-twoslash/ui';
 import { blog, docs } from './.source/server';
 import { NEXT_CHANNEL } from './src/channel-vars.mjs';
@@ -624,4 +625,19 @@ export default defineConfig({
                 return docsPageLayout({ ...(lang !== undefined && { lang }), slugs, page });
             },
         }),
+
+        // The default not-found layout renders no head tags, so 404.html had no <title> (BT-911). React renders these
+        // from the RSC payload, so they survive hydration; the next channel's GLOBAL_HEAD already sets noindex.
+        notFound() {
+            const title = pageTitle('Page not found');
+
+            return (
+                <>
+                    <title>{title}</title>
+                    <meta property="og:title" content={title} />
+                    {!IS_NEXT_CHANNEL && <meta name="robots" content="noindex" />}
+                    <DefaultNotFound />
+                </>
+            );
+        },
     });
