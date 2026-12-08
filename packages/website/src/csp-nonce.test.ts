@@ -325,6 +325,15 @@ describe('cspNoncePlugin', () => {
             );
         });
 
+        it('keeps the query string on the 308 target', async () => {
+            const response = await wrap(redirect('/docs/api/audio?a=1'))(
+                new Request('https://blit386.dev/docs/api/audio/?a=1'),
+            );
+
+            expect(response.status).toBe(308);
+            expect(response.headers.get('location')).toBe('/docs/api/audio?a=1');
+        });
+
         it.each([
             ['a cross-origin target', 'https://example.com/docs/api/audio'],
             ['a different path', '/elsewhere'],
