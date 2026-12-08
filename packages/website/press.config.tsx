@@ -133,7 +133,7 @@ interface DocsPageData extends PageData {
 const rawLastModified = (page: { data: DocsPageData }): Date | undefined => {
     const value = page.data.lastModified as unknown as Date | string | undefined;
 
-    if (value === undefined) {
+    if (value === undefined || value === null || value === '') {
         return undefined;
     }
 
@@ -147,9 +147,11 @@ const FOLDER_TITLES: Record<string, string> = Object.fromEntries(
         .map(([path, meta]) => [folderUrlFromContentPath(path), meta.title]),
 );
 
-const FOLDER_INDEX_URLS: ReadonlySet<string> = new Set(
-    Object.keys(import.meta.glob('./content/**/index.mdx')).map(folderUrlFromContentPath),
-);
+/** Folders with a page of their own: an `index.mdx`, plus the blog listing, which `blogPlugin` serves with none. */
+const FOLDER_INDEX_URLS: ReadonlySet<string> = new Set([
+    '/blog',
+    ...Object.keys(import.meta.glob('./content/**/index.mdx')).map(folderUrlFromContentPath),
+]);
 
 interface DocsLayoutContext extends ConfigContext {
     page: Page<string | undefined, DocsPageData>;

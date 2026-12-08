@@ -2,11 +2,8 @@ import { getAuthor } from './data/authors';
 import { getPostDate } from './blog-post-date';
 import { pageTitle } from './page-title.mjs';
 
-/** A blog post lives under this prefix; the listing and tag pages are not posts and carry no date. */
+/** A blog post lives under this prefix; the listing and tag pages never reach `meta.page()`, so they are not posts here. */
 const BLOG_PREFIX = '/blog/';
-
-/** The blog listing is a page of its own (`blogPlugin`) with no `index.mdx` behind it. */
-const BLOG_INDEX_URL = '/blog';
 
 export interface PageJsonLdInput {
     siteName: string;
@@ -19,7 +16,7 @@ export interface PageJsonLdInput {
     /** Raw page data for the post date reader (`getPostDate`); only consulted on blog posts. */
     postData?: unknown;
 
-    /** Folder URL (`/docs/api`) to its `meta.json` title (`API`), see `folderUrlsFromGlob`. */
+    /** Folder URL (`/docs/api`) to its `meta.json` title (`API`), see `folderUrlFromContentPath`. */
     folderTitles: Readonly<Record<string, string>>;
 
     /** URLs of folder index pages; a folder without one has no page to link a breadcrumb to. */
@@ -42,7 +39,7 @@ function breadcrumbs({ siteName, baseUrl, page, folderTitles, folderIndexUrls }:
         const url = `/${segments.slice(0, i).join('/')}`;
         const name = folderTitles[url];
 
-        if (name && (folderIndexUrls.has(url) || url === BLOG_INDEX_URL)) trail.push({ name, url });
+        if (name && folderIndexUrls.has(url)) trail.push({ name, url });
     }
 
     trail.push({ name: page.data.title ?? segments.at(-1) ?? '', url: page.url });

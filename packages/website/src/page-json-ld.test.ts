@@ -13,7 +13,7 @@ function build(overrides: Partial<PageJsonLdInput> & Pick<PageJsonLdInput, 'page
         siteName: 'BLIT386',
         baseUrl: BASE,
         folderTitles: { '/docs': 'Documentation', '/docs/api': 'API', '/blog': 'Blog' },
-        folderIndexUrls: new Set(['/docs']),
+        folderIndexUrls: new Set(['/docs', '/blog']),
         ...overrides,
     });
 }
