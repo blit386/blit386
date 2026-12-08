@@ -250,12 +250,11 @@ query for hits per version.
 Every page's LCP element is a text paragraph, so its LCP is render delay: how long the HTML waits for the CSS while
 other early requests share the link (BT-901).
 
-- **Only DepartureMono is preloaded.** PragmataPro and both DegularText weights come from `fonts.vancura.dev` with a
-  `preconnect` but no `preload` (`GLOBAL_HEAD` in `press.config.tsx`). In the measured loads the first paint waited for
-  those preloads to land, and their 130 KB competed with the CSS. Body, bold and code text first paint in the fallback
-  font and swap (`font-display: swap` in `src/app.css`, which must stay). DepartureMono (headings, the homepage
-  headline) is self-hosted and 22 KB, and dropping its preload measured no gain. Do not add the remote preloads back
-  without measuring.
+- **The fonts stay preloaded.** `GLOBAL_HEAD` in `press.config.tsx` preloads PragmataPro and both DegularText weights
+  from `fonts.vancura.dev` (behind a `preconnect`) and the self-hosted DepartureMono. PR #1139 dropped the three remote
+  preloads: LCP improved (the table below), but body text then stayed in the fallback font for about 2 s instead of 0.5
+  s, a visible flash worst in the dark theme, so they went back (owner decision, 2026-12-08). Do not drop them again for
+  an LCP number alone. `font-display: swap` in `src/app.css` must stay.
 - **Modulepreloads load at low priority.** React emits one `<link rel="modulepreload">` per client chunk (19 per page,
   about 340 KB gzip), all High priority: `@vitejs/plugin-rsc` lowers only chunks outside the client entry's graph, every
   chunk here is inside it, and neither it nor Waku has an option. The last `postbuild` step,
@@ -280,12 +279,17 @@ no compression), 3 runs each, home / getting-started / api/palette:
 | Font preloads dropped | 3.93 / 3.85 / 4.00 s | 3.47 / 3.62 / 3.77 s | 1.71 / 1.74 / 1.90 s | 8.84 / 4.38 / 5.46 s |
 | Plus low-priority modulepreloads | 3.93 / 3.85 / 4.00 s | 1.21 / 1.36 / 1.51 s | 1.58 / 1.60 / 1.69 s | 8.81 / 5.32 / 5.89 s |
 
+The rows are cumulative, and the font row no longer ships. The current build (font preloads kept, modulepreloads low)
+was not measured on its own, so take the low-priority gain from the difference between the last two rows, not as the
+number the site has now.
+
 CLS stayed at 0 on home and getting-started; api/palette shows about 0.09 when DegularText swaps in, the same with and
 without the preloads under devtools throttling (0.09-0.13 in simulated runs, against 0-0.09 before). Preloading only
 DegularText Regular measured no gain. The simulation is deterministic, so cells repeated across rows are real repeats,
 not copies. The simulated figure is what PageSpeed Insights shows; it counts every request started before the first
-paint against LCP, so real throttled loads paint well before it. What the text looks like: on a throttled load it now
-appears 0.6-0.7 s sooner but stays in the fallback font for about 2 s instead of 0.5 s before DegularText swaps in.
+paint against LCP, so real throttled loads paint well before it. Without the font preloads text appeared 0.6-0.7 s
+sooner on a throttled load but stayed in the fallback font for about 2 s instead of 0.5 s, the flash that brought the
+preloads back.
 
 ## Test runners
 

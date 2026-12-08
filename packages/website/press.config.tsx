@@ -252,11 +252,7 @@ const homePageLayout = createHomeLayoutPage({ layout: HomeContainer });
 /**
  * Global head.
  *
- * Font preconnect and preload, analytics, and feed link injected into every page's <head>.
- *
- * Only the self-hosted heading font is preloaded. The fonts.vancura.dev fonts are not (BT-901): in measured loads the
- * first paint waited for those preloads, and their bytes competed with the CSS. The preconnect keeps their fetch short
- * once the CSS asks for them; `font-display: swap` covers the gap. See "First paint" in CLAUDE.md.
+ * Font preloads, analytics, and feed link injected into every page's <head>.
  */
 const GLOBAL_HEAD = (
     <>
@@ -266,6 +262,27 @@ const GLOBAL_HEAD = (
 
         <link rel="preconnect" href="https://fonts.vancura.dev" crossOrigin="" />
         <link rel="dns-prefetch" href="https://fonts.vancura.dev" />
+        <link
+            rel="preload"
+            href="https://fonts.vancura.dev/PragmataPro-R.woff2"
+            as="font"
+            type="font/woff2"
+            crossOrigin=""
+        />
+        <link
+            rel="preload"
+            href="https://fonts.vancura.dev/DegularText-Regular.woff2"
+            as="font"
+            type="font/woff2"
+            crossOrigin=""
+        />
+        <link
+            rel="preload"
+            href="https://fonts.vancura.dev/DegularText-Semibold.woff2"
+            as="font"
+            type="font/woff2"
+            crossOrigin=""
+        />
 
         <link rel="preload" href="/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossOrigin="" />
 
