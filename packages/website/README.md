@@ -107,6 +107,8 @@ Cloudflare Worker named `blit386` (custom domain `blit386.dev`); a plain push to
   so it stays under Cloudflare's size limit.
 - `dist/public/sitemap.xml`: `scripts/patch-sitemap.mjs` (also run by `postbuild`) removes the `noindex` `/blog/tags`
   pages from it and sets `/blog` to priority 0.7, since fumapress lists every router route at priority 1.
+- `dist/public/**/*.html`: `scripts/patch-modulepreload.mjs` (the last `postbuild` step) adds `fetchpriority="low"` to
+  every `<link rel="modulepreload">`, so a page's CSS loads ahead of its JavaScript.
 - The root `wrangler.jsonc` feeds the build: Waku copies its `name`, `compatibility_date`, and `compatibility_flags`
   into `dist/server/wrangler.json`, and writes a default copy if the file is missing. Its other keys match the patched
   deployed config (`scripts/__tests__/root-wrangler-parity.test.mjs`), so a bare `wrangler dev` after a build works. The
