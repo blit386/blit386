@@ -34,6 +34,7 @@ let unmount = () => {};
 const game = () => document.querySelector('iframe');
 const gameSrc = () => game()?.getAttribute('src') ?? null;
 const ring = () => document.querySelector('svg');
+const paused = () => document.querySelector('[data-paused]') !== null;
 
 const render = async () => {
     const root = createRoot(document.body.appendChild(document.createElement('div')));
@@ -68,11 +69,12 @@ describe('HomeStartClient game start', () => {
         vi.useRealTimers();
     });
 
-    it('renders the band with no game and no ring until load and idle', async () => {
+    it('renders the band with no game and a paused ring until load and idle', async () => {
         await render();
 
         expect(game()).toBeNull();
-        expect(ring()).toBeNull();
+        expect(ring()).not.toBeNull();
+        expect(paused()).toBe(true);
         expect(idle).not.toHaveBeenCalled();
 
         await act(async () => window.dispatchEvent(new Event('load')));
@@ -81,7 +83,7 @@ describe('HomeStartClient game start', () => {
 
         runIdle();
         expect(gameSrc()).toContain('/examples/first');
-        expect(ring()).not.toBeNull();
+        expect(paused()).toBe(false);
     });
 
     it('waits only for idle when the page had already loaded at hydration', async () => {

@@ -114,9 +114,9 @@ interface HomeStartClientProps {
  * Rolling needs no timer: the ring's CSS animation is the clock, and pausing it (hover, keyboard focus, focus in the
  * game or the idea field) or `prefers-reduced-motion` (no animation at all) stops the advance with it.
  *
- * The game (and the ring with it) starts only after `load` and an idle moment; until then the band holds an empty box
- * the game's size on its fill color, not an iframe without `src`, which would take focus and be announced as an empty
- * game.
+ * The game starts only after `load` and an idle moment. Until then the ring is shown but paused (so the strip does not
+ * shift when it starts), and the band holds an empty box the game's size on its fill color, not an iframe without
+ * `src`, which would take focus and be announced as an empty game.
  *
  * shortcut: the next game is not preloaded before its turn; add a hidden second iframe if the swap feels slow.
  */
@@ -165,7 +165,7 @@ export function HomeStartClient({ examples, origin, children }: HomeStartClientP
         <HomeStartContext.Provider value={{ example, idea, touched, ideaFocused, setIdea, setIdeaFocused }}>
             <div className={styles.start} data-full-bleed="">
                 {example && (
-                    <div className={styles.showcase} data-paused={ideaFocused || gameFocused || undefined}>
+                    <div className={styles.showcase} data-paused={!started || ideaFocused || gameFocused || undefined}>
                         {/* On the band, not the iframe: the iframe can appear (start, swap) under a pointer that
                             never crosses its edge. */}
                         <div
@@ -196,7 +196,7 @@ export function HomeStartClient({ examples, origin, children }: HomeStartClientP
                         </div>
 
                         <div className={styles.strip}>
-                            {started && several && !touched && <Ring key={index} onDone={() => go(1)} />}
+                            {several && !touched && <Ring key={index} onDone={() => go(1)} />}
 
                             <p className={styles.caption}>
                                 <strong>{example.name}</strong> - {example.caption}

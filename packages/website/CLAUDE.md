@@ -199,17 +199,18 @@ rendered by React, not patched into the built HTML, so the live tab keeps it aft
   and the shared idea state. The countdown ring's 20 s CSS animation is the rolling clock: hover, keyboard focus, focus
   in the game (a window `blur` listener, plus whether the pointer is over the game, since Firefox reports `<body>` as
   active during that blur: CSS cannot see focus inside a cross-origin iframe) and the idea field pause it, typing an
-  idea stops it for the visit, and `prefers-reduced-motion` removes it. The game itself (and the ring with it) starts
-  only after `load` (or 5 s after hydration, if a stalled image or script holds `load` back) and an idle moment
-  (`requestIdleCallback`, 2 s timeout, a zero `setTimeout` where it is missing). Until then the band holds an empty box
-  the game's size showing the fill color, not an iframe without `src`, which would take keyboard focus and be announced
-  as an empty game. On a phone that runs the cross-origin iframe on this page's main thread, the engine boot is a ~420
-  ms long task in mobile Lighthouse, and this keeps it out of parsing and hydration (BT-903,
-  `src/home-start-client.test.ts`). An earlier start (idle after hydration, not waiting for `load`) was measured and
-  dropped: the iframe then delays `load` itself and TBT rose. Lighthouse only sees the game's cost with site isolation
-  off (`--disable-site-isolation-trials --disable-features=IsolateOrigins,site-per-process` in `--chrome-flags`);
-  default headless Chrome runs the iframe in its own process. The server HTML has no game, so a visitor without
-  JavaScript sees only the fill color.
+  idea stops it for the visit, and `prefers-reduced-motion` removes it. The game itself starts only after `load` (or 5 s
+  after hydration, if a stalled image or script holds `load` back) and an idle moment (`requestIdleCallback`, 2 s
+  timeout, a zero `setTimeout` where it is missing). Until then the ring is shown but paused (through `data-paused`, so
+  the strip does not shift when it starts) and the band holds an empty box the game's size showing the fill color, not
+  an iframe without `src`, which would take keyboard focus and be announced as an empty game. On a phone that runs the
+  cross-origin iframe on this page's main thread, the engine boot is a ~420 ms long task in mobile Lighthouse, and this
+  keeps it out of parsing and hydration (BT-903, `src/home-start-client.test.ts`). An earlier start (idle after
+  hydration, not waiting for `load`) was measured and dropped: the iframe then delays `load` itself and TBT rose.
+  Lighthouse only sees the game's cost with site isolation off
+  (`--disable-site-isolation-trials --disable-features=IsolateOrigins,site-per-process` in `--chrome-flags`); default
+  headless Chrome runs the iframe in its own process. The server HTML has no game, so a visitor without JavaScript sees
+  only the fill color.
 - **Example games are data.** Each is `packages/demos/public/examples/<slug>.html` (the chat app's file, unedited) plus
   `<slug>.json` (name, idea, app, plan, model, date, prompt version, prompt commit, fill color). The `placeholder-*`
   examples exist only to test the band on the next channel: the two production deploy jobs (`deploy.yml`) fail while one
