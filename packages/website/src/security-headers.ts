@@ -7,6 +7,9 @@
  * these values - it cannot import - and `src/csp.test.ts` fails if the two drift apart.
  */
 export const SECURITY_HEADERS = {
+    // One year, no includeSubDomains or preload: demos. and next. are not yet confirmed https-only, and
+    // both directives are hard to undo. Add them once they are (BT-895).
+    'Strict-Transport-Security': 'max-age=31536000',
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Permissions-Policy':

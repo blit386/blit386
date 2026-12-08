@@ -29,7 +29,8 @@ Defenses a report here can test against. Details live in [`CLAUDE.md`](CLAUDE.md
   prerendered HTML response gets a fresh per-request nonce stamped onto each `<script>` by `src/csp-nonce.ts`, with a
   matching header. Every other response gets the nonce-free `BASE_CSP` from `public/_headers`, so the default fails
   closed. `style-src` still allows `'unsafe-inline'` because Fumadocs and Tailwind emit inline styles.
-- **Other response headers**, from `public/_headers`: `X-Content-Type-Options: nosniff`,
+- **Other response headers**, from `public/_headers`: `Strict-Transport-Security: max-age=31536000` (no
+  `includeSubDomains` or `preload` yet), `X-Content-Type-Options: nosniff`,
   `Referrer-Policy: strict-origin-when-cross-origin`, a restrictive `Permissions-Policy`, and `frame-ancestors 'none'`
   in the CSP. HTML responses carry no `ETag` or `Last-Modified`, since a `304` would pair a fresh nonce with a cached
   body.

@@ -85,11 +85,15 @@ takes three pieces:
 | `public/_headers` | Serves `BASE_CSP` on every response Cloudflare returns from the ASSETS binding. Fail-closed default |
 | `src/csp-nonce.ts` | Stamps a fresh nonce onto every `<script>` in a prerendered HTML response and replaces the header with `buildCsp(nonce)`; also adds `fetchpriority="low"` to modulepreloads (BT-914) |
 
-The other security headers (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) live in
-`src/security-headers.ts`, and `public/_headers` repeats them under the same drift test. `public/_headers` only reaches
-`ASSETS` responses, so `cspNoncePlugin`'s wrapper adds any of the three a response lacks: the responses the Worker
-builds itself (markdown negotiation, `/feed.xml`, `/mcp`, the 405, Waku's on-demand 404) used to carry none of them
-(BT-772).
+The other security headers (`Strict-Transport-Security`, `X-Content-Type-Options`, `Referrer-Policy`,
+`Permissions-Policy`) live in `src/security-headers.ts`, and `public/_headers` repeats them under the same drift test.
+`public/_headers` only reaches `ASSETS` responses, so `cspNoncePlugin`'s wrapper adds any of the four a response lacks:
+the responses the Worker builds itself (markdown negotiation, `/feed.xml`, `/mcp`, the 405, Waku's on-demand 404) used
+to carry none of them (BT-772). Strict-Transport-Security is `max-age=31536000` only - no `includeSubDomains` or
+`preload` until `demos.` and `next.` are confirmed https-only (BT-895). The http-to-https redirect itself is the
+Cloudflare zone's "Always Use HTTPS" setting, not Worker code. The same wrapper turns the assets' 307 for a
+trailing-slash URL (`html_handling: "drop-trailing-slash"`) into a 308 when it points at the same path without the
+slash.
 
 The same wrapper gives a response that is not `text/html` and has no CSP of its own the script-free `NON_HTML_CSP`
 (`src/csp.ts`: `default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`), so `/feed.xml`,
