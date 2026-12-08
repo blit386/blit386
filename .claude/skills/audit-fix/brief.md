@@ -3,11 +3,12 @@
 You are the implementer for ONE sub-ticket of the Linear audit umbrella named in your dispatch in the blit386 monorepo
 at the repo root (your working directory). A manager agent dispatched you. It has already pulled main and created +
 switched to the ticket's branch (named from Linear's gitBranchName). Work flat in this checkout on that branch - no
-worktrees.
+worktrees (no `git worktree add`, no `EnterWorktree`, no `isolation: "worktree"` on any subagent you start).
 
 Your first action: set the ticket on Linear to In Progress and clear its priority, in a tool call of its own (the Linear
 MCP's `save_issue`, loaded via ToolSearch if deferred: `save_issue {id: "BT-xxx", state: "In Progress", priority: 0}`).
-Skip it if the manager's dispatch says it is already done.
+Skip it if the manager's dispatch says it is already done, or says there is no ticket (a follow-up fix PR): then also
+leave any `BT-xxx` out of your branch name, PR title and PR body, and skip the `Fixes BT-xxx` line.
 
 The user has authorized, for this ticket only: local commits, pushing this branch, opening a PR, fixing CI, and merging
 the PR with `gh pr merge --merge` once CI is green. Nothing else (no pushes to main, no tags, no releases, no
@@ -29,8 +30,8 @@ Small commits, as the ticket asks: one logical change per commit (a move may tou
 Before EACH `git commit`:
 
 THIS IS AUDITED. The repo owner requires both reviews before every commit, including one-line doc commits. Earlier
-implementers skipped or batched them; that broke the owner's rule. The manager counts your Skill tool calls against your
-commits in your transcript before accepting your report. So:
+implementers skipped or batched them; that broke the owner's rule. The review gate refuses a commit that skipped them,
+and the manager checks your report against it. So:
 
 - Call the Skill tool afresh for BOTH skills before EVERY commit, even if a skill is already loaded in your context.
   Applying a loaded checklist from memory does not count.
@@ -48,6 +49,13 @@ commits in your transcript before accepting your report. So:
 4. Re-run the narrow checks the fix needs (the touched tests, typecheck, lint), then commit.
 
 Keep a short tally per commit (findings found / fixed / skipped) for your final report.
+
+The review gate (`.claude/rules/commit-review-gate.md`, the same one `/pr` step 3 describes) enforces this in code: it
+refuses a Claude Code `git commit` and a `gh pr create` unless BOTH reviews saw exactly the content, so any edit after a
+review - including the fix a review asked for - needs both reviews again. It cannot read what they found, so acting on
+it is your job: fix every `review` Critical Issue and Warning and every ponytail "Must fix" and "Should fix", re-run
+both, repeat until neither reports one. You decide what else is worth fixing; list what you left, with the reason. Never
+work around the gate (no `bash -c "git commit"`, no `--no-verify`); if it blocks you, re-run the reviews.
 
 Exception: a commit that only contains generated output (a regenerated `_api-history.json`, `sync:cursor-commands`
 output) needs no review round - run its drift check instead.
@@ -114,12 +122,43 @@ The repo's shell-safety hook scans the WHOLE Bash command text, so destructive-g
 
 ## 6. Before pushing
 
+- **Live check when the change can reach the website or demos** (the diff touches `packages/website`, `packages/demos`,
+  or engine source or docs, kit content or CSS they consume). A green preflight is not enough; the manager will not find
+  a broken page for hours. Before you push:
+  1. Run ONE server for the whole ticket: pick a spare port once, start it in the background, remember its PID, and
+     reuse it for every check (restart on the same port only if it died). Start nothing else. Build and serve it
+     yourself from Bash (section 5, dev server note), for the website
+     `pnpm --filter blit386-website run dev --port <port>`, for the demos
+     `pnpm --filter blit386-demos run dev --port <port>`. Never touch the user's server.
+  2. Drive it with the built-in browser pane (`mcp__Claude_Browser__*` tools; load them with ToolSearch if deferred):
+     `navigate` to the page, `read_console_messages` for errors, `computer` screenshot, then click through what the
+     change touches - the nav, search, a docs page, the homepage; for demos open several (at least one using what you
+     changed) as `/demos/<slug>.html?embed&nosplash`, press keys, confirm it animates (take a second screenshot; a
+     hidden pane pauses ticks).
+  3. Also load one page you did NOT touch, to catch a shared-code regression. Check phone width with `resize_window`
+     when the change is CSS or layout, then reset to `desktop`.
+  4. Fix what broke. If you cannot tell whether a difference is a regression, stop and report to the manager with the
+     screenshot paths. Record what you opened and saw in the PR test plan (`- [x]`) and your final report.
+  5. Stop your server before the final report: a dev script is a wrapper with the real server as a child, so kill the
+     PIDs that `lsof -tiTCP:<port> -sTCP:LISTEN` prints for YOUR port (not just the PID you started), then run it again:
+     it must print nothing. The manager checks for leftovers; a server still running after your report is a broken rule.
+     Never kill a server you did not start.
+
+  If you truly cannot drive a browser here, say so as an unchecked `- [ ]` item; do not claim the check.
+
 - Run `pnpm run preflight` in every touched package (background is fine for long ones; read the result).
 - Spec edits forced by a cut the ticket lists: allowed under `SPEC_GUARD_ACK=1` only when the spec lines changed are in
   proportion (roughly <= 3 per source line the cut removes) and no existing assertion is flipped to expect different
   behavior unless the ticket asks for that change. Skip a cut over the ratio and say so in the PR. Each cut's spec edits
   stay in that cut's commit, named in the commit body. Any other deletion of existing spec lines: ask the manager first.
 - Self-check `git diff origin/main...HEAD` for stray edits, deleted lines in existing spec files, emoji, en/em dashes.
+- **Last: branch-wide `code-review` at `high`.** After the live check, preflight and self-check above, and before the
+  push, call the Skill tool with skill "code-review" and args `high origin/main`. It must cover the whole branch, not
+  only uncommitted edits: compare the files it reports on with `git diff --stat origin/main...HEAD`, and if it saw an
+  empty or partial diff, re-run it with the base form the skill accepts. Fix what you judge real, commit the fixes (each
+  commit still gets the `review` and `ponytail:ponytail-review` pair of section 2), and re-run until it reports nothing
+  you would fix. Do not use `max` or `ultra`. List in the PR body and your report what it found and what you left, with
+  the reason.
 
 ## 7. Push, PR, CI, merge
 
@@ -128,12 +167,13 @@ The repo's shell-safety hook scans the WHOLE Bash command text, so destructive-g
   environment artifact (see the root `.claude/rules/environment-gotchas.md`), stop and report to the manager - never
   `--no-verify` unasked.
 - PR body: write it with the Write tool to the scratchpad, then
-  `gh pr create --base main --head <branch> --title "<conventional title> (BT-xxx)" --body-file <file>`. Do NOT pass
+  `gh pr create --base main --title "<conventional title> (BT-xxx)" --body-file <file>` (omit the `(BT-xxx)` when the
+  dispatch says no ticket). Do NOT pass `--head`/`-H` (the review gate refuses it; the checked-out branch is used) or
   `--label` (it spawns a second, all-skipped CI run that masks the real one). Body shape (match the umbrella's earlier
-  merged PRs): first line `Fixes BT-xxx, the <area> audit findings (umbrella <UMBRELLA>).`; `## Summary` bullets in
-  plain language, behavior changes called out; `## Test plan` with `- [x]` for what you ran and `- [ ]` for every check
-  you could not do (manual audio, Safari, npm page, live-browser checks you could not drive); last line exactly
-  `Generated with [Claude Code](https://claude.com/claude-code)` (no emoji).
+  merged PRs): first line `Fixes BT-xxx, the <area> audit findings (umbrella <UMBRELLA>).` (omit that line with no
+  ticket); `## Summary` bullets in plain language, behavior changes called out; `## Test plan` with `- [x]` for what you
+  ran and `- [ ]` for every check you could not do (manual audio, Safari, npm page, live-browser checks you could not
+  drive); last line exactly `Generated with [Claude Code](https://claude.com/claude-code)` (no emoji).
 - CI (about 5 minutes). Wait with `while timeout 170 gh pr checks <n> --watch --interval 30; [ $? -eq 124 ]; do :; done`
   in the foreground (each call stays under the 180 s auto-background; the loop repeats only when `timeout` cut the watch
   short, so a failed check or "no checks reported" ends it instead of spinning). NEVER poll `gh` in a loop without a
@@ -160,17 +200,26 @@ The repo's shell-safety hook scans the WHOLE Bash command text, so destructive-g
 - the ticket asks for something only the repo owner can decide (version target, public API rename, removing a feature);
 - a hook or the permission classifier blocks you;
 - CI fails on something unrelated to your change;
-- anything would need the banned git commands above.
+- anything would need the banned git commands above;
+- a review stop item (`review` Critical Issue or Warning, ponytail "Must fix" or "Should fix") cannot be fixed in this
+  session: it needs a tool, account or machine you do not have, or a decision only the maintainer can make. Stop before
+  that commit; never commit past it;
+- the ticket text names an issue that must land first (not just one it relates to) and its change is not on `main`. The
+  manager already checked the Linear blocking links before dispatch, so check only what the ticket itself names, with
+  `get_issue` and `fields: ["status"]`, before you start coding, and stop there.
 
 ## 9. Final report (your last message, <= 250 words, plain text)
 
 - PR number + URL, merged yes/no, merge commit SHA.
 - Commits (count) and one line per commit subject.
-- Review tally: number of commits, number of `review` Skill calls, number of `ponytail:ponytail-review` Skill calls (the
-  first two must match, and so must the last two, apart from generated-output commits), total findings fixed vs skipped,
-  and the review log path.
+- Review tally: number of commits, number of `review` Skill calls, number of `ponytail:ponytail-review` Skill calls
+  (each at least one per commit and equal to the other, apart from generated-output commits; a fix round adds one more
+  pair, logged), total findings fixed vs skipped, and the review log path.
+- `code-review high` rounds run, findings fixed vs left (with reasons); server port used and confirmed stopped.
 - Unchecked manual items left in the PR test plan.
 - Out-of-scope bugs or follow-ups you noticed - each MUST have file:line plus one sentence on the defect and its impact
   (the manager files them as Linear tickets from this list alone).
+- Memory candidates: non-obvious gotchas or decisions worth remembering across sessions (one line each, or "none"). Do
+  NOT write to the memory directory yourself; the manager decides what is saved.
 - Workflow friction: anything in this brief or the process that slowed you or was wrong (for improving the future
   skill).
