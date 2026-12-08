@@ -522,7 +522,9 @@ occurrence. The `BT` hover was the outlier: 37 lines, about 17 KiB of payload, o
 Shiki's own `defaultHoverInfoProcessor` (hence the direct `@shikijs/twoslash` devDependency) and then cuts any type over
 `HOVER_MAX_LINES` (12) lines to its first 12 plus a `// ... N more lines, truncated` line. A type only one line over is
 left whole. JSDoc and tags below the type are untouched, and the hover token count does not change. Only `BT` hits the
-cap today (358 hovers site-wide; the next longest type is 13 lines).
+cap today (358 hovers site-wide; the next longest type is 13 lines). A `// ^?` callout goes through the same hook, so it
+is capped too (no doc uses one today). The cap's cleanup must match the renderer's, so `renovate.json` groups
+`@shikijs/twoslash` with `fumadocs-twoslash`; bump them together.
 
 Measured on one build before and after (BT-902, 2026-12-08, uncompressed HTML / gzip):
 

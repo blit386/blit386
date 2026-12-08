@@ -44,6 +44,11 @@
       "groupName": "fumapress waku react"
     },
     {
+      "description": "The website's Twoslash hover cap imports @shikijs/twoslash's defaultHoverInfoProcessor directly, so it must stay on the copy fumadocs-twoslash renders with (BT-902). See packages/website/CLAUDE.md, Twoslash, Hover size",
+      "matchPackageNames": ["fumadocs-twoslash", "@shikijs/twoslash"],
+      "groupName": "twoslash"
+    },
+    {
       "description": "Tailwind CSS",
       "matchPackageNames": ["tailwindcss", "@tailwindcss/vite"],
       "groupName": "tailwind"
