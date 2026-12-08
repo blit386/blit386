@@ -69,6 +69,7 @@ read state through `javascript_tool`.
 - Foreground only (timeout up to 600000 ms), then read the hook output and `git log -1 --format=%B`.
 - Exact shape (the session's attribution overrides your harness default - do not substitute another model name):
   `git commit -s -m "<type>(<scope>): <lowercase subject, no period, header <= 100 chars>" -m "<body wrapped at 72>" -m "<the Co-Authored-By trailer the manager gives in the dispatch>"`
+- commitlint rejects a body line over 100 characters: wrap the body at 72 before the first try.
 - Types: feat, fix, refactor, docs, test, chore, perf, ci. Scopes: see the package's CLAUDE.md and `git log`.
 - Commits are GPG-signed by the user's global config. Never turn signing off (no `-c` override of the signing setting,
   no `--no-gpg-sign`); main requires verified signatures.
@@ -197,6 +198,10 @@ The repo's shell-safety hook scans the WHOLE Bash command text, so destructive-g
 ## 8. Stop and report to the manager instead of guessing when
 
 - the ticket's claim does not match the code and the fix would need a design decision the ticket leaves open;
+- the ticket's claim is false on `main`, or the bug does not reproduce, and you find no real defect nearby: make no
+  commit and open no PR, leave Linear at In Progress, and report the evidence (commands, counts, SHA). The manager
+  decides whether to cancel the ticket. If you do find a real defect behind the false claim, fix that one as usual
+  (BT-914: the static page was fine, the Worker-rendered one was not);
 - the ticket asks for something only the repo owner can decide (version target, public API rename, removing a feature);
 - a hook or the permission classifier blocks you;
 - CI fails on something unrelated to your change;
