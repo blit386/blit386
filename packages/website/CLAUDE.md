@@ -244,6 +244,26 @@ jsDelivr downloads stand in for chat-made games actually running (they load the 
 (`.hits.dates` has them per day); add `?period=week` (or `day`, `year`) for another window, and `/versions` before the
 query for hits per version.
 
+## First paint
+
+Every page's LCP element is a text paragraph, so its LCP is render delay: how long the HTML waits for the CSS while
+other early requests share the link (BT-901).
+
+- **Only DepartureMono is preloaded.** PragmataPro and both DegularText weights come from `fonts.vancura.dev` with a
+  `preconnect` but no `preload` (`GLOBAL_HEAD` in `press.config.tsx`). In the measured loads the first paint waited for
+  those preloads to land, and their 130 KB competed with the CSS. Body, bold and code text first paint in the fallback
+  font and swap (`font-display: swap` in `src/app.css`, which must stay). On a throttled load that fallback now shows
+  for about 1.6-1.8 s instead of 0.5 s, while the text itself appears about 0.4 s sooner. DepartureMono (headings, the
+  homepage headline) is self-hosted and 22 KB, and dropping its preload measured no gain. Do not add the remote preloads
+  back without measuring.
+
+Measured on 2026-12-08 with mobile Lighthouse 12 against a local production build behind a gzip proxy (wrangler serves
+no compression), 3 runs each, home / getting-started / api/palette: dropping the three remote preloads took simulated
+LCP from 4.22 / 4.50 / 4.78 s to 3.93 / 3.85 / 4.00 s, and LCP under real (devtools) throttling from 2.04 / 2.14 / 2.38
+s to 1.71 / 1.74 / 1.90 s. Preloading only DegularText Regular measured no gain. The simulated figure is what PageSpeed
+Insights shows; it counts every request started before the first paint against LCP, so real throttled loads paint well
+before it.
+
 ## Test runners
 
 Two, deliberately, matching the split `packages/blit386` already runs:
