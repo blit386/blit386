@@ -170,9 +170,9 @@ export function HomeStartClient({ examples, origin, children }: HomeStartClientP
                                     onPointerLeave={() => {
                                         pointerOnGame.current = false;
                                     }}
-                                    // Same sandbox as `DemoEmbed`. The game stays in its own demos.blit386.dev origin, so
-                                    // it cannot reach this page; with an opaque origin (no `allow-same-origin`) the game
-                                    // never rendered in testing.
+                                    // Same sandbox as `DemoEmbed`. The game stays in its own demos.blit386.dev origin,
+                                    // so it cannot reach this page; with an opaque origin (no `allow-same-origin`) the
+                                    // game never rendered in testing.
                                     sandbox="allow-scripts allow-same-origin"
                                 />
                             ) : (

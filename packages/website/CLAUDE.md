@@ -249,7 +249,7 @@ Two, deliberately, matching the split `packages/blit386` already runs:
 | Suite | Runner | Script | Covers |
 | --- | --- | --- | --- |
 | `scripts/__tests__/*.test.mjs` | `node --test` | `test:scripts` | The build and sync scripts |
-| `src/**/*.test.ts` | Vitest | `test:unit` | The `ServerPlugin`s that run in the deployed Worker, the `src/data/` modules with logic (including the browser-side `prompt-copy.ts`), plus `public/webmcp.js`, the left menu's folder rules (`src/folder-scope.ts`, on `happy-dom`), and the build-time search index round trip through fumadocs' browser client (`src/search-index.ts`, on `happy-dom`), and when the homepage band starts its game (`src/home-start-client.test.ts`, on `happy-dom`) |
+| `src/**/*.test.ts` | Vitest | `test:unit` | The `ServerPlugin`s that run in the deployed Worker, the `src/data/` modules with logic (including the browser-side `prompt-copy.ts`), plus `public/webmcp.js`, the left menu's folder rules (`src/folder-scope.ts`, on `happy-dom`), the build-time search index round trip through fumadocs' browser client (`src/search-index.ts`, on `happy-dom`), and when the homepage band starts its game (`src/home-start-client.test.ts`, on `happy-dom`) |
 
 `pnpm run test` runs both, the second with coverage; `preflight` and the `quality-website` CI job call it, so neither
 needs its own wiring. The `scripts/**` suite stays on `node --test` because it is `node:assert` throughout, it finishes
