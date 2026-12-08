@@ -9,6 +9,51 @@ import styles from './home-start.module.css';
 const exampleSrc = (origin: string, slug: string) =>
     import.meta.env.DEV ? `http://localhost:5173/examples/${slug}.html` : `${origin}/examples/${slug}`;
 
+/** The longest the game waits for an idle moment after `load`. */
+const GAME_START_TIMEOUT_MS = 2000;
+
+/** The longest the game waits for `load` itself, which a stalled image or script could otherwise hold back for good. */
+const LOAD_WAIT_MS = 5000;
+
+/**
+ * Calls `start` once the page has loaded (or {@link LOAD_WAIT_MS} has passed) and the main thread is idle, so the
+ * game's engine boot (a long task on a phone that runs the cross-origin iframe on this page's thread) misses parsing
+ * and hydration. Returns the cleanup.
+ */
+function whenLoadedAndIdle(start: () => void): () => void {
+    let deadline: number | undefined;
+    let cancel = () => {};
+
+    const onLoad = () => {
+        window.removeEventListener('load', onLoad);
+        window.clearTimeout(deadline);
+
+        // Safari has no `requestIdleCallback`.
+        if (typeof window.requestIdleCallback === 'function') {
+            const id = window.requestIdleCallback(start, { timeout: GAME_START_TIMEOUT_MS });
+
+            cancel = () => window.cancelIdleCallback(id);
+        } else {
+            const id = window.setTimeout(start, 0);
+
+            cancel = () => window.clearTimeout(id);
+        }
+    };
+
+    if (document.readyState === 'complete') {
+        onLoad();
+    } else {
+        window.addEventListener('load', onLoad);
+        deadline = window.setTimeout(onLoad, LOAD_WAIT_MS);
+    }
+
+    return () => {
+        window.removeEventListener('load', onLoad);
+        window.clearTimeout(deadline);
+        cancel();
+    };
+}
+
 /** The exact prompt text a run used, at the commit its metadata records. */
 const promptAtCommitUrl = (commit: string) =>
     `https://github.com/blit386/blit386/blob/${commit}/packages/website/public/prompt.txt`;
@@ -69,6 +114,10 @@ interface HomeStartClientProps {
  * Rolling needs no timer: the ring's CSS animation is the clock, and pausing it (hover, keyboard focus, focus in the
  * game or the idea field) or `prefers-reduced-motion` (no animation at all) stops the advance with it.
  *
+ * The game starts only after `load` and an idle moment. Until then the ring is shown but paused (so the strip does not
+ * shift when it starts), and the band holds an empty box the game's size on its fill color, not an iframe without
+ * `src`, which would take focus and be announced as an empty game.
+ *
  * shortcut: the next game is not preloaded before its turn; add a hidden second iframe if the swap feels slow.
  */
 export function HomeStartClient({ examples, origin, children }: HomeStartClientProps) {
@@ -79,6 +128,9 @@ export function HomeStartClient({ examples, origin, children }: HomeStartClientP
     const [gameFocused, setGameFocused] = useState(false);
     const gameRef = useRef<HTMLIFrameElement>(null);
     const pointerOnGame = useRef(false);
+    const [started, setStarted] = useState(false);
+
+    useEffect(() => whenLoadedAndIdle(() => setStarted(true)), []);
 
     // A visitor playing the game must not have it swapped away. Focus inside a cross-origin iframe does not match
     // `:focus` or `:focus-within` in this page, so CSS cannot see it; the window losing focus to the iframe can.
@@ -113,25 +165,34 @@ export function HomeStartClient({ examples, origin, children }: HomeStartClientP
         <HomeStartContext.Provider value={{ example, idea, touched, ideaFocused, setIdea, setIdeaFocused }}>
             <div className={styles.start} data-full-bleed="">
                 {example && (
-                    <div className={styles.showcase} data-paused={ideaFocused || gameFocused || undefined}>
-                        <div className={styles.band} style={{ backgroundColor: example.fill }}>
-                            <iframe
-                                key={example.slug}
-                                ref={gameRef}
-                                src={exampleSrc(origin, example.slug)}
-                                title={`${example.name}, an example game`}
-                                className={styles.game}
-                                onPointerEnter={() => {
-                                    pointerOnGame.current = true;
-                                }}
-                                onPointerLeave={() => {
-                                    pointerOnGame.current = false;
-                                }}
-                                // Same sandbox as `DemoEmbed`. The game stays in its own demos.blit386.dev origin, so
-                                // it cannot reach this page; with an opaque origin (no `allow-same-origin`) the game
-                                // never rendered in testing.
-                                sandbox="allow-scripts allow-same-origin"
-                            />
+                    <div className={styles.showcase} data-paused={!started || ideaFocused || gameFocused || undefined}>
+                        {/* On the band, not the iframe: the iframe can appear (start, swap) under a pointer that
+                            never crosses its edge. */}
+                        <div
+                            className={styles.band}
+                            style={{ backgroundColor: example.fill }}
+                            onPointerEnter={() => {
+                                pointerOnGame.current = true;
+                            }}
+                            onPointerLeave={() => {
+                                pointerOnGame.current = false;
+                            }}
+                        >
+                            {started ? (
+                                <iframe
+                                    key={example.slug}
+                                    ref={gameRef}
+                                    src={exampleSrc(origin, example.slug)}
+                                    title={`${example.name}, an example game`}
+                                    className={styles.game}
+                                    // Same sandbox as `DemoEmbed`. The game stays in its own demos.blit386.dev origin,
+                                    // so it cannot reach this page; with an opaque origin (no `allow-same-origin`) the
+                                    // game never rendered in testing.
+                                    sandbox="allow-scripts allow-same-origin"
+                                />
+                            ) : (
+                                <div className={styles.game} />
+                            )}
                         </div>
 
                         <div className={styles.strip}>

@@ -141,7 +141,9 @@ tall), so a responsive-display game (blit386 1.10.0+, BT-864) fills it and resiz
 (320x240, from the pinned 1.9.2 prompt) is centered by its own page on that page's background; the host cannot read that
 color from inside the cross-origin iframe, so the example's stored fill color only paints the band until the game's page
 loads. The earlier plan - a fixed whole-number scale with the rest of the band filled in the stored color - is gone with
-the fixed iframe size.
+the fixed iframe size. The game starts only after the page's `load` event and an idle moment, so its engine boot stays
+out of the page load (BT-903); the band shows the stored fill color until then, and the countdown ring starts with the
+game.
 
 ### 4.3 Headline, prompt box and button
 
