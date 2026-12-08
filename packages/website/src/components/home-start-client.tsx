@@ -9,6 +9,41 @@ import styles from './home-start.module.css';
 const exampleSrc = (origin: string, slug: string) =>
     import.meta.env.DEV ? `http://localhost:5173/examples/${slug}.html` : `${origin}/examples/${slug}`;
 
+/** The longest the game waits for an idle moment after `load`. */
+const GAME_START_TIMEOUT_MS = 2000;
+
+/**
+ * Calls `start` once the page has loaded and the main thread is idle, so the game's engine boot (a long task on a phone
+ * that runs the cross-origin iframe on this page's thread) misses parsing and hydration. Returns the cleanup.
+ */
+function whenLoadedAndIdle(start: () => void): () => void {
+    let cancel = () => {};
+
+    const onLoad = () => {
+        // Safari has no `requestIdleCallback`.
+        if (typeof window.requestIdleCallback === 'function') {
+            const id = window.requestIdleCallback(start, { timeout: GAME_START_TIMEOUT_MS });
+
+            cancel = () => window.cancelIdleCallback(id);
+        } else {
+            const id = window.setTimeout(start, 0);
+
+            cancel = () => window.clearTimeout(id);
+        }
+    };
+
+    if (document.readyState === 'complete') {
+        onLoad();
+    } else {
+        window.addEventListener('load', onLoad, { once: true });
+    }
+
+    return () => {
+        window.removeEventListener('load', onLoad);
+        cancel();
+    };
+}
+
 /** The exact prompt text a run used, at the commit its metadata records. */
 const promptAtCommitUrl = (commit: string) =>
     `https://github.com/blit386/blit386/blob/${commit}/packages/website/public/prompt.txt`;
@@ -69,6 +104,9 @@ interface HomeStartClientProps {
  * Rolling needs no timer: the ring's CSS animation is the clock, and pausing it (hover, keyboard focus, focus in the
  * game or the idea field) or `prefers-reduced-motion` (no animation at all) stops the advance with it.
  *
+ * The game (and the ring with it) starts only after `load` and an idle moment; until then the band shows the example's
+ * fill color.
+ *
  * shortcut: the next game is not preloaded before its turn; add a hidden second iframe if the swap feels slow.
  */
 export function HomeStartClient({ examples, origin, children }: HomeStartClientProps) {
@@ -79,6 +117,9 @@ export function HomeStartClient({ examples, origin, children }: HomeStartClientP
     const [gameFocused, setGameFocused] = useState(false);
     const gameRef = useRef<HTMLIFrameElement>(null);
     const pointerOnGame = useRef(false);
+    const [started, setStarted] = useState(false);
+
+    useEffect(() => whenLoadedAndIdle(() => setStarted(true)), []);
 
     // A visitor playing the game must not have it swapped away. Focus inside a cross-origin iframe does not match
     // `:focus` or `:focus-within` in this page, so CSS cannot see it; the window losing focus to the iframe can.
@@ -118,7 +159,7 @@ export function HomeStartClient({ examples, origin, children }: HomeStartClientP
                             <iframe
                                 key={example.slug}
                                 ref={gameRef}
-                                src={exampleSrc(origin, example.slug)}
+                                src={started ? exampleSrc(origin, example.slug) : undefined}
                                 title={`${example.name}, an example game`}
                                 className={styles.game}
                                 onPointerEnter={() => {
@@ -135,7 +176,7 @@ export function HomeStartClient({ examples, origin, children }: HomeStartClientP
                         </div>
 
                         <div className={styles.strip}>
-                            {several && !touched && <Ring key={index} onDone={() => go(1)} />}
+                            {started && several && !touched && <Ring key={index} onDone={() => go(1)} />}
 
                             <p className={styles.caption}>
                                 <strong>{example.name}</strong> - {example.caption}

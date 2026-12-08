@@ -1,0 +1,135 @@
+// @vitest-environment happy-dom
+import { act, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { HomeStartClient } from './components/home-start-client';
+import type { HomeExample } from './data/home-examples';
+
+const example = (slug: string): HomeExample => ({
+    slug,
+    name: slug,
+    idea: 'an idea',
+    app: 'App',
+    plan: 'free plan',
+    model: 'Model',
+    date: '2026-12-01',
+    promptVersion: '1.0.0',
+    promptCommit: '0'.repeat(40),
+    fill: '#000000',
+    earlierPrompt: false,
+    caption: 'a caption',
+});
+
+const EXAMPLES = [example('first'), example('second')];
+const ORIGIN = 'https://demos.example';
+
+const idle = vi.fn<(callback: () => void) => number>();
+const cancelIdle = vi.fn();
+const originalIdle = window.requestIdleCallback;
+const originalCancelIdle = window.cancelIdleCallback;
+
+let readyState: DocumentReadyState;
+let unmount: () => void;
+
+const gameSrc = () => document.querySelector('iframe')?.getAttribute('src') ?? null;
+const ring = () => document.querySelector('svg');
+
+const render = async () => {
+    const root = createRoot(document.body.appendChild(document.createElement('div')));
+
+    // The props type requires `children`, so it goes in the props object rather than createElement's third argument.
+    // biome-ignore lint/correctness/noChildrenProp: see above
+    const band = createElement(HomeStartClient, { examples: EXAMPLES, origin: ORIGIN, children: null });
+
+    await act(async () => root.render(band));
+    unmount = () => act(() => root.unmount());
+};
+
+/** Runs the idle callback the component queued. */
+const runIdle = () => act(() => idle.mock.calls.at(-1)?.[0]());
+
+describe('HomeStartClient game start', () => {
+    beforeEach(() => {
+        Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+        idle.mockReset().mockReturnValue(7);
+        cancelIdle.mockReset();
+        Object.assign(window, { requestIdleCallback: idle, cancelIdleCallback: cancelIdle });
+        readyState = 'loading';
+        vi.spyOn(document, 'readyState', 'get').mockImplementation(() => readyState);
+        document.body.innerHTML = '';
+    });
+
+    afterEach(() => {
+        unmount();
+        Object.assign(window, { requestIdleCallback: originalIdle, cancelIdleCallback: originalCancelIdle });
+        vi.restoreAllMocks();
+        vi.useRealTimers();
+    });
+
+    it('renders the band with no game and no ring until load and idle', async () => {
+        await render();
+
+        expect(document.querySelector('iframe')).not.toBeNull();
+        expect(gameSrc()).toBeNull();
+        expect(ring()).toBeNull();
+        expect(idle).not.toHaveBeenCalled();
+
+        await act(async () => window.dispatchEvent(new Event('load')));
+        expect(idle).toHaveBeenCalledWith(expect.any(Function), { timeout: 2000 });
+        expect(gameSrc()).toBeNull();
+
+        runIdle();
+        expect(gameSrc()).toContain('/examples/first');
+        expect(ring()).not.toBeNull();
+    });
+
+    it('waits only for idle when the page had already loaded at hydration', async () => {
+        readyState = 'complete';
+        await render();
+
+        expect(idle).toHaveBeenCalledOnce();
+        runIdle();
+        expect(gameSrc()).toContain('/examples/first');
+    });
+
+    it('falls back to a timeout where requestIdleCallback is missing', async () => {
+        vi.useFakeTimers();
+        Object.assign(window, { requestIdleCallback: undefined });
+        readyState = 'complete';
+        await render();
+
+        expect(gameSrc()).toBeNull();
+        act(() => vi.runAllTimers());
+        expect(gameSrc()).toContain('/examples/first');
+    });
+
+    it('starts the example picked before the start, not the first one', async () => {
+        readyState = 'complete';
+        await render();
+
+        act(() => document.querySelector<HTMLButtonElement>('[aria-label="Next example"]')?.click());
+        expect(gameSrc()).toBeNull();
+
+        runIdle();
+        expect(gameSrc()).toContain('/examples/second');
+        expect(document.querySelectorAll('iframe')).toHaveLength(1);
+    });
+
+    it('cancels the pending start on unmount', async () => {
+        await render();
+        unmount();
+        unmount = () => {};
+
+        window.dispatchEvent(new Event('load'));
+        expect(idle).not.toHaveBeenCalled();
+    });
+
+    it('cancels a queued idle callback on unmount', async () => {
+        readyState = 'complete';
+        await render();
+        unmount();
+        unmount = () => {};
+
+        expect(cancelIdle).toHaveBeenCalledWith(7);
+    });
+});
