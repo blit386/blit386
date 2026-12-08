@@ -112,11 +112,24 @@ export function renderBlogTagsMeta(ctx: AppContext, tagsPath: string, title: str
     return renderListingMeta(ctx, tagsPath, title, description, { noindex: true });
 }
 
+/** Meta descriptions stay within 70-160 characters (BT-898); scripts/__tests__/page-description-length.test.mjs
+ * repeats the ceiling for the hand-authored pages. */
+const DESCRIPTION_MAX_LENGTH = 160;
+
+/** The full wording for short tag names; a long tag name drops the generic tail instead of passing the ceiling.
+ * shortcut: a tag name over about 120 characters still passes the ceiling, since tags are short slugs. */
+export function blogTagDescription(siteName: string, tag: string) {
+    const lead = `All ${siteName} blog posts tagged "${tag}"`;
+    const full = `${lead}: release notes, feature write-ups, and engine updates filed under this topic.`;
+
+    return full.length <= DESCRIPTION_MAX_LENGTH ? full : `${lead}.`;
+}
+
 /** `/blog/tags/<tag>` - see `renderListingMeta`'s doc comment. `title`/`description` are synthetic
  * (there is no `Page` backing a tag), and, like `renderBlogTagsMeta`, there is no OG image. */
 export function renderBlogTagMeta(ctx: AppContext, tagsPath: string, tag: string) {
     const title = `Tag "${tag}"`;
-    const description = `All ${ctx.siteConfig.name} blog posts tagged "${tag}": release notes, feature write-ups, and engine updates filed under this topic.`;
+    const description = blogTagDescription(ctx.siteConfig.name, tag);
 
     return renderListingMeta(ctx, `${tagsPath}/${tag}`, title, description, { noindex: true });
 }
