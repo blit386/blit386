@@ -465,6 +465,9 @@ importers:
       '@biomejs/biome':
         specifier: ^2.5.7
         version: 2.6.9
+      '@shikijs/twoslash':
+        specifier: ^4.6.0
+        version: 4.6.0(supports-color@10.2.2)(typescript@6.0.3)
       '@tailwindcss/vite':
         specifier: 4.3.3
         version: 4.3.3(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
