@@ -253,6 +253,9 @@ const homePageLayout = createHomeLayoutPage({ layout: HomeContainer });
  * Global head.
  *
  * Font preloads, analytics, and feed link injected into every page's <head>.
+ *
+ * Keep the fonts.vancura.dev preloads: without them body text flashes in the fallback font. See "First paint" in
+ * CLAUDE.md.
  */
 const GLOBAL_HEAD = (
     <>
