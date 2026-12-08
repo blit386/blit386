@@ -1,6 +1,5 @@
 'use client';
 
-import { flexsearchStaticClient } from 'fumadocs-core/search/client/flexsearch-static';
 import { useEffect } from 'react';
 
 // The search toggles fumadocs-ui renders (the icon button and the full-width one).
@@ -17,9 +16,15 @@ const SEARCH_INDEX_URL = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/api/sea
 export function SearchWarmup() {
     useEffect(() => {
         const warm = (event: Event) => {
+            // A touch that scrolls past the button also fires pointerover; only a mouse (or focus) shows intent.
+            if (event instanceof PointerEvent && event.pointerType !== 'mouse') return;
+
             if (event.target instanceof Element && event.target.closest(SEARCH_TOGGLE_SELECTOR)) {
-                // Creating the client starts the fetch; later calls with the same `from` return the cached one.
-                flexsearchStaticClient({ from: SEARCH_INDEX_URL });
+                // Imported on demand so the FlexSearch client code stays out of every page's eager bundle. Creating
+                // the client starts the fetch; later calls with the same `from` return the cached one.
+                void import('fumadocs-core/search/client/flexsearch-static').then(({ flexsearchStaticClient }) =>
+                    flexsearchStaticClient({ from: SEARCH_INDEX_URL }),
+                );
             }
         };
 

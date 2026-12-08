@@ -27,10 +27,26 @@ describe('SearchWarmup', () => {
         expect(flexsearchStaticClient).not.toHaveBeenCalled();
     });
 
-    it('starts the index download for the URL the default dialog uses', () => {
+    it('starts the index download for the URL the default dialog uses', async () => {
         document.getElementById('icon')?.dispatchEvent(new Event('pointerover', { bubbles: true }));
 
-        expect(flexsearchStaticClient).toHaveBeenCalledWith({ from: '/api/search' });
+        await vi.waitFor(() => expect(flexsearchStaticClient).toHaveBeenCalledWith({ from: '/api/search' }));
+    });
+
+    it('also starts it on focus of the full-width search button', async () => {
+        document.body.insertAdjacentHTML('beforeend', '<button id="full" data-search-full></button>');
+        document.getElementById('full')?.dispatchEvent(new Event('focusin', { bubbles: true }));
+        await vi.waitFor(() => expect(flexsearchStaticClient).toHaveBeenCalledTimes(1));
+    });
+
+    it('ignores touch pointers and stops listening after unmount', async () => {
+        const icon = document.getElementById('icon');
+        icon?.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'touch' }));
+        unmount();
+        icon?.dispatchEvent(new Event('pointerover', { bubbles: true }));
+        await Promise.resolve();
+
+        expect(flexsearchStaticClient).not.toHaveBeenCalled();
     });
 
     it('ignores other elements', () => {
