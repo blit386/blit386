@@ -112,8 +112,10 @@ There is no plan-mode switch for subagents. Emulate it in two phases with the sa
 
 - Spec edits forced by a cut the ticket lists: allowed under `SPEC_GUARD_ACK=1` at roughly <= 3 spec lines per source
   line removed, never flipping an assertion's expected behavior. Pure renames checked by script are fine at any size.
-- A ticket claim that is false on `main`: skip it, say so in the PR. A ticket fix that would not work (BT-760: the
-  suggested decodeURI): the implementer fixes the real cause and explains.
+- A ticket claim that is false on `main`: skip it, say so in the PR. When it was the ticket's whole claim (or the bug
+  does not reproduce), the implementer reports back with no PR (brief section 8): ask the user whether to cancel, and if
+  so post the evidence as a Linear comment, cancel, and delete the empty branch (BT-913, BT-916). A ticket fix that
+  would not work (BT-760: the suggested decodeURI): the implementer fixes the real cause and explains.
 - A deviation that keeps a safety property (BT-775: no script rename that would turn existing games' guards off):
   approve and have it named under "Deviations from the ticket" in the PR plus a follow-up.
 
@@ -136,7 +138,9 @@ Never tell the user a ticket is done from the report alone.
    that PID only, never anything on 5173 or any other port. A report that names no port while the ticket touched the
    website or demos is itself a finding. Say so in the ledger.
 3. **Verify Linear**: `get_issue` with `fields: ["status"]` must say Done (the GitHub integration closes the issue when
-   a PR whose branch carries the ID merges).
+   a PR whose branch carries the ID merges). The integration can lag the merge by a few minutes: if it still says In
+   Progress, check the PR's branch, title and first body line carry the ID, then ask again after the CI watch in step 6
+   before calling it a finding.
 4. **Check anything the report does not explain**: a deleted file, an unexpected changed screenshot, a skipped finding.
    Look at the merge diff before moving on (BT-768: two deleted /shots tiles turned out to be orphans, verified from
    `poses.js` on the merge's first parent).
