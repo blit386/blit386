@@ -277,6 +277,11 @@ other early requests share the link (BT-901).
   that starts before the paint); removing them outright cut it by 0.6-0.7 s, but made hydration up to 1.25 s later than
   before under real throttling.
 
+- **Images are lazy.** React 19 hoists a head `<link rel="preload" as="image">` for every `<img>` that is not
+  `loading="lazy"`, so the homepage used to preload both theme logos and all 12 featured-demo thumbnails (14, none of
+  them the LCP element). `SidebarLogo` and `DemoShowcase` set `loading="lazy"`, which leaves 0; the theme variant hidden
+  by CSS is not fetched until a toggle. A new `<img>` that is not first-screen content needs the same (BT-915).
+
 Measured on 2026-12-08 with mobile Lighthouse 12 against a local production build behind a gzip proxy (wrangler serves
 no compression), 3 runs each, home / getting-started / api/palette:
 
