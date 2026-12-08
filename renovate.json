@@ -200,7 +200,8 @@
       "managerFilePatterns": ["/(^|/)biome\\.json$/"],
       "matchStrings": ["schemas/(?<currentValue>\\d[^/]*)/schema\\.json"],
       "depNameTemplate": "@biomejs/biome",
-      "datasourceTemplate": "npm"
+      "datasourceTemplate": "npm",
+      "versioningTemplate": "npm"
     }
   ]
 }
