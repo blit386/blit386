@@ -22,6 +22,7 @@ export function DemoShowcase() {
                                 alt={demo.title}
                                 width={320}
                                 height={240}
+                                loading="lazy"
                                 className={styles.thumbnailImage}
                             />
                         </div>
