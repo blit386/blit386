@@ -114,10 +114,10 @@ export function renderBlogTagsMeta(ctx: AppContext, tagsPath: string, title: str
 
 /** Meta descriptions stay within 70-160 characters (BT-898); scripts/__tests__/page-description-length.test.mjs
  * repeats the ceiling for the hand-authored pages. */
-const DESCRIPTION_MAX_LENGTH = 160;
+export const DESCRIPTION_MAX_LENGTH = 160;
 
 /** The full wording for short tag names; a long tag name drops the generic tail instead of passing the ceiling.
- * shortcut: a tag name over about 120 characters still passes the ceiling, since tags are short slugs. */
+ * shortcut: a tag name of 128 or more characters still passes the ceiling, since tags are short slugs. */
 export function blogTagDescription(siteName: string, tag: string) {
     const lead = `All ${siteName} blog posts tagged "${tag}"`;
     const full = `${lead}: release notes, feature write-ups, and engine updates filed under this topic.`;
