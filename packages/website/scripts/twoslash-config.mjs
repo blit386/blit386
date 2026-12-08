@@ -4,6 +4,8 @@
 // instead of a copy that could drift out of sync.
 
 import { defaultHoverInfoProcessor } from '@shikijs/twoslash';
+import { createTwoslasher } from 'twoslash';
+import ts from 'typescript';
 
 // Explicit human override, honored in both directions: set it to turn Twoslash
 // on in dev (`pnpm run dev:twoslash`), or to '0'/'false'/'off'/'no' to turn it off during a
@@ -41,6 +43,55 @@ export function capHoverInfo(type) {
     const kept = lines.slice(0, HOVER_MAX_LINES);
 
     return [...kept, `// ... ${lines.length - HOVER_MAX_LINES} more lines, truncated`].join('\n');
+}
+
+// TypeScript hands back each `{@link X}` of a JSDoc as separate display parts, and twoslash joins the parts with "\n",
+// so the text reads "before \n{@link \nX \n}\n after". fumadocs-twoslash strips the braces but keeps those breaks, and
+// the blank line left behind splits the sentence into paragraphs (BT-920).
+const SPLIT_LINK = /\n?\{@link\s+([^}]*?)\s*\}\n?/g;
+
+/**
+ * Puts every `{@link X}` of a docs string back on one line, so the sentence around it stays one paragraph.
+ *
+ * @param {string} text Docs text from a Twoslash node.
+ * @returns {string}
+ */
+export function joinLinkParts(text) {
+    return text.replaceAll(SPLIT_LINK, '{@link $1}');
+}
+
+/**
+ * A twoslasher whose node docs have their `{@link}` parts joined (BT-920). Passed to `transformerTwoslash` as
+ * `twoslasher`, it replaces fumadocs-twoslash's own instance, so the options below repeat the ones it sets.
+ *
+ * @param {import('twoslash').CreateTwoslashOptions} [options] Twoslash options, as for `createTwoslasher`.
+ * @returns {ReturnType<typeof createTwoslasher>}
+ */
+export function createLinkJoiningTwoslasher(options = {}) {
+    const inner = createTwoslasher({
+        vfsRoot: process.cwd(),
+        ...options,
+        compilerOptions: {
+            moduleResolution: ts.ModuleResolutionKind.Bundler,
+            ...options.compilerOptions,
+        },
+    });
+    const twoslasher = Object.assign(
+        (/** @type {Parameters<typeof inner>} */ ...args) => {
+            const result = inner(...args);
+
+            for (const node of result.nodes) {
+                if ('docs' in node && node.docs) {
+                    node.docs = joinLinkParts(node.docs);
+                }
+            }
+
+            return result;
+        },
+        { getCacheMap: inner.getCacheMap },
+    );
+
+    return twoslasher;
 }
 
 /**
