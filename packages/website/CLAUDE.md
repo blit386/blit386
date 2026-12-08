@@ -254,22 +254,23 @@ other early requests share the link (BT-901).
   from `fonts.vancura.dev` (behind a `preconnect`) and the self-hosted DepartureMono. PR #1139 dropped the three remote
   preloads: LCP improved (the table below), but body text then stayed in the fallback font for about 2 s instead of 0.5
   s, a visible flash worst in the dark theme, so they went back (owner decision, 2026-12-08). Do not drop them again for
-  an LCP number alone. `font-display: swap` in `src/app.css` must stay.
+  an LCP number alone. DepartureMono (headings, the homepage headline) is self-hosted and 22 KB, and dropping its
+  preload measured no gain. `font-display: swap` in `src/app.css` must stay.
 - **Modulepreloads load at low priority.** React emits one `<link rel="modulepreload">` per client chunk (19 per page,
   about 340 KB gzip), all High priority: `@vitejs/plugin-rsc` lowers only chunks outside the client entry's graph, every
   chunk here is inside it, and neither it nor Waku has an option. The last `postbuild` step,
   `scripts/patch-modulepreload.mjs`, adds `fetchpriority="low"` to each tag in `dist/public/**/*.html`, so the CSS loads
   ahead of the JavaScript (the font preloads still share the link with it). The JS still starts at parse time, and
-  hydration ended up to 0.9 s later in the measured build without the font preloads (devtools TTI below). A string
-  replace is enough here, unlike the nonce stamping (see Content-Security-Policy): it changes only `<link>` tags
-  carrying `rel="modulepreload"` with bare quotes. Page text escapes `<` and the RSC flight data and JSON-LD escape
-  their quotes, so neither can hold one; a hand-written inline script with that literal in a JS string would be
-  rewritten too, and none exists. It skips a tag that already has a `fetchpriority`, and fails the build when a page
-  carrying Waku's hydration bootstrap (`globalThis.__WAKU_HYDRATE__`, a manual-sync copy of Waku's output) has no
-  modulepreload (or when no page has one), so a framework change cannot make it a silent no-op. It patches files only:
-  the 404 Waku renders on demand in the Worker for an unknown URL keeps its High-priority modulepreloads. Lowering the
-  tags leaves simulated LCP where it was (the simulation still counts every request that starts before the paint);
-  removing them outright cut it by 0.6-0.7 s, but made hydration up to 1.25 s later than before under real throttling.
+  hydration ended up to 0.9 s later than in the font-preloads-dropped row (devtools TTI below). A string replace is
+  enough here, unlike the nonce stamping (see Content-Security-Policy): it changes only `<link>` tags carrying
+  `rel="modulepreload"` with bare quotes. Page text escapes `<` and the RSC flight data and JSON-LD escape their quotes,
+  so neither can hold one; a hand-written inline script with that literal in a JS string would be rewritten too, and
+  none exists. It skips a tag that already has a `fetchpriority`, and fails the build when a page carrying Waku's
+  hydration bootstrap (`globalThis.__WAKU_HYDRATE__`, a manual-sync copy of Waku's output) has no modulepreload (or when
+  no page has one), so a framework change cannot make it a silent no-op. It patches files only: the 404 Waku renders on
+  demand in the Worker for an unknown URL keeps its High-priority modulepreloads. Lowering the tags leaves simulated LCP
+  where it was (the simulation still counts every request that starts before the paint); removing them outright cut it
+  by 0.6-0.7 s, but made hydration up to 1.25 s later than before under real throttling.
 
 Measured on 2026-12-08 with mobile Lighthouse 12 against a local production build behind a gzip proxy (wrangler serves
 no compression), 3 runs each, home / getting-started / api/palette:
