@@ -16,6 +16,7 @@ import { createDocsLayoutPage } from 'fumapress/layouts/docs';
 import { createHomeLayoutPage } from 'fumapress/layouts/home';
 import { createLayoutSwitch } from 'fumapress/layouts/switch';
 import { blogPostDateAdapter } from './src/blog-post-date';
+import { buildPageJsonLd, folderUrlFromContentPath } from './src/page-json-ld';
 import { CHANNEL_DESCRIPTION, feedPlugin } from './src/feed';
 import { markdownNegotiationPlugin } from './src/markdown-negotiation';
 import { mcpServerPlugin } from './src/mcp-server';
@@ -132,12 +133,25 @@ interface DocsPageData extends PageData {
 const rawLastModified = (page: { data: DocsPageData }): Date | undefined => {
     const value = page.data.lastModified as unknown as Date | string | undefined;
 
-    if (value === undefined) {
+    if (value === undefined || value === null || value === '') {
         return undefined;
     }
 
     return value instanceof Date ? value : new Date(value);
 };
+
+/** Folder titles from the content tree's `meta.json` files (`/docs/api` -> `API`) for the JSON-LD breadcrumbs. */
+const FOLDER_TITLES: Record<string, string> = Object.fromEntries(
+    Object.entries(import.meta.glob<{ title: string }>('./content/*/**/meta.json', { eager: true, import: 'default' }))
+        .filter(([, meta]) => typeof meta.title === 'string')
+        .map(([path, meta]) => [folderUrlFromContentPath(path), meta.title]),
+);
+
+/** Folders with a page of their own: an `index.mdx`, plus the blog listing, which `blogPlugin` serves with none. */
+const FOLDER_INDEX_URLS: ReadonlySet<string> = new Set([
+    '/blog',
+    ...Object.keys(import.meta.glob('./content/**/index.mdx')).map(folderUrlFromContentPath),
+]);
 
 interface DocsLayoutContext extends ConfigContext {
     page: Page<string | undefined, DocsPageData>;
@@ -406,19 +420,15 @@ export default defineConfig({
             const ogType = page.url === '/' ? 'website' : 'article';
             const prefixedTitle = pageTitle(title, page.url);
 
-            // Escape </ so a field value containing "</script>" cannot terminate the tag.
-            // `\/` is a valid JSON escape, so parsers handle the output correctly.
-            const jsonLd = JSON.stringify({
-                '@context': 'https://schema.org',
-                '@type': ogType === 'website' ? 'WebSite' : 'TechArticle',
-                name: ogType === 'website' ? SITE_NAME : undefined,
-                headline: ogType === 'website' ? undefined : prefixedTitle,
-                ...(description && { description }),
-                url,
-                ...(ogType === 'article' && {
-                    isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE_BASE_URL },
-                }),
-            }).replaceAll('</', '<\\/');
+            const jsonLd = buildPageJsonLd({
+                siteName: SITE_NAME,
+                baseUrl: SITE_BASE_URL,
+                page,
+                lastModified: rawLastModified(page as { data: DocsPageData }),
+                postData: page.data,
+                folderTitles: FOLDER_TITLES,
+                folderIndexUrls: FOLDER_INDEX_URLS,
+            });
 
             return (
                 <>
