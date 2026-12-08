@@ -20,6 +20,8 @@ export interface HtmlRewriterLike {
     transform: (response: Response) => Response;
 }
 
+export const MODULEPRELOAD_SELECTOR = 'link[rel="modulepreload"]:not([fetchpriority])';
+
 declare const HTMLRewriter: new () => HtmlRewriterLike;
 
 interface CspEnv {
@@ -99,6 +101,13 @@ function stampNonce(
     // ordinary JSON string data (any docs page discussing CSP contains it literally), and only a
     // parser knows that script raw-text state ends at `</script` alone.
     const transformed = createRewriter()
+        // BT-914: the on-demand 404 is rendered per request, so the postbuild patch-modulepreload.mjs (BT-901) never
+        // sees its preloads; give them the same low priority here. Static pages already carry it and are skipped.
+        .on(MODULEPRELOAD_SELECTOR, {
+            element(element) {
+                element.setAttribute('fetchpriority', 'low');
+            },
+        })
         .on('script', {
             // Kept trivial on purpose: a throwing handler truncates an already-streaming body.
             element(element) {
