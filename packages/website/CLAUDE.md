@@ -83,7 +83,7 @@ takes three pieces:
 | --- | --- |
 | `src/csp.ts` | The policy, defined once. `BASE_CSP` is the nonce-free form; `buildCsp(nonce)` adds the nonce to `script-src` |
 | `public/_headers` | Serves `BASE_CSP` on every response Cloudflare returns from the ASSETS binding. Fail-closed default |
-| `src/csp-nonce.ts` | Stamps a fresh nonce onto every `<script>` in a prerendered HTML response and replaces the header with `buildCsp(nonce)` |
+| `src/csp-nonce.ts` | Stamps a fresh nonce onto every `<script>` in a prerendered HTML response and replaces the header with `buildCsp(nonce)`; also adds `fetchpriority="low"` to modulepreloads (BT-914) |
 
 The other security headers (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) live in
 `src/security-headers.ts`, and `public/_headers` repeats them under the same drift test. `public/_headers` only reaches
@@ -268,9 +268,10 @@ other early requests share the link (BT-901).
   none exists. It skips a tag that already has a `fetchpriority`, and fails the build when a page carrying Waku's
   hydration bootstrap (`globalThis.__WAKU_HYDRATE__`, a manual-sync copy of Waku's output) has no modulepreload (or when
   no page has one), so a framework change cannot make it a silent no-op. It patches files only: the 404 Waku renders on
-  demand in the Worker for an unknown URL keeps its High-priority modulepreloads. Lowering the tags leaves simulated LCP
-  where it was (the simulation still counts every request that starts before the paint); removing them outright cut it
-  by 0.6-0.7 s, but made hydration up to 1.25 s later than before under real throttling.
+  demand in the Worker for an unknown URL gets the same `fetchpriority="low"` from `src/csp-nonce.ts` (BT-914), so keep
+  the two rules in step. Lowering the tags leaves simulated LCP where it was (the simulation still counts every request
+  that starts before the paint); removing them outright cut it by 0.6-0.7 s, but made hydration up to 1.25 s later than
+  before under real throttling.
 
 Measured on 2026-12-08 with mobile Lighthouse 12 against a local production build behind a gzip proxy (wrangler serves
 no compression), 3 runs each, home / getting-started / api/palette:
