@@ -13,7 +13,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { BASE_CSP, NEXT_DEMOS_ORIGIN, NON_HTML_CSP } from './csp';
-import { cspNoncePlugin, type CspNonceOptions, type HtmlRewriterLike } from './csp-nonce';
+import { cspNoncePlugin, MODULEPRELOAD_SELECTOR, type CspNonceOptions, type HtmlRewriterLike } from './csp-nonce';
 import { SECURITY_HEADERS } from './security-headers';
 
 const REPORT_ONLY_ENV = { BLIT386_CSP_REPORT_ONLY: '1' };
@@ -133,8 +133,26 @@ describe('cspNoncePlugin', () => {
 
             const nonce = nonceOf(response.headers.get('content-security-policy'));
 
-            expect(spy.selectors).toEqual(['script']);
+            expect(spy.selectors).toEqual([MODULEPRELOAD_SELECTOR, 'script']);
             expect(spy.stamped).toEqual([nonce, nonce]);
+        });
+
+        it('gives modulepreloads without a priority fetchpriority low (BT-914)', async () => {
+            const attributes: [string, string][] = [];
+            const rewriter: HtmlRewriterLike = {
+                on(selector, handlers) {
+                    if (selector === MODULEPRELOAD_SELECTOR) {
+                        handlers.element({ setAttribute: (name, value) => attributes.push([name, value]) });
+                    }
+
+                    return rewriter;
+                },
+                transform: (response) => response,
+            };
+
+            await wrap(htmlResponse(), { createRewriter: () => rewriter })(new Request('https://blit386.dev/nope'));
+
+            expect(attributes).toEqual([['fetchpriority', 'low']]);
         });
 
         it('wins over the base policy the ASSETS response already carries', async () => {
