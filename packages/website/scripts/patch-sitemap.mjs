@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { readFileSync, writeFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { isMainModule } from './is-main-module.mjs';
 
 const SITEMAP_FILE = 'dist/public/sitemap.xml';
 const URL_BLOCK_PATTERN = /<url>[\s\S]*?<\/url>/g;
@@ -49,6 +49,6 @@ export const patchSitemap = (xml) => {
     return patched;
 };
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMainModule(import.meta.url)) {
     writeFileSync(SITEMAP_FILE, patchSitemap(readFileSync(SITEMAP_FILE, 'utf8')));
 }

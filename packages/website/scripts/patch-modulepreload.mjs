@@ -1,8 +1,9 @@
 // @ts-nocheck
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { isMainModule } from './is-main-module.mjs';
 
+// Keep in step with MODULEPRELOAD_SELECTOR in src/csp-nonce.ts: the Worker applies the same priority to its own 404.
 const PUBLIC_DIR = 'dist/public';
 const LINK_TAG_PATTERN = /<link\s[^>]*>/g;
 const MODULEPRELOAD_ATTR_PATTERN = /\srel="modulepreload"/;
@@ -86,7 +87,7 @@ export const patchDirectory = (dir) => {
     return { pages, patched };
 };
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMainModule(import.meta.url)) {
     const { pages, patched } = patchDirectory(PUBLIC_DIR);
 
     console.log(`patch-modulepreload: fetchpriority="low" on ${patched} modulepreload tags in ${pages} pages`);
