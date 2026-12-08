@@ -29,6 +29,13 @@ export default defineConfig({
         rehypeCodeOptions: {
             themes: { light: 'github-light', dark: 'github-dark' },
             defaultColor: false,
+            // Stock github-light/github-dark token colors miss WCAG AA 4.5:1 on the code card (BT-899): comments
+            // (#6a737d) on both themes, keywords (#d73a49, 3.84) and orange tokens (#e36209, 2.93) on the light one.
+            // Keys are the lowercase stock hex values; the replacements keep each hue and darken or lighten it.
+            colorReplacements: {
+                'github-light': { '#6a737d': '#57606a', '#d73a49': '#cb2431', '#e36209': '#b24700' },
+                'github-dark': { '#6a737d': '#8b949e' },
+            },
             langs: ['js', 'jsx', 'ts', 'tsx'],
             transformers: twoslashEnabled
                 ? [
