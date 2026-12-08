@@ -1,5 +1,7 @@
 ---
-description: Integer coordinates for all BLIT386 rendering
+description:
+  All BLIT386 screen positions and sizes must be whole numbers, so use Vector2i for points, never fractions, to avoid
+  off-by-one glitches.
 alwaysApply: true
 ---
 

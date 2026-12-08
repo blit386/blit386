@@ -10,7 +10,8 @@
 
 <!-- blit386.dev-banner:end -->
 
-Primitives, sprites, text, post-process effects, and frame capture.
+Drawing primitives, sprites, text, post-process effects, and frame capture, plus draw order and how the WebGPU and
+software backends match.
 
 All draw calls require a palette to be active (`BT.paletteSet(palette)` before the first `BT.drawSprite`,
 `BT.drawRectFill`, etc.). All coordinates are integer pixels - use `Vector2i` and `Rect2i` rather than floats. The one

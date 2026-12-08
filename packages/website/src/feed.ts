@@ -6,7 +6,8 @@ const FEED_URL = '/feed.xml';
 const CHANNEL_TITLE = 'BLIT386 Blog';
 
 /** Single source of truth for the blog's description - also used as its og:description (blog-index.tsx). */
-export const CHANNEL_DESCRIPTION = 'Updates and articles from the BLIT386 blog.';
+export const CHANNEL_DESCRIPTION =
+    'Release notes, feature announcements, and development write-ups for BLIT386, the palette-first WebGPU retro rendering engine.';
 
 function escapeXml(text: string): string {
     return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

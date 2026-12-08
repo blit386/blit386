@@ -10,7 +10,8 @@
 
 <!-- blit386.dev-banner:end -->
 
-Sprite sheets, bitmap fonts, and asset loading.
+Loading sprite sheets and bitmap fonts: asset size limits, sprite setup, palette offsets, hot-replacing assets, and the
+built-in system font.
 
 Looking for audio assets? `AudioClip` loading is documented separately in [API: Audio](api-audio.md#loading).
 
