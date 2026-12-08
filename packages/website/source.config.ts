@@ -30,10 +30,16 @@ export default defineConfig({
             themes: { light: 'github-light', dark: 'github-dark' },
             defaultColor: false,
             // Stock github-light/github-dark token colors miss WCAG AA 4.5:1 on the code card (BT-899): comments
-            // (#6a737d) on both themes, keywords (#d73a49, 3.84) and orange tokens (#e36209, 2.93) on the light one.
-            // Keys are the lowercase stock hex values; the replacements keep each hue and darken or lighten it.
+            // (#6a737d) on both themes, and on the light card (#ebebed) keywords (#d73a49, 3.84), tag names
+            // (#22863a, 3.89) and orange tokens (#e36209, 2.93). Every other stock color passes. Keys are the
+            // lowercase stock hex values; each replacement keeps the hue, darker on light and lighter on dark.
             colorReplacements: {
-                'github-light': { '#6a737d': '#57606a', '#d73a49': '#cb2431', '#e36209': '#b24700' },
+                'github-light': {
+                    '#6a737d': '#57606a',
+                    '#d73a49': '#b31d28',
+                    '#22863a': '#116329',
+                    '#e36209': '#a04100',
+                },
                 'github-dark': { '#6a737d': '#8b949e' },
             },
             langs: ['js', 'jsx', 'ts', 'tsx'],
