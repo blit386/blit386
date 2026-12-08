@@ -393,14 +393,14 @@ search waits for the download.
 
 **Pointing at a search button starts the download early** (BT-904). `SearchWarmup` (`src/components/search-warmup.tsx`,
 mounted in the root layout) listens for `pointerover` and `focusin` on the fumadocs search toggles (`[data-search]`,
-`[data-search-full]`) (a touch pointer is ignored: scrolling past the button must not cost mobile data) and, through a
-dynamic import so the FlexSearch client stays out of the eager bundle, calls `flexsearchStaticClient` with the same
-`from` the default dialog uses. The client caches its fetch per `from`, so the dialog reuses that download; it must stay
-equal to fumapress's `resolveBaseUrl(BASE_URL, '/api/search')` or the index downloads twice. The client caches a failed
-download too, so a failed warm-up is logged with `console.warn` and search stays failed until a reload, as a failed
-first open always did. Nothing is fetched at load, on idle, or on the hotkey (the hotkey opens the dialog, which starts
-the fetch anyway). The dialog's only loading sign is stock: once a query is typed, `isLoading` pulses the search icon in
-the input and the list stays empty.
+`[data-search-full]`). A touch pointer is ignored, so scrolling past the button costs no mobile data; tabbing onto it
+with the keyboard does start the download. Through a dynamic import, so the FlexSearch client stays out of the eager
+bundle, it calls `flexsearchStaticClient` with the same `from` the default dialog uses. The client caches its fetch per
+`from`, so the dialog reuses that download; it must stay equal to fumapress's `resolveBaseUrl(BASE_URL, '/api/search')`
+or the index downloads twice. The client caches a failed download too, so a failed warm-up is logged with `console.warn`
+and search stays failed until a reload, as a failed first open always did. Nothing is fetched at load, on idle, or on
+the hotkey (the hotkey opens the dialog, which starts the fetch anyway). The dialog's only loading sign is stock: once a
+query is typed, `isLoading` pulses the search icon in the input and the list stays empty.
 
 **The tokenizer was the size, not the content** (BT-885). fumadocs-core's `createDocument()` defaults to
 `tokenize: 'full'`, which indexes every substring of every word; that term map was 21.75 of the 24.54 MiB the asset

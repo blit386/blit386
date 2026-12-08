@@ -71,8 +71,9 @@ describe('SearchWarmup', () => {
         warn.mockRestore();
     });
 
-    it('ignores other elements', () => {
+    it('ignores other elements', async () => {
         document.getElementById('other')?.dispatchEvent(new Event('focusin', { bubbles: true }));
+        await new Promise((resolve) => setTimeout(resolve, 20));
 
         expect(flexsearchStaticClient).not.toHaveBeenCalled();
     });
