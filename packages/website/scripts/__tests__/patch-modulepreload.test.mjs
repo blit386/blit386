@@ -1,8 +1,8 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { patchDirectory, patchModulePreload } from '../patch-modulepreload.mjs';
 
 const PRELOAD = '<link rel="modulepreload" href="/assets/index-b21hcCCi.js" crossorigin=""/>';
@@ -56,6 +56,7 @@ describe('patchDirectory', () => {
 
         try {
             for (const [name, html] of Object.entries(files)) {
+                mkdirSync(dirname(join(dir, name)), { recursive: true });
                 writeFileSync(join(dir, name), html);
             }
 
@@ -65,10 +66,18 @@ describe('patchDirectory', () => {
         }
     };
 
-    test('patches pages in place and counts them', () => {
-        withDir({ 'a.html': `${PRELOAD}${BOOTSTRAP}`, 'b.html': '<p>static</p>', 'c.txt': PRELOAD }, (dir) => {
-            assert.deepEqual(patchDirectory(dir), { pages: 1, patched: 1 });
+    test('patches pages in place, nested ones included, and counts them', () => {
+        const files = {
+            'a.html': `${PRELOAD}${BOOTSTRAP}`,
+            'docs/x/index.html': `${PRELOAD}${BOOTSTRAP}`,
+            'b.html': '<p>static</p>',
+            'c.txt': PRELOAD,
+        };
+
+        withDir(files, (dir) => {
+            assert.deepEqual(patchDirectory(dir), { pages: 2, patched: 2 });
             assert.equal(readFileSync(join(dir, 'a.html'), 'utf8'), `${LOW}${BOOTSTRAP}`);
+            assert.equal(readFileSync(join(dir, 'docs/x/index.html'), 'utf8'), `${LOW}${BOOTSTRAP}`);
             assert.equal(readFileSync(join(dir, 'c.txt'), 'utf8'), PRELOAD);
         });
     });
@@ -76,6 +85,12 @@ describe('patchDirectory', () => {
     test('throws when a hydrating page has no modulepreload', () => {
         withDir({ 'a.html': BOOTSTRAP }, (dir) => {
             assert.throws(() => patchDirectory(dir), /hydrates but has no/);
+        });
+    });
+
+    test('throws when no page has a modulepreload, marker or not', () => {
+        withDir({ 'a.html': '<p>no bootstrap</p>' }, (dir) => {
+            assert.throws(() => patchDirectory(dir), /no <link rel="modulepreload"> in any page/);
         });
     });
 });
