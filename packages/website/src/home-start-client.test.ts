@@ -93,6 +93,30 @@ describe('HomeStartClient game start', () => {
         expect(gameSrc()).toContain('/examples/first');
     });
 
+    it('stops waiting for load after five seconds', async () => {
+        vi.useFakeTimers();
+        await render();
+
+        act(() => vi.advanceTimersByTime(4999));
+        expect(idle).not.toHaveBeenCalled();
+
+        act(() => vi.advanceTimersByTime(1));
+        expect(idle).toHaveBeenCalledOnce();
+
+        window.dispatchEvent(new Event('load'));
+        expect(idle).toHaveBeenCalledOnce();
+    });
+
+    it('drops the load deadline on unmount', async () => {
+        vi.useFakeTimers();
+        await render();
+        unmount();
+        unmount = () => {};
+
+        vi.runAllTimers();
+        expect(idle).not.toHaveBeenCalled();
+    });
+
     it('falls back to a timeout where requestIdleCallback is missing', async () => {
         vi.useFakeTimers();
         Object.assign(window, { requestIdleCallback: undefined });
