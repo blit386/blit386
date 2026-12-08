@@ -6,7 +6,8 @@ const SITEMAP_FILE = 'dist/public/sitemap.xml';
 const URL_BLOCK_PATTERN = /<url>[\s\S]*?<\/url>/g;
 const LOC_PATTERN = /<loc>\s*([^<]*?)\s*<\/loc>/;
 const PRIORITY_PATTERN = /<priority>[^<]*<\/priority>/;
-// Keep in step with `BLOG_URL` in src/blog-menu.ts and the blog branch of `getEntry` in press.config.tsx.
+// Keep in step with `BLOG_URL` in src/blog-menu.ts, the blog branch of `getEntry` in press.config.tsx, and the
+// `tagsPath` the noindex tag pages get in src/components/blog-page-meta.tsx.
 const BLOG_PATH = '/blog';
 const BLOG_TAGS_PATH = '/blog/tags';
 const BLOG_PRIORITY = '0.7';
