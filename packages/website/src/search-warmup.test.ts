@@ -39,12 +39,21 @@ describe('SearchWarmup', () => {
         await vi.waitFor(() => expect(flexsearchStaticClient).toHaveBeenCalledTimes(1));
     });
 
-    it('ignores touch pointers and stops listening after unmount', async () => {
+    it('starts it on a mouse pointer event but not a touch one', async () => {
         const icon = document.getElementById('icon');
         icon?.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'touch' }));
+        await new Promise((resolve) => setTimeout(resolve, 20));
+
+        expect(flexsearchStaticClient).not.toHaveBeenCalled();
+
+        icon?.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+        await vi.waitFor(() => expect(flexsearchStaticClient).toHaveBeenCalledTimes(1));
+    });
+
+    it('stops listening after unmount', async () => {
         unmount();
-        icon?.dispatchEvent(new Event('pointerover', { bubbles: true }));
-        await Promise.resolve();
+        document.getElementById('icon')?.dispatchEvent(new Event('pointerover', { bubbles: true }));
+        await new Promise((resolve) => setTimeout(resolve, 20));
 
         expect(flexsearchStaticClient).not.toHaveBeenCalled();
     });
