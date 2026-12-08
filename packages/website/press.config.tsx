@@ -35,6 +35,7 @@ import { addAllPostsLink, BLOG_URL } from './src/blog-menu';
 import { FolderCollapseNav } from './src/components/folder-collapse-nav';
 import { CommunityConnect } from './src/components/community-connect';
 import { ChannelBanner } from './src/components/channel-banner';
+import { SearchWarmup } from './src/components/search-warmup';
 import { DemoEmbed } from './src/components/demo-embed';
 import { DemoShowcase } from './src/components/demo-showcase';
 import { VideoEmbed } from './src/components/video-embed';
@@ -623,6 +624,7 @@ export default defineConfig({
                 <>
                     {IS_NEXT_CHANNEL && <ChannelBanner productionUrl={PRODUCTION_SITE_URL} />}
                     <FolderCollapseNav />
+                    <SearchWarmup />
                     {children}
                 </>
             );
