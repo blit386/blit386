@@ -1,7 +1,9 @@
-// Twoslash gate and compiler options, shared between source.config.ts's
+// Twoslash gate, compiler options and hover cap, shared between source.config.ts's
 // transformerTwoslash call and scripts/__tests__/, so the regression tests
 // exercise the same configuration the production build uses (BT-431, BT-188)
 // instead of a copy that could drift out of sync.
+
+import { defaultHoverInfoProcessor } from '@shikijs/twoslash';
 
 // Explicit human override, honored in both directions: set it to turn Twoslash
 // on in dev (`pnpm run dev:twoslash`), or to '0'/'false'/'off'/'no' to turn it off during a
@@ -12,6 +14,34 @@ export const TWOSLASH_ENV_VAR = 'BLIT386_TWOSLASH';
 const EXPLICIT_OFF = new Set(['0', 'false', 'off', 'no']);
 
 export const TWOSLASH_COMPILER_OPTIONS = { types: ['@webgpu/types', 'node'] };
+
+// Most lines a hover's type text keeps before the rest is cut (BT-902).
+export const HOVER_MAX_LINES = 12;
+
+/**
+ * The `rendererRich.processHoverInfo` hook: Shiki's default cleanup, then a line cap.
+ *
+ * Every popup ships inline in the page's RSC payload, each highlighted token with a two-theme style object, so one long
+ * type is many kilobytes per hover. The one that matters is `BT` itself: 37 lines and about 17 KiB of payload, repeated
+ * on every `BT` token of every example, a quarter to two fifths of the heaviest docs pages' HTML. A longer type keeps
+ * its first `HOVER_MAX_LINES` lines plus a comment line saying how many were cut. The JSDoc below the type is not
+ * touched. A type only one line over the cap is left whole, since the marker would replace that line and save nothing.
+ *
+ * @param {string} type The raw hover text from Twoslash.
+ * @returns {string}
+ */
+export function capHoverInfo(type) {
+    const content = defaultHoverInfoProcessor(type);
+    const lines = content.split('\n');
+
+    if (lines.length <= HOVER_MAX_LINES + 1) {
+        return content;
+    }
+
+    const kept = lines.slice(0, HOVER_MAX_LINES);
+
+    return [...kept, `// ... ${lines.length - HOVER_MAX_LINES} more lines, truncated`].join('\n');
+}
 
 /**
  * Whether the Twoslash transformer should run.

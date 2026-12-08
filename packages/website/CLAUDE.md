@@ -39,7 +39,7 @@ call, which fails with `eslint: command not found` and is not a real lint result
 | --- | --- |
 | Site and plugin config, layouts, global head, MDX component map | `press.config.tsx` |
 | MDX collection config, Twoslash wiring | `source.config.ts` |
-| Twoslash gate, compiler options | `scripts/twoslash-config.mjs` |
+| Twoslash gate, compiler options, hover line cap | `scripts/twoslash-config.mjs` |
 | Waku / Vite plugins | `waku.config.ts` |
 | Generated MDX loader | `.source/` (gitignored; run `fumadocs-mdx` or `pnpm run typecheck`) |
 | Engine API truth | `packages/blit386/docs/` in this monorepo - never this package |
@@ -513,6 +513,34 @@ a specific block typechecked - a page with several blocks can show a nonzero cou
 (see BT-427). To confirm one block specifically, grep the built HTML for a distinctive identifier from that block's
 source and check whether it renders as a hoverable `twoslash-hover` token instead of plain syntax-highlighted text.
 
+### Hover size
+
+Popup content is not in the server-rendered DOM (Base UI renders no closed popover); its only copy is the inline RSC
+flight payload, where every highlighted token carries a two-theme style object. So a long hover type costs kilobytes per
+occurrence. The `BT` hover was the outlier: 37 lines, about 17 KiB of payload, on every `BT` token of every example.
+`capHoverInfo` in `scripts/twoslash-config.mjs`, wired as `rendererRich.processHoverInfo` in `source.config.ts`, runs
+Shiki's own `defaultHoverInfoProcessor` (hence the direct `@shikijs/twoslash` devDependency) and then cuts any type over
+`HOVER_MAX_LINES` (12) lines to its first 12 plus a `// ... N more lines, truncated` line. A type only one line over is
+left whole. JSDoc and tags below the type are untouched, and the hover token count does not change. Only `BT` hits the
+cap today (358 hovers site-wide; the next longest type is 13 lines). A `// ^?` callout goes through the same hook, so it
+is capped too (no doc uses one today). The cap's cleanup must match the renderer's, so `renovate.json` groups
+`@shikijs/twoslash` with `fumadocs-twoslash`; bump them together.
+
+Measured on one build before and after (BT-902, 2026-12-08, uncompressed HTML / gzip):
+
+| Page | Before | After |
+| --- | --- | --- |
+| api/palette | 1128 / 80 KiB | 842 / 71 KiB |
+| api/rendering | 2319 / 132 KiB | 1503 / 107 KiB |
+| api/audio | 1930 / 114 KiB | 1278 / 90 KiB |
+| guides/input | 2433 / 135 KiB | 1454 / 105 KiB |
+| api/core | 1717 / 146 KiB | 1268 / 129 KiB |
+
+All docs HTML went from 36.6 to 31.8 MiB, and the Worker upload from 44.24 to 33.09 MiB. DOM element counts did not
+move: most elements on these pages are Shiki token spans and tables, not Twoslash. The remaining popup weight is repeats
+(palette has 178 hovers but 74 distinct ones); storing each distinct popup once per page is the next step if pages must
+shrink further.
+
 ### The gate
 
 `isTwoslashEnabled()` in `scripts/twoslash-config.mjs` decides whether the transformer runs. Absent an override it
@@ -782,5 +810,6 @@ build, leaving the layout and route-template entries; Waku renders a static slot
 reach it still renders. The patch throws if a Waku upgrade changes the file's shape. The MDX modules have to stay:
 `core:get-text` reads each page's markdown from them for markdown negotiation and the MCP server's `get_doc_page` and
 `search_docs`. They are now the bulk of the Worker, and Twoslash's hover markup is the bulk of them (the largest,
-`assets/input-*.js` and `assets/rendering-*.js`, are 3.7 and 3.5 MiB), so every Twoslash-heavy API doc grows the
-uncompressed figure. Raise a budget only after you have measured what is growing.
+`assets/rendering-*.js` and `assets/input-*.js`, are 2.1 and 2.0 MiB since the BT-902 hover cap, down from 3.8 and 4.0
+MiB), so every Twoslash-heavy API doc grows the uncompressed figure. Raise a budget only after you have measured what is
+growing.
