@@ -7,11 +7,15 @@ import { SearchWarmup } from './components/search-warmup';
 
 vi.mock('fumadocs-core/search/client/flexsearch-static', () => ({ flexsearchStaticClient: vi.fn() }));
 
+const search = vi.fn();
+
 describe('SearchWarmup', () => {
     let unmount: () => void;
 
     beforeEach(async () => {
-        vi.mocked(flexsearchStaticClient).mockClear();
+        vi.mocked(flexsearchStaticClient).mockReset();
+        search.mockReset().mockResolvedValue([]);
+        vi.mocked(flexsearchStaticClient).mockReturnValue({ deps: [], search });
         Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
         document.body.innerHTML = '<button data-search><svg id="icon"></svg></button><button id="other"></button>';
 
@@ -56,6 +60,15 @@ describe('SearchWarmup', () => {
         await new Promise((resolve) => setTimeout(resolve, 20));
 
         expect(flexsearchStaticClient).not.toHaveBeenCalled();
+    });
+
+    it('logs a failed download instead of leaving an unhandled rejection', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        search.mockRejectedValue(new Error('failed to fetch exported search indexes'));
+        document.getElementById('icon')?.dispatchEvent(new Event('pointerover', { bubbles: true }));
+        await vi.waitFor(() => expect(warn).toHaveBeenCalledWith('Search index warm-up failed', expect.any(Error)));
+
+        warn.mockRestore();
     });
 
     it('ignores other elements', () => {
