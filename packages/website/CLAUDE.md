@@ -535,8 +535,10 @@ JSDoc `{@link X}` (BT-920): TypeScript returns each link as separate display par
 a popup's docs read `before \n{@link \nX \n}\n after` and fumadocs-twoslash's `{@link}` strip leaves a blank line, which
 splits the sentence into paragraphs. `createLinkJoiningTwoslasher` (`scripts/twoslash-config.mjs`, passed as
 `twoslasher` in `source.config.ts`) wraps `createTwoslasher` and rejoins each link onto one line. It replaces
-fumadocs-twoslash's own instance, so it repeats that instance's `vfsRoot` and `moduleResolution`; keep them in step on a
-`fumadocs-twoslash` bump. Tag text (`@param` and the like) is not rejoined.
+fumadocs-twoslash's own instance, so it repeats only that instance's `vfsRoot` and `moduleResolution`, and leaves its
+`tsModule` and `tsLibDirectory` to twoslash's defaults; compare against fumadocs-twoslash's `lazyInstance` on a bump.
+Only the options passed to `createLinkJoiningTwoslasher` apply to the instance; `twoslashOptions` in `source.config.ts`
+is no longer read by it. Tag text (`@param` and the like) is not rejoined.
 
 Measured on one build before and after (BT-902, 2026-12-08, uncompressed HTML / gzip):
 
