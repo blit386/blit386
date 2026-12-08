@@ -193,6 +193,15 @@
       "matchStrings": ["\"(?<depName>[^\"]+)\": \"\\^(?<currentValue>\\d[^\"]*)\""],
       "datasourceTemplate": "npm",
       "versioningTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "The $schema URL of every biome.json, which names the Biome version and otherwise lags the CLI bump (BT-921). depName matches the linting and formatting group, so the schema moves in the same PR as @biomejs/biome",
+      "managerFilePatterns": ["/(^|/)biome\\.json$/"],
+      "matchStrings": ["schemas/(?<currentValue>\\d[^/]*)/schema\\.json"],
+      "depNameTemplate": "@biomejs/biome",
+      "datasourceTemplate": "npm",
+      "versioningTemplate": "npm"
     }
   ]
 }

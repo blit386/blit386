@@ -58,7 +58,8 @@ and the `:gitSignOff` preset for the DCO workflow. What Renovate leaves alone or
 
 Renovate also covers the copies outside the workspace: the scaffolder's CI template and the kit's `copilot.ts` action
 pins (grouped with the repo workflows), and the caret-ranged dependencies of the scaffolder's `package.json.tmpl` files
-(a regex manager, grouped by package name with the workspace's own copies).
+(a regex manager, grouped by package name with the workspace's own copies), and the `$schema` URL of every `biome.json`
+(a regex manager, grouped with `@biomejs/biome` so the schema and the CLI move together).
 
 Renovate passes no release age to pnpm, and pnpm applies its own `minimumReleaseAge` to every package it resolves. A
 bare name in `minimumReleaseAgeExclude` lets pnpm pick a days-old release whose exactly pinned sub-packages are not
