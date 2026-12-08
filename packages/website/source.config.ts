@@ -2,7 +2,12 @@ import { defineConfig, defineDocs } from 'fumadocs-mdx/config';
 import { blogMetaSchema, blogPageSchema, metaSchema, pageSchema } from 'fumapress/adapters/mdx/schema';
 import { transformerTwoslash } from 'fumadocs-twoslash';
 import { z } from 'zod';
-import { capHoverInfo, isTwoslashEnabled, TWOSLASH_COMPILER_OPTIONS } from './scripts/twoslash-config.mjs';
+import {
+    capHoverInfo,
+    createLinkJoiningTwoslasher,
+    isTwoslashEnabled,
+    TWOSLASH_COMPILER_OPTIONS,
+} from './scripts/twoslash-config.mjs';
 import { rewriteForMarkdown } from './src/home-markdown';
 
 // Gated in scripts/twoslash-config.mjs: on for CLOUDFLARE or WORKERS_CI (Waku's own
@@ -48,6 +53,8 @@ export default defineConfig({
                       transformerTwoslash({
                           throws: false,
                           twoslashOptions: { compilerOptions: TWOSLASH_COMPILER_OPTIONS },
+                          // Keeps a sentence in one paragraph around each {@link} in a popup's JSDoc (BT-920).
+                          twoslasher: createLinkJoiningTwoslasher({ compilerOptions: TWOSLASH_COMPILER_OPTIONS }),
                           // Caps long hover types; `BT`'s was the largest share of a heavy page's HTML (BT-902).
                           rendererRich: { processHoverInfo: capHoverInfo },
                       }),

@@ -2,6 +2,7 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createTwoslasher } from 'twoslash';
 import { capHoverInfo, HOVER_MAX_LINES, TWOSLASH_COMPILER_OPTIONS } from '../twoslash-config.mjs';
+import { createLinkJoiningTwoslasher, joinLinkParts } from '../twoslash-config.mjs';
 
 /**
  * @param {number} count
@@ -49,5 +50,30 @@ describe('capHoverInfo (BT-902)', () => {
         assert.equal(lines[0], 'const BT: {');
         assert.equal(lines.length, HOVER_MAX_LINES + 1);
         assert.match(lines.at(-1) ?? '', /^\/\/ \.\.\. \d+ more lines, truncated$/);
+    });
+});
+
+describe('joinLinkParts (BT-920)', () => {
+    test('puts a split {@link} back inline', () => {
+        assert.equal(joinLinkParts('a \n{@link \nFoo.bar \n}\n b'), 'a {@link Foo.bar} b');
+    });
+
+    test('keeps punctuation right after the link attached', () => {
+        assert.equal(joinLinkParts('see \n{@link \nFoo \n}\n.'), 'see {@link Foo}.');
+    });
+
+    test('leaves text without a link, and real line breaks, alone', () => {
+        assert.equal(joinLinkParts('one\ntwo'), 'one\ntwo');
+    });
+});
+
+describe('createLinkJoiningTwoslasher (BT-920)', () => {
+    test('a real JSDoc comes out with its links on one line', () => {
+        const twoslasher = createLinkJoiningTwoslasher({ compilerOptions: TWOSLASH_COMPILER_OPTIONS });
+        const code = '/** Run {@link f} now, then {@link f} again. */\nexport function f(): void {}\nf();';
+        const node = twoslasher(code, 'ts').nodes.find((n) => 'docs' in n && n.docs);
+        const docs = node && 'docs' in node ? node.docs : undefined;
+
+        assert.equal(docs, 'Run {@link f} now, then {@link f} again.');
     });
 });
