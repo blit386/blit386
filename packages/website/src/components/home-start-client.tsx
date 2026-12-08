@@ -104,8 +104,9 @@ interface HomeStartClientProps {
  * Rolling needs no timer: the ring's CSS animation is the clock, and pausing it (hover, keyboard focus, focus in the
  * game or the idea field) or `prefers-reduced-motion` (no animation at all) stops the advance with it.
  *
- * The game (and the ring with it) starts only after `load` and an idle moment; until then the band shows the example's
- * fill color.
+ * The game (and the ring with it) starts only after `load` and an idle moment; until then the band holds an empty box
+ * the game's size on its fill color, not an iframe without `src`, which would take focus and be announced as an empty
+ * game.
  *
  * shortcut: the next game is not preloaded before its turn; add a hidden second iframe if the swap feels slow.
  */
@@ -156,23 +157,27 @@ export function HomeStartClient({ examples, origin, children }: HomeStartClientP
                 {example && (
                     <div className={styles.showcase} data-paused={ideaFocused || gameFocused || undefined}>
                         <div className={styles.band} style={{ backgroundColor: example.fill }}>
-                            <iframe
-                                key={example.slug}
-                                ref={gameRef}
-                                src={started ? exampleSrc(origin, example.slug) : undefined}
-                                title={`${example.name}, an example game`}
-                                className={styles.game}
-                                onPointerEnter={() => {
-                                    pointerOnGame.current = true;
-                                }}
-                                onPointerLeave={() => {
-                                    pointerOnGame.current = false;
-                                }}
-                                // Same sandbox as `DemoEmbed`. The game stays in its own demos.blit386.dev origin, so
-                                // it cannot reach this page; with an opaque origin (no `allow-same-origin`) the game
-                                // never rendered in testing.
-                                sandbox="allow-scripts allow-same-origin"
-                            />
+                            {started ? (
+                                <iframe
+                                    key={example.slug}
+                                    ref={gameRef}
+                                    src={exampleSrc(origin, example.slug)}
+                                    title={`${example.name}, an example game`}
+                                    className={styles.game}
+                                    onPointerEnter={() => {
+                                        pointerOnGame.current = true;
+                                    }}
+                                    onPointerLeave={() => {
+                                        pointerOnGame.current = false;
+                                    }}
+                                    // Same sandbox as `DemoEmbed`. The game stays in its own demos.blit386.dev origin, so
+                                    // it cannot reach this page; with an opaque origin (no `allow-same-origin`) the game
+                                    // never rendered in testing.
+                                    sandbox="allow-scripts allow-same-origin"
+                                />
+                            ) : (
+                                <div className={styles.game} />
+                            )}
                         </div>
 
                         <div className={styles.strip}>

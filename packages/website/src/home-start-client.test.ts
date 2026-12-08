@@ -29,9 +29,10 @@ const originalIdle = window.requestIdleCallback;
 const originalCancelIdle = window.cancelIdleCallback;
 
 let readyState: DocumentReadyState;
-let unmount: () => void;
+let unmount = () => {};
 
-const gameSrc = () => document.querySelector('iframe')?.getAttribute('src') ?? null;
+const game = () => document.querySelector('iframe');
+const gameSrc = () => game()?.getAttribute('src') ?? null;
 const ring = () => document.querySelector('svg');
 
 const render = async () => {
@@ -57,6 +58,7 @@ describe('HomeStartClient game start', () => {
         readyState = 'loading';
         vi.spyOn(document, 'readyState', 'get').mockImplementation(() => readyState);
         document.body.innerHTML = '';
+        unmount = () => {};
     });
 
     afterEach(() => {
@@ -69,14 +71,13 @@ describe('HomeStartClient game start', () => {
     it('renders the band with no game and no ring until load and idle', async () => {
         await render();
 
-        expect(document.querySelector('iframe')).not.toBeNull();
-        expect(gameSrc()).toBeNull();
+        expect(game()).toBeNull();
         expect(ring()).toBeNull();
         expect(idle).not.toHaveBeenCalled();
 
         await act(async () => window.dispatchEvent(new Event('load')));
         expect(idle).toHaveBeenCalledWith(expect.any(Function), { timeout: 2000 });
-        expect(gameSrc()).toBeNull();
+        expect(game()).toBeNull();
 
         runIdle();
         expect(gameSrc()).toContain('/examples/first');
@@ -98,7 +99,7 @@ describe('HomeStartClient game start', () => {
         readyState = 'complete';
         await render();
 
-        expect(gameSrc()).toBeNull();
+        expect(game()).toBeNull();
         act(() => vi.runAllTimers());
         expect(gameSrc()).toContain('/examples/first');
     });
@@ -108,7 +109,7 @@ describe('HomeStartClient game start', () => {
         await render();
 
         act(() => document.querySelector<HTMLButtonElement>('[aria-label="Next example"]')?.click());
-        expect(gameSrc()).toBeNull();
+        expect(game()).toBeNull();
 
         runIdle();
         expect(gameSrc()).toContain('/examples/second');
