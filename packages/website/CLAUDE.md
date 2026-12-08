@@ -267,9 +267,9 @@ other early requests share the link (BT-901).
   rewritten too, and none exists. It skips a tag that already has a `fetchpriority`, and fails the build when a page
   carrying Waku's hydration bootstrap (`globalThis.__WAKU_HYDRATE__`, a manual-sync copy of Waku's output) has no
   modulepreload (or when no page has one), so a framework change cannot make it a silent no-op. It patches files only:
-  the 404 Waku renders on demand in the Worker for an unknown URL keeps its High-priority modulepreloads. Removing the
-  tags outright measured 0.6-0.7 s more simulated LCP gain than lowering them, but hydration up to 1.25 s later than
-  before under real throttling.
+  the 404 Waku renders on demand in the Worker for an unknown URL keeps its High-priority modulepreloads. Lowering the
+  tags leaves simulated LCP where it was (the simulation still counts every request that starts before the paint);
+  removing them outright cut it by 0.6-0.7 s, but made hydration up to 1.25 s later than before under real throttling.
 
 Measured on 2026-12-08 with mobile Lighthouse 12 against a local production build behind a gzip proxy (wrangler serves
 no compression), 3 runs each, home / getting-started / api/palette:
@@ -282,10 +282,10 @@ no compression), 3 runs each, home / getting-started / api/palette:
 
 CLS stayed at 0 on home and getting-started; api/palette shows about 0.09 when DegularText swaps in, the same with and
 without the preloads under devtools throttling (0.09-0.13 in simulated runs, against 0-0.09 before). Preloading only
-DegularText Regular measured no gain. The simulated figure is what PageSpeed Insights shows; it counts every request
-started before the first paint against LCP, so real throttled loads paint well before it. What the text looks like: on a
-throttled load it now appears 0.6-0.7 s sooner but stays in the fallback font for about 2 s instead of 0.5 s before
-DegularText swaps in.
+DegularText Regular measured no gain. The simulation is deterministic, so cells repeated across rows are real repeats,
+not copies. The simulated figure is what PageSpeed Insights shows; it counts every request started before the first
+paint against LCP, so real throttled loads paint well before it. What the text looks like: on a throttled load it now
+appears 0.6-0.7 s sooner but stays in the fallback font for about 2 s instead of 0.5 s before DegularText swaps in.
 
 ## Test runners
 
