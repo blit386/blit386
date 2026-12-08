@@ -17,6 +17,7 @@ export function DemoShowcase() {
                         className={`group ${styles.card}`}
                     >
                         <div className={styles.thumbnail}>
+                            {/* loading="lazy" keeps React 19 from hoisting a head preload per thumbnail (BT-915). */}
                             <img
                                 src={demo.thumbnail}
                                 alt={demo.title}

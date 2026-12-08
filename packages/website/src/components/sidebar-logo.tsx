@@ -1,6 +1,7 @@
 import styles from './sidebar-logo.module.css';
 
 export function SidebarLogo() {
+    // loading="lazy" keeps React 19 from hoisting a head preload per img (BT-915). The theme variant hidden by CSS is not fetched until a toggle.
     return (
         <span className={styles.wrapper}>
             <img
