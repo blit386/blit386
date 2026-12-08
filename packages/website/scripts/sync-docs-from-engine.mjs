@@ -474,13 +474,14 @@ const extractTitleAndBody = (markdown, source) => {
 
 /**
  * Drop the lead paragraph when it duplicates the frontmatter description, which
- * Fumadocs already renders as the page subtitle. Only an exact match is removed.
+ * Fumadocs already renders as the page subtitle. Only an exact match (ignoring line wraps) is removed.
  */
 const dropDuplicateIntro = (body, description) => {
     const breakIndex = body.indexOf('\n\n');
     const firstParagraph = (breakIndex === -1 ? body : body.slice(0, breakIndex)).trim();
 
-    if (firstParagraph !== description.trim()) {
+    // Prettier wraps a long lead paragraph; the frontmatter description is one line.
+    if (firstParagraph.replace(/\s+/gu, ' ') !== description.trim()) {
         return body;
     }
 

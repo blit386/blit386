@@ -23,6 +23,8 @@ notes, including dependency bumps and CI changes omitted here for brevity.
 
 ### Changed
 
+- `@blit386/kit`: the two always-on rules (`blit-api-names`, `blit-integer-coords`) now carry a descriptive one-sentence
+  description instead of a short label.
 - `create-blit386` and `@blit386/kit`: the comments in the starter game and the `blit clean` skeletons now use the
   imperative instead of "we".
 
