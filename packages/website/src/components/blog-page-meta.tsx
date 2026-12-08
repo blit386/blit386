@@ -116,7 +116,7 @@ export function renderBlogTagsMeta(ctx: AppContext, tagsPath: string, title: str
  * (there is no `Page` backing a tag), and, like `renderBlogTagsMeta`, there is no OG image. */
 export function renderBlogTagMeta(ctx: AppContext, tagsPath: string, tag: string) {
     const title = `Tag "${tag}"`;
-    const description = `Blog posts tagged "${tag}" on ${ctx.siteConfig.name}.`;
+    const description = `All ${ctx.siteConfig.name} blog posts tagged "${tag}": release notes, feature write-ups, and engine updates filed under this topic.`;
 
     return renderListingMeta(ctx, `${tagsPath}/${tag}`, title, description, { noindex: true });
 }

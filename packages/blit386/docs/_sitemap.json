@@ -10,7 +10,7 @@
     {
       "src": "api-core.md",
       "path": "api/core",
-      "description": "Bootstrap, initialization, and default configuration."
+      "description": "Bootstrap, initialization, and default configuration: how a BLIT386 game starts, and which engine defaults you can override with configure()."
     },
     {
       "src": "api-overlay.md",
@@ -25,7 +25,7 @@
     {
       "src": "api-camera.md",
       "path": "api/camera",
-      "description": "The camera's global pixel offset and world-clamp helpers."
+      "description": "The camera's global integer pixel offset for all draw calls, plus the world-clamp helpers and how the offset persists across zero-update frames."
     },
     {
       "src": "api-easing.md",
@@ -40,7 +40,7 @@
     {
       "src": "api-core-types.md",
       "path": "api/core-types",
-      "description": "The integer core types: Vector2i, Rect2i, and Color32."
+      "description": "The integer core types shared across the engine - Vector2i for points, Rect2i for rectangles, and Color32 for colors - and their helpers."
     },
     {
       "src": "api-browser-support.md",
@@ -50,7 +50,7 @@
     {
       "src": "api-rendering.md",
       "path": "api/rendering",
-      "description": "Primitives, sprites, text, post-process effects, and frame capture."
+      "description": "Drawing primitives, sprites, text, post-process effects, and frame capture, plus draw order and how the WebGPU and software backends match."
     },
     {
       "src": "api-palette.md",
@@ -60,7 +60,7 @@
     {
       "src": "api-assets.md",
       "path": "api/assets",
-      "description": "Sprite sheets, bitmap fonts, and asset loading."
+      "description": "Loading sprite sheets and bitmap fonts: asset size limits, sprite setup, palette offsets, hot-replacing assets, and the built-in system font."
     },
     {
       "src": "api-audio.md",
@@ -70,7 +70,7 @@
     {
       "src": "guide-input.md",
       "path": "guides/input",
-      "description": "Pointer, keyboard, gamepad, and text-accumulation input in BLIT386."
+      "description": "Pointer, keyboard, gamepad, and text-accumulation input in BLIT386: slot model, position and delta, buttons, frame timing, and coordinates."
     },
     {
       "src": "guide-game-loop.md",
@@ -90,7 +90,7 @@
     {
       "src": "guide-palette-presets.md",
       "path": "guides/palette-presets",
-      "description": "Exact color data for the built-in Palette presets and the HUD preset."
+      "description": "Exact color data for the built-in Palette presets (VGA, CGA, C64, Game Boy, Pico8, NES) and the HUD preset applied by palette.applyHUD()."
     },
     {
       "src": "guide-overlay.md",
@@ -140,7 +140,7 @@
     {
       "src": "performance-smoke-matrix.md",
       "path": "performance/smoke-matrix",
-      "description": "Manual smoke-test checklist for the Canvas 2D software renderer."
+      "description": "Manual smoke-test checklist for the Canvas 2D software renderer: environments, the test matrix, known exclusions, and pass criteria."
     },
     {
       "src": "reference-deprecations.md",
@@ -160,7 +160,7 @@
     {
       "src": "reference-authors.md",
       "path": "reference/authors",
-      "description": "Who made this. So far, just one person."
+      "description": "Who made BLIT386: a personal project by one person, Václav Vančura, with his background and where to find him online."
     }
   ]
 }

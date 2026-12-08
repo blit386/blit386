@@ -318,6 +318,10 @@ describe('dropDuplicateIntro', () => {
     test('trims whitespace before comparing', () => {
         assert.equal(dropDuplicateIntro('  Match  \n\nMore.', 'Match'), 'More.');
     });
+
+    test('drops a lead paragraph that Prettier wrapped across lines', () => {
+        assert.equal(dropDuplicateIntro('One two\nthree.\n\nMore.', 'One two three.'), 'More.');
+    });
 });
 
 describe('stripSiteBanner', () => {

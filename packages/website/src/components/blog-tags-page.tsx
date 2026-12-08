@@ -11,7 +11,7 @@ const DefaultBlogTagsPage = createBlogTagsPage();
 const DefaultBlogTagPage = createBlogTagPage();
 
 const TAGS_TITLE = 'All Tags';
-const TAGS_DESCRIPTION = `Browse all tags used on the ${SITE_NAME} blog.`;
+const TAGS_DESCRIPTION = `Browse every tag used on the ${SITE_NAME} blog and jump to the release notes, feature write-ups, and updates filed under each topic.`;
 
 /**
  * Thin wrappers around fumapress's default tags pages. `BlogLayout` no longer assigns

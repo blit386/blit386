@@ -1,5 +1,7 @@
 ---
-description: BLIT386 public API names for game projects
+description:
+  Use the public BT namespace and configure() field names from the blit386 engine in game projects, never internal
+  classes.
 alwaysApply: true
 ---
 

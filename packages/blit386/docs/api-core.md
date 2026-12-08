@@ -10,7 +10,8 @@
 
 <!-- blit386.dev-banner:end -->
 
-Bootstrap, initialization, and default configuration.
+Bootstrap, initialization, and default configuration: how a BLIT386 game starts, and which engine defaults you can
+override with configure().
 
 The rest of the core API surface lives in dedicated pages: [Overlay](api-overlay.md) (HUD configure flags and style),
 [Game Loop](api-game-loop.md) (tick timing, `Timer`, and the `BT.renderAlpha` render-interpolation factor),
