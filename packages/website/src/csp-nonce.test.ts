@@ -310,6 +310,31 @@ describe('cspNoncePlugin', () => {
         });
     });
 
+    describe('trailing-slash redirect (BT-895)', () => {
+        const redirect = (location: string) => new Response(null, { status: 307, headers: { location } });
+
+        it('turns the assets 307 for a trailing slash into a 308 and keeps the target', async () => {
+            const response = await wrap(redirect('/docs/api/audio'))(
+                new Request('https://blit386.dev/docs/api/audio/'),
+            );
+
+            expect(response.status).toBe(308);
+            expect(response.headers.get('location')).toBe('/docs/api/audio');
+            expect(response.headers.get('strict-transport-security')).toBe(
+                SECURITY_HEADERS['Strict-Transport-Security'],
+            );
+        });
+
+        it.each([
+            ['a cross-origin target', 'https://example.com/docs/api/audio'],
+            ['a different path', '/elsewhere'],
+        ])('leaves a 307 with %s alone', async (_label, location) => {
+            const response = await wrap(redirect(location))(new Request('https://blit386.dev/docs/api/audio/'));
+
+            expect(response.status).toBe(307);
+        });
+    });
+
     describe('report-only rollout', () => {
         it('reports instead of enforcing when the binding says so', async () => {
             const response = await wrap(htmlResponse(), { createRewriter: createRewriterSpy().createRewriter })(

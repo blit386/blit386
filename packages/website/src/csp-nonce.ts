@@ -163,10 +163,30 @@ function withSecurityHeaders(response: Response): Response {
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
+/**
+ * The assets `html_handling: "drop-trailing-slash"` answers `/docs/x/` with a 307 to `/docs/x`. The
+ * slash form never comes back, so say so with a 308 and let crawlers consolidate (BT-895). Only that
+ * redirect is touched: same origin, same path minus the trailing slash.
+ */
+function withPermanentSlashRedirect(response: Response, request: Request): Response {
+    const location = response.headers.get('location');
+    if (response.status !== 307 || location === null) {
+        return response;
+    }
+
+    const from = new URL(request.url);
+    const to = new URL(location, from);
+    if (to.origin !== from.origin || from.pathname === '/' || to.pathname !== from.pathname.replace(/\/+$/, '')) {
+        return response;
+    }
+
+    return new Response(response.body, { status: 308, statusText: 'Permanent Redirect', headers: response.headers });
+}
+
 /** Wraps one `fetch` so every response carries the security headers and HTML comes back stamped. */
 function wrapFetch(inner: EntryFetch, options: CspNonceOptions): EntryFetch {
     return async (request, env, ctx) => {
-        const response = withSecurityHeaders(await inner(request, env, ctx));
+        const response = withSecurityHeaders(withPermanentSlashRedirect(await inner(request, env, ctx), request));
         const createRewriter = resolveRewriterFactory(options.createRewriter);
 
         if (createRewriter === undefined || !isStampableHtml(response, request.method)) {
