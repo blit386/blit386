@@ -23,8 +23,10 @@ overrides:
   # Dev-only, reached through eslint (@eslint/config-array), api-extractor, and
   # vite-plugin-dts (@vue/language-core), so it never enters a runtime bundle - but
   # `security:audit` covers dev + prod, so it fails CI. 11.0.1 is the only patch (no
-  # backport), so this crosses the major each consumer declares.
-  minimatch@<11.0.1: 11.0.8
+  # backport), so this crosses the major each consumer declares. GHSA-3924-r96c-gp9w (low):
+  # a `__proto__` options key poisons the shared matcher cache in 11.0.6-11.0.9; 11.0.10 is
+  # the patch, so the override also lifts the 11.0.9 copy eslint and glob resolve.
+  minimatch@<11.0.10: 11.0.10
   # GHSA-3g3m-2fjr-6pw4 (moderate): AbortSignal cancellation bypass allows post-timeout
   # filesystem traversal. Dev-only, reached through nyc, rimraf, and test-exclude
   # (coverage tooling in packages/blit386), so it never enters a runtime bundle - but
