@@ -42,6 +42,12 @@ const exampleSchema = z
          * cross-origin iframe, and the iframe spans the band, so a fixed-size game is centered on its page's background.
          */
         fill: z.string().regex(/^#[0-9a-f]{6}$/iu),
+
+        /**
+         * True only for a run made with the touch-aware prompt (BT-935), so the game plays by tap or drag. Without it, a
+         * touch device shows "Best with a keyboard" in place of the caption (design doc 10.3).
+         */
+        touch: z.boolean().optional(),
     })
     .strict();
 

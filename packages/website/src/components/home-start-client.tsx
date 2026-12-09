@@ -198,14 +198,21 @@ export function HomeStartClient({ examples, origin, children }: HomeStartClientP
                         <div className={styles.strip}>
                             {several && !touched && <Ring key={index} onDone={() => go(1)} />}
 
-                            <p className={styles.caption}>
-                                <strong>{example.name}</strong> - {example.caption}
-                                {example.earlierPrompt && (
-                                    <>
-                                        {' '}
-                                        (<a href={promptAtCommitUrl(example.promptCommit)}>that prompt</a>)
-                                    </>
-                                )}
+                            {/* On the narrow layout the name sits on line 1 and the caption on line 2 (design doc 10.3). */}
+                            <p className={styles.caption} data-touch={example.touch || undefined}>
+                                <strong className={styles.name}>{example.name}</strong>
+                                <span className={styles.dash}> - </span>
+                                <span className={styles.captionText}>
+                                    {example.caption}
+                                    {example.earlierPrompt && (
+                                        <>
+                                            {' '}
+                                            (<a href={promptAtCommitUrl(example.promptCommit)}>that prompt</a>)
+                                        </>
+                                    )}
+                                </span>
+                                {/* Shown by the CSS on a touch screen when the game was not made to play by touch. */}
+                                <span className={styles.keyboardNote}>Best with a keyboard</span>
                             </p>
 
                             {several && (
@@ -224,6 +231,11 @@ export function HomeStartClient({ examples, origin, children }: HomeStartClientP
                                             aria-current={entryIndex === index || undefined}
                                         />
                                     ))}
+
+                                    {/* In place of the dots on the narrow layout: eight 44px targets do not fit. */}
+                                    <span className={styles.counter}>
+                                        {index + 1} / {examples.length}
+                                    </span>
 
                                     <button type="button" onClick={() => go(1)} aria-label="Next example">
                                         &rarr;

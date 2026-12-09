@@ -210,3 +210,128 @@
 .manual {
     @apply mt-3 h-40 w-full rounded border border-fd-card bg-fd-background p-2 font-mono text-xs;
 }
+
+/*
+ * Phone layout (design doc 10, BT-936). CSS alone decides what shows, so the server HTML and hydration agree. The layout
+ * changes only below 48rem; the third condition, a caption swap, applies at any width. Three conditions:
+ * - narrow (`width < 48rem`, the docs breakpoint): the prompt box folds and the strip takes two lines with a counter;
+ * - phone (narrow and `pointer: coarse`): "Send this to my computer", "...your AI app", and no sub-line, so both buttons
+ *   fit the first screen - a narrow desktop window keeps the desktop buttons and sub-line;
+ * - coarse at any width: "Best with a keyboard" for an example not made to play by touch.
+ */
+.send,
+.fold,
+.counter,
+.phoneOnly,
+.keyboardNote {
+    display: none;
+}
+
+.fold {
+    @apply cursor-pointer justify-self-start text-sm text-fd-primary underline;
+
+    grid-area: fold;
+}
+
+@media (width < 48rem) {
+    .intro {
+        @apply gap-y-3 pt-4;
+
+        grid-template-areas: 'head' 'sub' 'copy' 'fold' 'box' 'dev';
+    }
+
+    .fold {
+        display: block;
+    }
+
+    .box[data-folded] {
+        display: none;
+    }
+
+    .strip {
+        @apply grid gap-x-2 gap-y-0 pt-0 pb-2;
+
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-areas: 'ring name pager' 'text text text';
+        align-items: center;
+    }
+
+    .ring {
+        grid-area: ring;
+    }
+
+    .caption {
+        display: contents;
+    }
+
+    .name {
+        @apply truncate;
+
+        grid-area: name;
+    }
+
+    .dash,
+    .pager .dot {
+        display: none;
+    }
+
+    .captionText,
+    .keyboardNote {
+        grid-area: text;
+    }
+
+    .pager {
+        @apply gap-0;
+
+        grid-area: pager;
+    }
+
+    /* 44px tap targets (WCAG 2.5.5); the counter between the arrows replaces the dots. */
+    .pager button {
+        @apply my-0 size-11 p-0;
+    }
+
+    .counter {
+        @apply block px-1 tabular-nums text-fd-foreground;
+    }
+}
+
+@media (width < 48rem) and (pointer: coarse) {
+    .intro {
+        grid-template-areas: 'head' 'send' 'copy' 'fold' 'box' 'dev';
+    }
+
+    /* The desktop sub-line explains the prompt box, which is folded here; dropping it keeps both buttons on screen. */
+    .intro > p:first-of-type {
+        display: none;
+    }
+
+    .phoneOnly {
+        display: inline;
+    }
+
+    /* "Send" is the primary action here, in the copy button's look; "Copy the prompt" steps back to the card color. */
+    .send {
+        @apply block cursor-pointer justify-self-start bg-fd-primary px-5 py-3 font-semibold text-fd-primary-foreground;
+        @apply shadow-[0_2px_var(--color-fd-background),0_4px_var(--color-fd-primary)];
+
+        grid-area: send;
+    }
+
+    .copy {
+        @apply bg-fd-card text-fd-foreground;
+        @apply shadow-[0_2px_var(--color-fd-background),0_4px_var(--color-fd-card)];
+    }
+}
+
+/* Hiding the caption leaves no claim of touch play the run did not have (design doc 10.3). */
+@media (pointer: coarse) {
+    .caption:not([data-touch]) .keyboardNote {
+        display: inline;
+    }
+
+    .caption:not([data-touch]) .captionText,
+    .caption:not([data-touch]) .dash {
+        display: none;
+    }
+}

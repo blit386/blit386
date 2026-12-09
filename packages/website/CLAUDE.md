@@ -216,16 +216,27 @@ rendered by React, not patched into the built HTML, so the live tab keeps it aft
   (`--disable-site-isolation-trials --disable-features=IsolateOrigins,site-per-process` in `--chrome-flags`); default
   headless Chrome runs the iframe in its own process. The server HTML has no game, so a visitor without JavaScript sees
   only the fill color.
+- **Phones (BT-936, design doc section 10).** CSS alone decides what shows (`home-start.module.css`, end of file), so
+  the server HTML and hydration agree, and the layout changes only below `48rem` (the caption swap at the end applies at
+  any width). Below `48rem` (narrow) the prompt box folds behind "Show the prompt" (`data-folded`; a failed copy unfolds
+  it to show the Ctrl+C fallback) and the strip takes two lines: name, arrows and a "2 / 6" counter in place of the dots
+  (44px targets), then the caption. Narrow and `(pointer: coarse)` (phone) adds "Send this to my computer" as the
+  primary button (`src/data/send-link.ts`, tested: `navigator.share` with the homepage URL and one line, a copied link
+  where share is missing or refused, a closed share sheet changes nothing, never the typed idea), "Copy the prompt" in
+  the card color, "...your AI app" after a copy, and hides the sub-line (the first `p`) so both buttons stay near the
+  first screen (owner, BT-936). A narrow desktop window keeps the desktop buttons and sub-line. On any
+  `(pointer: coarse)` device an example without `touch: true` shows "Best with a keyboard" in place of its caption.
 - **Example games are data.** Each is `packages/demos/public/examples/<slug>.html` (the chat app's file, unedited) plus
-  `<slug>.json` (name, idea, app, plan, model, date, prompt version, prompt commit, fill color). The `placeholder-*`
-  examples exist only to test the band on the next channel: the two production deploy jobs (`deploy.yml`) fail while one
-  exists (`pnpm run check:no-placeholders`, `scripts/check-no-placeholders.mjs`; not a module-level check:
-  `home-examples.ts` re-runs in the Worker on cold start), and `packages/demos/docs/placeholder-examples.md` says what
-  to delete. `src/data/home-examples.ts` globs the JSON at build time, validates it with zod (a bad file fails the
-  build), and builds the caption; a `promptVersion` other than the prompt's pinned engine version adds "an earlier
-  version of the prompt" and a link to `prompt.txt` at `promptCommit`, the full SHA of a commit holding the exact text
-  the run used (not a release tag: the 1.9.2 tag predates the file). With no files the band and strip are not rendered;
-  with one there is no ring, arrows or dots. The game runs in a sandboxed iframe (the same sandbox as `DemoEmbed`) from
+  `<slug>.json` (name, idea, app, plan, model, date, prompt version, prompt commit, fill color, and an optional `touch`
+  flag, true only for a run made with the touch-aware prompt, BT-935). The `placeholder-*` examples exist only to test
+  the band on the next channel: the two production deploy jobs (`deploy.yml`) fail while one exists
+  (`pnpm run check:no-placeholders`, `scripts/check-no-placeholders.mjs`; not a module-level check: `home-examples.ts`
+  re-runs in the Worker on cold start), and `packages/demos/docs/placeholder-examples.md` says what to delete.
+  `src/data/home-examples.ts` globs the JSON at build time, validates it with zod (a bad file fails the build), and
+  builds the caption; a `promptVersion` other than the prompt's pinned engine version adds "an earlier version of the
+  prompt" and a link to `prompt.txt` at `promptCommit`, the full SHA of a commit holding the exact text the run used
+  (not a release tag: the 1.9.2 tag predates the file). With no files the band and strip are not rendered; with one
+  there is no ring, arrows or dots. The game runs in a sandboxed iframe (the same sandbox as `DemoEmbed`) from
   demos.blit386.dev (next.demos.blit386.dev on the next channel, so `main` can be checked before a tag:
   `examplesOrigin`), whose `/examples/*` CSP allows jsDelivr (`packages/demos/docs/SECURITY-HEADERS.md`); blit386.dev's
   own CSP frames only demos.blit386.dev, plus `NEXT_DEMOS_ORIGIN` on the next channel (`buildCsp(nonce, nextChannel)`,
@@ -237,12 +248,14 @@ rendered by React, not patched into the built HTML, so the live tab keeps it aft
 Plausible is the only analytics (no cookies, so no banner). `press.config.tsx` loads its script and the inline
 `window.plausible` queue stub in the global head; the stub is an ordinary `<script>`, so `cspNoncePlugin` stamps it like
 any other. On its own the script records page views, `engagement`, outbound clicks, form submissions and file downloads
-(the options baked into the `pa-` script). The one custom event is the homepage's "Copy the prompt" button (BT-860):
+(the options baked into the `pa-` script). The first custom event is the homepage's "Copy the prompt" button (BT-860):
 `src/data/prompt-copy.ts` (tested) sends `PROMPT_COPY_EVENT` with `idea: edited | example | placeholder` (`placeholder`
 only when no example game is shown) after the clipboard write succeeds, or when the visitor copies from the manual
 Ctrl+C fallback box (its `copy` event). The copy works the same when a blocker removes Plausible. The event shows in the
 dashboard only once a custom-event goal with that exact name exists in Plausible's site settings; the `idea` property
-needs no setup.
+needs no setup. The second is the phone layout's "Send this to my computer" (BT-936): `src/data/send-link.ts` (tested)
+sends `SEND_LINK_EVENT` with `method: share | copy` after the share sheet or the link copy succeeds; a closed share
+sheet sends nothing. It needs its own goal with that exact name.
 
 jsDelivr downloads stand in for chat-made games actually running (they load the engine from the CDN):
 `curl -s https://data.jsdelivr.com/v1/stats/packages/npm/blit386 | jq .hits.total` is the last month's hits
