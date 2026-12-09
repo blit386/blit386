@@ -41,7 +41,8 @@ and the manager checks your report against it. So:
 
 1. Run the `review` skill (Skill tool, skill "review", args = every package the change touches - blit386, demos,
    website, kit, create-blit386, plus root when it touches root-owned files - followed by `--base HEAD`) on the
-   uncommitted change; `--base HEAD` keeps the branch's earlier, already-reviewed commits out of it.
+   uncommitted change; `--base HEAD` keeps the branch's earlier, already-reviewed commits out of it. The changelog lives
+   in `packages/blit386/docs/`, so a kit or scaffolder change with an Unreleased entry also needs `blit386`.
 2. Run the `ponytail:ponytail-review` skill (Skill tool) on the same uncommitted change.
 3. Fix every must-fix and warning. Apply suggestions where they are right; skip with a one-line reason where not.
    Suggestions apply only to lines this branch adds - existing tests and untouched code are read-only (global rule; a
