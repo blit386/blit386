@@ -8,8 +8,8 @@
  */
 
 import { existsSync, readdirSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isMainModule } from './is-main-module.mjs';
 
 import { NEXT_CHANNEL } from '../src/channel-vars.mjs';
 
@@ -65,6 +65,6 @@ function main() {
     console.log('No placeholder examples in a production build.');
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+if (isMainModule(import.meta.url)) {
     main();
 }
