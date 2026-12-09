@@ -80,8 +80,8 @@ describe('createLinkJoiningTwoslasher (BT-920)', () => {
 
 describe('link variants and tag text (BT-927)', () => {
     test('joinLinkParts rejoins {@linkcode} and {@linkplain}', () => {
-        assert.equal(joinLinkParts('a \n{@linkcode \nFoo \n}\n b'), 'a {@linkcode Foo} b');
-        assert.equal(joinLinkParts('a \n{@linkplain \nFoo \n}\n.'), 'a {@linkplain Foo}.');
+        assert.equal(joinLinkParts('a \n{@linkcode \nFoo \n}\n b'), 'a {@link Foo} b');
+        assert.equal(joinLinkParts('a \n{@linkplain \nFoo \n}\n.'), 'a {@link Foo}.');
     });
 
     test('a real JSDoc keeps all three link kinds inline, in docs and in tag text', () => {
@@ -98,10 +98,20 @@ describe('link variants and tag text (BT-927)', () => {
         const node = twoslasher(code, 'ts').nodes.find((n) => 'docs' in n && n.docs);
 
         assert.ok(node && 'docs' in node && 'tags' in node);
-        assert.equal(node.docs, 'Run {@linkcode f} and {@linkplain f}.');
+        assert.equal(node.docs, 'Run {@link f} and {@link f}.');
         assert.deepEqual(node.tags, [
             ['param', 'x Uses {@link f} here.'],
-            ['returns', 'See {@linkcode f} now.'],
+            ['returns', 'See {@link f} now.'],
         ]);
+    });
+});
+
+describe('link normalization for fumadocs-twoslash (BT-931)', () => {
+    test('joinLinkParts turns an unsplit {@linkcode} and {@linkplain} into {@link}', () => {
+        assert.equal(joinLinkParts('use {@linkcode Foo} or {@linkplain Bar}.'), 'use {@link Foo} or {@link Bar}.');
+    });
+
+    test('joinLinkParts leaves a plain {@link} unchanged', () => {
+        assert.equal(joinLinkParts('see {@link Foo}.'), 'see {@link Foo}.');
     });
 });
