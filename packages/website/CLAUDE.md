@@ -365,6 +365,10 @@ the static `.well-known/` JSON.
 Hand-authored: `content/index.mdx`, `showcase.mdx`, `community.mdx`, `mcp-server.mdx`, the root `content/meta.json`,
 `content/blog/**`, and under `content/docs/`: `index.mdx`, `getting-started.mdx`, `faq.mdx`, and the root `meta.json`.
 
+Blog frontmatter `tags` must be slugs (lowercase letters, digits, single hyphens): fumapress turns each tag into a route
+path unencoded, so `game jam` or `a/b` fails the whole static build with an error that names no post. `blog` in
+`source.config.ts` enforces it, so a bad tag fails `build` (and `dev`) with the post file named (BT-930).
+
 Generated, gitignored, never hand-edit: every `content/docs/<section>/<topic>.mdx` (flat files, not folder `index.mdx`),
 the section `meta.json` files, and `src/data/api-history.generated.json`. All of `content/docs/build-a-game/` is
 generated too (see Build a Game pages). They are not in git: `pnpm run sync:docs` writes them, and `build`, `typecheck`,
