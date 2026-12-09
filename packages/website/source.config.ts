@@ -95,12 +95,22 @@ export const docs = defineDocs({
     },
 });
 
+// fumapress hands raw tags to waku as route paths, so a tag with a space or slash breaks the
+// whole static build with an error that names no post (BT-930). Reject it here instead.
+const blogTagSchema = z
+    .string()
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Blog tags must be slugs: lowercase letters, digits and single hyphens only');
+
 export const blog = defineDocs({
     dir: 'content/blog',
 
     docs: {
         async: true,
-        schema: blogPageSchema.extend({ author: z.string().optional(), date: z.coerce.date().optional() }),
+        schema: blogPageSchema.extend({
+            author: z.string().optional(),
+            date: z.coerce.date().optional(),
+            tags: z.array(blogTagSchema).optional(),
+        }),
         postprocess: {
             includeProcessedMarkdown: true,
         },
