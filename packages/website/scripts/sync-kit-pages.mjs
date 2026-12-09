@@ -22,7 +22,8 @@
 
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { isMainModule } from './is-main-module.mjs';
 import { buildRegistry } from '../../demos/plugins/demo-registry.js';
 import { extractTitleAndBody, transformBody } from './sync-docs-from-engine.mjs';
 
@@ -449,6 +450,6 @@ export {
     SECTION,
 };
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMainModule(import.meta.url)) {
     main();
 }

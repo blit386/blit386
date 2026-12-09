@@ -27,4 +27,20 @@ describe('run-as-main check (BT-918)', () => {
             rmSync(dir, { recursive: true, force: true });
         }
     });
+
+    test('an argv[1] that is not a file is not the main module (no throw)', () => {
+        const moduleUrl = new URL('../is-main-module.mjs', import.meta.url).href;
+        const out = execFileSync(
+            process.execPath,
+            [
+                '--input-type=module',
+                '-e',
+                `import { isMainModule } from ${JSON.stringify(moduleUrl)}; console.log(isMainModule(import.meta.url));`,
+                'not-a-file',
+            ],
+            { encoding: 'utf8' },
+        );
+
+        assert.equal(out.trim(), 'false');
+    });
 });

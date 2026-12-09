@@ -30,6 +30,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isMainModule } from './is-main-module.mjs';
 import { WELL_KNOWN_FILES } from './check-well-known-schemas.mjs';
 
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -364,7 +365,7 @@ async function main() {
     console.log(`Advertised URLs OK (${paths.length} paths checked: ${paths.join(', ')}).`);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+if (isMainModule(import.meta.url)) {
     main().catch((error) => {
         console.error(`check:well-known-urls failed: ${describeError(error)}`);
         process.exit(1);
