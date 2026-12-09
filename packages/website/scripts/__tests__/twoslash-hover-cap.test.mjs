@@ -101,7 +101,7 @@ describe('link variants and tag text (BT-927)', () => {
         assert.equal(node.docs, 'Run {@link f} and {@link f}.');
         assert.deepEqual(node.tags, [
             ['param', 'x Uses {@link f} here.'],
-            ['returns', 'See {@linkcode f} now.'],
+            ['returns', 'See {@link f} now.'],
         ]);
     });
 });

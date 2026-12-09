@@ -53,7 +53,7 @@ const SPLIT_LINK = /\n?\{@(link|linkcode|linkplain)\s+([^}]*?)\s*\}\n?/g;
 
 /**
  * Puts every `{@link X}`, `{@linkcode X}` and `{@linkplain X}` of a docs string back on one line, so the sentence
- * around it stays one paragraph.
+ * around it stays one paragraph, and rewrites the last two to `{@link X}`, the only form fumadocs-twoslash strips.
  *
  * @param {string} text Docs text from a Twoslash node.
  * @returns {string}
@@ -85,6 +85,11 @@ export function createLinkJoiningTwoslasher(options = {}) {
             for (const node of result.nodes) {
                 if ('docs' in node && node.docs) {
                     node.docs = joinLinkParts(node.docs);
+                }
+
+                // Tag text is not split (see SPLIT_LINK), but fumadocs-twoslash strips `{@link}` there too (BT-931).
+                if ('tags' in node && node.tags) {
+                    node.tags = node.tags.map(([name, text]) => [name, text && joinLinkParts(text)]);
                 }
             }
 
