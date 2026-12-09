@@ -51,6 +51,7 @@ import {
 } from './lib/blit386-links.mjs';
 import { gitEnv } from './lib/git-env.mjs';
 import { headingAnchors } from './lib/heading-anchors.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS_DIR = join(ROOT, 'packages/blit386/docs');
@@ -415,6 +416,6 @@ function main() {
     console.log(`\n${files.length} markdown file(s) checked.`);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+if (isMainModule(import.meta.url)) {
     main();
 }

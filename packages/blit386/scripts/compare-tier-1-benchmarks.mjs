@@ -7,9 +7,9 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import { PNPM_ARG_SEPARATOR } from '../../../scripts/lib/pnpm-arg-separator.mjs';
+import { isMainModule } from '../../../scripts/lib/is-main-module.mjs';
 
 /** Allowed slowdown in percent when `--threshold` is omitted (`bench:compare` passes its own). */
 const DEFAULT_THRESHOLD = 10;
@@ -537,6 +537,6 @@ function main() {
     }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+if (isMainModule(import.meta.url)) {
     main();
 }

@@ -32,6 +32,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { basename, dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reportSyncDrift } from './lib/report-sync-drift.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -199,6 +200,6 @@ export function syncCursorCommands({ isCheck, root = ROOT }) {
     });
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+if (isMainModule(import.meta.url)) {
     process.exitCode = syncCursorCommands({ isCheck: process.argv.includes('--check') });
 }

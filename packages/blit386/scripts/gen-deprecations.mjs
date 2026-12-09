@@ -24,6 +24,7 @@ import { ensureKitBuilt } from '../../../scripts/ensure-kit-built.mjs';
 
 import { buildBanner, loadPages, SITE_BASE } from './sync-doc-banners.mjs';
 import { relativeToRoot, runCheck } from './generated-file-check.mjs';
+import { isMainModule } from '../../../scripts/lib/is-main-module.mjs';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS_DIR = join(ROOT, 'docs');
@@ -217,8 +218,6 @@ async function main() {
     console.log(`Wrote ${relativeToRoot(OUTPUT_FILE)}.`);
 }
 
-const isMainModule = process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-
-if (isMainModule) {
+if (isMainModule(import.meta.url)) {
     await main();
 }

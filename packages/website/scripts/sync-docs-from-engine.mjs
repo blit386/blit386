@@ -30,7 +30,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isMainModule } from './is-main-module.mjs';
+import { isMainModule } from '../../../scripts/lib/is-main-module.mjs';
 import { gitEnv } from '../../../scripts/lib/git-env.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');

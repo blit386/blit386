@@ -30,6 +30,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reportSyncDrift } from './lib/report-sync-drift.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -591,7 +592,7 @@ export function main(argv) {
     return syncLedger({ isCheck: argv.includes('--check') });
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMainModule(import.meta.url)) {
     const argv = process.argv.slice(2);
     // `pnpm run audit:modules -- --stamp ...` forwards the `--`; without this drop the flag is missed and a full sync runs.
     process.exit(main(argv[0] === '--' ? argv.slice(1) : argv));

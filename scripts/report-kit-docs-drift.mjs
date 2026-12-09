@@ -15,11 +15,9 @@
  *   LINEAR_API_KEY=... node scripts/report-kit-docs-drift.mjs
  */
 
-import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { checkKitDocsDrift } from './check-kit-docs-drift.mjs';
 import { addComment, createIssue, findTrackingIssue, resolveLabelIds, verifyApiKey } from './lib/linear-client.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
 
 /** BLIT386 team (key `BT`) id, from `list_teams`. Structural, low-churn - see BT-293 plan. */
 export const LINEAR_TEAM_ID = '1d6b360b-cb57-4f44-9b47-f729b13538ee';
@@ -187,8 +185,6 @@ export async function main({
     return 0;
 }
 
-const isDirectRun = process.argv[1] !== undefined && fileURLToPath(import.meta.url) === resolve(process.argv[1]);
-
-if (isDirectRun) {
+if (isMainModule(import.meta.url)) {
     process.exitCode = await main();
 }

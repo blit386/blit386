@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 
 import { CDN_PIN_RE } from './lib/cdn-pin.mjs';
 import { PNPM_ARG_SEPARATOR } from './lib/pnpm-arg-separator.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
 
 /** Repo root, resolved from this script's own location at repo-root `scripts/`. */
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -562,8 +563,6 @@ export function main(argv, hooks = {}) {
     }
 }
 
-const isDirectRun = process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-
-if (isDirectRun) {
+if (isMainModule(import.meta.url)) {
     process.exitCode = main(process.argv);
 }

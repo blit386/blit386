@@ -23,6 +23,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isMainModule } from '../../../scripts/lib/is-main-module.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS_DIR = join(ROOT, 'docs');
@@ -158,8 +159,6 @@ const main = () => {
     console.log(`\n${drifted.length} of ${pages.length} doc banner(s) updated.`);
 };
 
-const isMainModule = process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-
-if (isMainModule) {
+if (isMainModule(import.meta.url)) {
     main();
 }

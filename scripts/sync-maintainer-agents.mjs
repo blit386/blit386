@@ -44,6 +44,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { ensureKitBuilt } from './ensure-kit-built.mjs';
 import { reportSyncDrift } from './lib/report-sync-drift.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const KIT_ROOT = join(ROOT, 'packages', 'kit');
@@ -368,7 +369,7 @@ async function main() {
     return syncMaintainerAgents({ generated, isCheck: process.argv.includes('--check') });
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+if (isMainModule(import.meta.url)) {
     main()
         .then((code) => {
             process.exitCode = code;

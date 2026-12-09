@@ -58,6 +58,7 @@ import {
 } from './lib/agent-config/maintainer.mjs';
 import { findProjectMcpFailures, isRootMcpIgnoredByGit } from './lib/agent-config/mcp.mjs';
 import { checkRootSkillsLayout } from './lib/agent-config/skills.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
 
 // The checks live by surface under scripts/lib/agent-config/; re-exported so this stays the one entry point.
 export {
@@ -323,6 +324,6 @@ function main() {
     );
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+if (isMainModule(import.meta.url)) {
     main();
 }

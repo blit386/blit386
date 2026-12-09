@@ -14,7 +14,7 @@
 
 import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 import {
     OG_DEFAULT_TAGLINE,
@@ -26,6 +26,7 @@ import {
 } from '../plugins/social-meta.js';
 import { parseCliArgs } from './cli-args.mjs';
 import { launchCaptureBrowser, siteUrl } from './playwright-session.mjs';
+import { isMainModule } from '../../../scripts/lib/is-main-module.mjs';
 
 const PACKAGE_ROOT = resolve(fileURLToPath(import.meta.url), '..', '..');
 
@@ -206,6 +207,6 @@ async function main() {
 }
 
 // Only run when invoked directly, so TILES stays importable from tests.
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (isMainModule(import.meta.url)) {
     await main();
 }

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SCRIPTS_DIR = fileURLToPath(new URL('..', import.meta.url));
+const SCRIPTS_DIR = fileURLToPath(new URL('../../packages/website/scripts/', import.meta.url));
 const SITEMAP = `<?xml version="1.0"?><urlset><url><loc>https://blit386.dev/blog/tags/audio</loc></url><url><loc>https://blit386.dev/blog</loc><priority>1</priority></url></urlset>`;
 
 describe('run-as-main check (BT-918)', () => {
@@ -29,7 +29,7 @@ describe('run-as-main check (BT-918)', () => {
     });
 
     test('an argv[1] that is not a file is not the main module (no throw)', () => {
-        const moduleUrl = new URL('../is-main-module.mjs', import.meta.url).href;
+        const moduleUrl = new URL('./is-main-module.mjs', import.meta.url).href;
         const out = execFileSync(
             process.execPath,
             [

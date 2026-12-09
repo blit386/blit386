@@ -26,6 +26,7 @@ import ts from 'typescript';
 
 import { gitEnv } from '../../../scripts/lib/git-env.mjs';
 import { relativeToRoot, runCheck } from './generated-file-check.mjs';
+import { isMainModule } from '../../../scripts/lib/is-main-module.mjs';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TSCONFIG_PATH = join(ROOT, 'tsconfig.json');
@@ -842,8 +843,6 @@ function main() {
     console.log(`Wrote ${relativeToRoot(OUTPUT_FILE)} (${Object.keys(history.symbols).length} symbols).`);
 }
 
-const isMainModule = process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-
-if (isMainModule) {
+if (isMainModule(import.meta.url)) {
     main();
 }
