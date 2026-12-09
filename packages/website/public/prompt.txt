@@ -8,8 +8,8 @@ Rules for you:
   import { bootstrap, BT, Color32, Rect2i, Vector2i, AudioClip } from 'https://cdn.jsdelivr.net/npm/blit386@1.9.2/dist/blit386.js';
 - Use only the API listed below. Do not invent other BLIT386 functions. If you need something that is not listed, build it from these pieces in plain JavaScript.
 - Keep it small: a 320x240 pixel screen, simple shapes, a score, and a way to restart.
-- Show it so I can play it right away. If you cannot run it here, tell me to save it as game.html and open it in Chrome, Edge or Safari.
-- After the code, tell me in two or three lines how to play, and one thing I could ask you to change next.
+- Show the game as a live, playable preview in this chat (a Claude artifact, a ChatGPT code preview, or Gemini Canvas), not just as code. Only if your app has no way to run HTML, tell me to save it as game.html and open it in Chrome, Edge or Safari.
+- After the code, tell me in two or three lines how to play. Then, in this first reply only, give me three short ideas I could ask you to add or change next, as three bullet points. In later replies, do not suggest next steps unless I ask.
 
 Page skeleton (keep the canvas id and the CSS):
 <!doctype html>
@@ -30,7 +30,7 @@ bootstrap(Game);
 </script></body></html>
 
 How BLIT386 works:
-- Colors are numbered palette slots, not CSS colors. Slot 0 is transparent. In init():
+- Colors are numbered palette slots, not CSS colors. Slot 0 is always transparent: never call p.set(0, ...), it throws and the game will not start. Put colors in slot 1 and up; if you loop over a list of colors, write p.set(i + 1, color). In init():
   const p = BT.paletteCreate(16); p.set(1, new Color32(20, 24, 40)); p.set(2, new Color32(240, 200, 80)); BT.paletteSet(p);
   Then draw with the slot number, for example BT.clear(1).
 - Positions are new Vector2i(x, y) and boxes are new Rect2i(x, y, width, height). (0,0) is the top-left; y grows downward. They hold whole numbers: keep speeds and positions as plain numbers in your own fields and pass Math.floor(...) values when drawing.
