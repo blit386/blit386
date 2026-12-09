@@ -27,6 +27,8 @@ notes, including dependency bumps and CI changes omitted here for brevity.
   description instead of a short label.
 - `create-blit386` and `@blit386/kit`: the comments in the starter game and the `blit clean` skeletons now use the
   imperative instead of "we".
+- `create-blit386`: a new game's `package.json` now asks for `@biomejs/biome` `^2.6.7` instead of `^2.5.7`, so it
+  installs the Biome 2.6 line its `biome.json` is written for.
 
 ### Added
 
