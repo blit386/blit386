@@ -77,3 +77,31 @@ describe('createLinkJoiningTwoslasher (BT-920)', () => {
         assert.equal(docs, 'Run {@link f} now, then {@link f} again.');
     });
 });
+
+describe('link variants and tag text (BT-927)', () => {
+    test('joinLinkParts rejoins {@linkcode} and {@linkplain}', () => {
+        assert.equal(joinLinkParts('a \n{@linkcode \nFoo \n}\n b'), 'a {@linkcode Foo} b');
+        assert.equal(joinLinkParts('a \n{@linkplain \nFoo \n}\n.'), 'a {@linkplain Foo}.');
+    });
+
+    test('a real JSDoc keeps all three link kinds inline, in docs and in tag text', () => {
+        const twoslasher = createLinkJoiningTwoslasher({ compilerOptions: TWOSLASH_COMPILER_OPTIONS });
+        const code = [
+            '/**',
+            ' * Run {@linkcode f} and {@linkplain f}.',
+            ' * @param x Uses {@link f} here.',
+            ' * @returns See {@linkcode f} now.',
+            ' */',
+            'export function f(x: number): void {}',
+            'f(1);',
+        ].join('\n');
+        const node = twoslasher(code, 'ts').nodes.find((n) => 'docs' in n && n.docs);
+
+        assert.ok(node && 'docs' in node && 'tags' in node);
+        assert.equal(node.docs, 'Run {@linkcode f} and {@linkplain f}.');
+        assert.deepEqual(node.tags, [
+            ['param', 'x Uses {@link f} here.'],
+            ['returns', 'See {@linkcode f} now.'],
+        ]);
+    });
+});
