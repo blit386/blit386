@@ -23,6 +23,7 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DESCRIPTION_MAX_LENGTH } from './description-length.mjs';
 import { isMainModule } from './is-main-module.mjs';
 import { buildRegistry } from '../../demos/plugins/demo-registry.js';
 import { extractTitleAndBody, transformBody } from './sync-docs-from-engine.mjs';
@@ -39,7 +40,6 @@ const OUT_DIR = join(ROOT, 'content', 'docs', SECTION);
 const SITE_BASE = `/docs/${SECTION}`;
 const DEMOS_SITE = 'https://demos.blit386.dev';
 const DEMOS_SHARED_SOURCE = 'https://github.com/blit386/blit386/tree/main/packages/demos/src/shared';
-const DESCRIPTION_MAX_LENGTH = 160;
 
 // The demos published as examples. Not all of them: every page's compiled MDX module ships in the
 // Worker, and Cloudflare caps it at 64 MiB uncompressed (when BT-557 picked this set, all 48 demos
