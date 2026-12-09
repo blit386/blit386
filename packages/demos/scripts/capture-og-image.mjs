@@ -35,7 +35,7 @@
 
 import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 import { DEMO_ORDER } from '../plugins/demo-order.js';
 import { buildRegistry } from '../plugins/demo-registry.js';
@@ -60,6 +60,7 @@ import {
     runFfmpeg,
 } from './playwright-session.mjs';
 import { parseCliArgs } from './cli-args.mjs';
+import { isMainModule } from '../../../scripts/lib/is-main-module.mjs';
 
 // #region Configuration
 
@@ -672,7 +673,7 @@ async function main() {
 }
 
 // Only run when invoked directly, so the helpers above stay importable from tests.
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (isMainModule(import.meta.url)) {
     await main();
 }
 

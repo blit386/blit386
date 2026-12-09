@@ -27,7 +27,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isMainModule } from './is-main-module.mjs';
+import { isMainModule } from '../../../scripts/lib/is-main-module.mjs';
 import { stripVTControlCharacters } from 'node:util';
 
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');

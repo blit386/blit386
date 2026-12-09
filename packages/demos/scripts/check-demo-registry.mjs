@@ -29,6 +29,7 @@ import { DEMO_ORDER } from '../plugins/demo-order.js';
 import { buildRegistry, FILENAME_PATTERN, HEADER_SCAN_BYTES, RESERVED_SLUGS } from '../plugins/demo-registry.js';
 import { RETIRED_SLUGS, VINTAGE_URLS } from '../plugins/demo-vintage-urls.js';
 import { OG_IMAGE_DIR, OG_SCALE_MODES, ogImageFile } from '../plugins/social-meta.js';
+import { isMainModule } from '../../../scripts/lib/is-main-module.mjs';
 
 export { RESERVED_SLUGS };
 
@@ -414,6 +415,6 @@ function main() {
     console.log(`Demo registry OK: ${diskSlugs.length} demos, ${Object.keys(VINTAGE_URLS).length} vintage URLs.`);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+if (isMainModule(import.meta.url)) {
     main();
 }

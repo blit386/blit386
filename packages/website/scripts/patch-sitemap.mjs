@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { readFileSync, writeFileSync } from 'node:fs';
-import { isMainModule } from './is-main-module.mjs';
+import { isMainModule } from '../../../scripts/lib/is-main-module.mjs';
 
 const SITEMAP_FILE = 'dist/public/sitemap.xml';
 const URL_BLOCK_PATTERN = /<url>[\s\S]*?<\/url>/g;

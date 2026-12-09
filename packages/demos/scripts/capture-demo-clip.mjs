@@ -20,7 +20,7 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 import { DEMO_ORDER } from '../plugins/demo-order.js';
 import { SITE_URL } from '../plugins/sitemap.js';
@@ -35,6 +35,7 @@ import {
     sleep,
 } from './playwright-session.mjs';
 import { parseCliArgs } from './cli-args.mjs';
+import { isMainModule } from '../../../scripts/lib/is-main-module.mjs';
 
 // #region Configuration
 
@@ -429,7 +430,7 @@ const main = async () => {
     }
 };
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMainModule(import.meta.url)) {
     main();
 }
 

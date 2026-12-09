@@ -24,7 +24,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DESCRIPTION_MAX_LENGTH } from './description-length.mjs';
-import { isMainModule } from './is-main-module.mjs';
+import { isMainModule } from '../../../scripts/lib/is-main-module.mjs';
 import { buildRegistry } from '../../demos/plugins/demo-registry.js';
 import { extractTitleAndBody, transformBody } from './sync-docs-from-engine.mjs';
 

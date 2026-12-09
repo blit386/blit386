@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { isMainModule } from './is-main-module.mjs';
+import { isMainModule } from '../../../scripts/lib/is-main-module.mjs';
 
 // Keep in step with MODULEPRELOAD_SELECTOR in src/csp-nonce.ts: the Worker applies the same priority to its own 404.
 const PUBLIC_DIR = 'dist/public';

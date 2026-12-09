@@ -9,7 +9,7 @@
 
 import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { isMainModule } from './is-main-module.mjs';
+import { isMainModule } from '../../../scripts/lib/is-main-module.mjs';
 
 import { NEXT_CHANNEL } from '../src/channel-vars.mjs';
 

@@ -30,6 +30,7 @@ import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
 
 import { PNPM_ARG_SEPARATOR } from '../../../scripts/lib/pnpm-arg-separator.mjs';
+import { isMainModule } from '../../../scripts/lib/is-main-module.mjs';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = resolve(scriptDir, '..');
@@ -193,6 +194,6 @@ function main() {
     console.log(`Wrote ${OUTPUT_PATH} (${data.width}x${data.height}, ${data.indices.length} indices)`);
 }
 
-if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMainModule(import.meta.url)) {
     main();
 }

@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { isMainModule } from './is-main-module.mjs';
+import { isMainModule } from '../../../scripts/lib/is-main-module.mjs';
 import { NEXT_CHANNEL, REPORT_ONLY_ENABLED } from '../src/channel-vars.mjs';
 
 const WRANGLER_CONFIG = 'dist/server/wrangler.json';

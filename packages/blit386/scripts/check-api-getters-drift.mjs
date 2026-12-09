@@ -12,13 +12,13 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 
 import ts from 'typescript';
 
 import { createRepoProgram, ENTRY_FILE, enumerateSymbols, ROOT } from './gen-api-history.mjs';
 import { relativeToRoot } from './generated-file-check.mjs';
+import { isMainModule } from '../../../scripts/lib/is-main-module.mjs';
 
 const RULE_FILE_PATH = join(ROOT, '.claude', 'rules', 'bt-api-getters.md');
 const HARDWARE_SETTINGS_FILE = join(ROOT, 'src', 'core', 'IBTDemo.ts');
@@ -343,6 +343,6 @@ function main() {
     process.exit(1);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+if (isMainModule(import.meta.url)) {
     main();
 }

@@ -31,7 +31,7 @@ import {
     writeFileSync,
 } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 import { gitEnv } from '../../../scripts/lib/git-env.mjs';
 import { COMMITTED_VARIANTS, VARIANTS } from '../_shots/poses.js';
@@ -39,6 +39,7 @@ import { DEMO_ORDER } from '../plugins/demo-order.js';
 import { FILENAME_PATTERN } from '../plugins/demo-registry.js';
 import { parseCliArgs } from './cli-args.mjs';
 import { launchCaptureBrowser, siteUrl } from './playwright-session.mjs';
+import { isMainModule } from '../../../scripts/lib/is-main-module.mjs';
 
 // #region Configuration
 
@@ -499,7 +500,7 @@ async function main() {
     }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (isMainModule(import.meta.url)) {
     await main();
 }
 

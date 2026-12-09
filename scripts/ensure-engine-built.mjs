@@ -35,9 +35,10 @@
 
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 import { acquireLockOrConfirmBuilt, buildCommand, getNewestMtimeMs, isBuilt, releaseBuildLock } from './build-lock.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
 
 const scriptDir = fileURLToPath(new URL('.', import.meta.url));
 
@@ -99,6 +100,6 @@ export {
     resolveEngineViteEntry,
 };
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMainModule(import.meta.url)) {
     main();
 }

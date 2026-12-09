@@ -18,12 +18,12 @@
  */
 
 import { join, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import ts from 'typescript';
 
 import { ENTRY_FILE, ROOT } from './gen-api-history.mjs';
 import { relativeToRoot } from './generated-file-check.mjs';
+import { isMainModule } from '../../../scripts/lib/is-main-module.mjs';
 
 export const LINK_UNRESOLVED = 'unresolved';
 export const LINK_INSTANCE_MEMBER = 'instance-member';
@@ -184,6 +184,6 @@ function main() {
     process.exit(1);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+if (isMainModule(import.meta.url)) {
     main();
 }

@@ -39,6 +39,7 @@ import {
     tryParseUrl,
 } from '../../../scripts/lib/blit386-links.mjs';
 import { DEMO_ORDER } from '../plugins/demo-order.js';
+import { isMainModule } from '../../../scripts/lib/is-main-module.mjs';
 
 // Re-exported so this gate's tests keep importing them from here.
 export { findDemoLinkFailures, findDocsLinkFailures };
@@ -190,6 +191,6 @@ function main() {
     console.log('Demo comment links OK: no placeholder domains, all internal links resolve.');
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+if (isMainModule(import.meta.url)) {
     main();
 }

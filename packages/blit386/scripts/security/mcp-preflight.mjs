@@ -13,6 +13,7 @@ import { parseArgs as nodeParseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
 import { PNPM_ARG_SEPARATOR } from '../../../../scripts/lib/pnpm-arg-separator.mjs';
+import { isMainModule } from '../../../../scripts/lib/is-main-module.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 
@@ -755,6 +756,6 @@ function main() {
     }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+if (isMainModule(import.meta.url)) {
     main();
 }
