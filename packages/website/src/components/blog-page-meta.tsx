@@ -113,6 +113,7 @@ export function renderBlogTagsMeta(ctx: AppContext, tagsPath: string, title: str
     return renderListingMeta(ctx, tagsPath, title, description, { noindex: true });
 }
 
+/** Re-exported for src/blog-page-meta.test.ts. */
 export { DESCRIPTION_MAX_LENGTH };
 
 /** The full wording for short tag names; a long tag name drops the generic tail instead of passing the ceiling.
