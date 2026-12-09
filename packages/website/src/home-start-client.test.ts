@@ -3,6 +3,7 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HomeStartClient } from './components/home-start-client';
+import { PromptBoxClient } from './components/prompt-box-client';
 import type { HomeExample } from './data/home-examples';
 
 const example = (slug: string): HomeExample => ({
@@ -158,5 +159,56 @@ describe('HomeStartClient game start', () => {
         unmount = () => {};
 
         expect(cancelIdle).toHaveBeenCalledWith(7);
+    });
+});
+
+describe('HomeStartClient phone layout', () => {
+    beforeEach(() => {
+        Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+        document.body.innerHTML = '';
+    });
+
+    afterEach(() => {
+        unmount();
+        unmount = () => {};
+        vi.unstubAllGlobals();
+        vi.restoreAllMocks();
+    });
+
+    const renderWithPrompt = async () => {
+        const root = createRoot(document.body.appendChild(document.createElement('div')));
+        const band = createElement(HomeStartClient, {
+            examples: EXAMPLES,
+            origin: ORIGIN,
+            // biome-ignore lint/correctness/noChildrenProp: the props type requires `children`, as in `render` above
+            children: createElement(PromptBoxClient),
+        });
+
+        await act(async () => root.render(band));
+        unmount = () => act(() => root.unmount());
+    };
+
+    const button = (label: string) =>
+        [...document.querySelectorAll('button')].find((entry) => entry.textContent?.includes(label));
+
+    it('counts the examples in place of the dots', async () => {
+        await renderWithPrompt();
+
+        expect(document.body.textContent).toContain('1 / 2');
+        act(() => document.querySelector<HTMLButtonElement>('[aria-label="Next example"]')?.click());
+        expect(document.body.textContent).toContain('2 / 2');
+    });
+
+    it('unfolds the prompt box when the copy fails, so the Ctrl+C fallback is visible', async () => {
+        vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) } });
+        await renderWithPrompt();
+
+        expect(document.querySelector('[data-folded]')).not.toBeNull();
+
+        await act(async () => button('Copy the prompt')?.click());
+
+        expect(document.querySelector('[data-folded]')).toBeNull();
+        expect(document.querySelector('textarea[aria-label="The prompt"]')).not.toBeNull();
+        expect(button('Hide the prompt')?.getAttribute('aria-expanded')).toBe('true');
     });
 });

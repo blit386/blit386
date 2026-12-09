@@ -42,6 +42,12 @@ describe('parseExamples', () => {
         expect(() => parseExamples({ [PATH]: { ...ROCKS, edited: true } }, '1.9.2')).toThrow(/edited/u);
         expect(() => parseExamples({ [PATH]: { ...ROCKS, promptCommit: 'main' } }, '1.9.2')).toThrow(/promptCommit/u);
     });
+
+    it('takes an optional boolean touch flag', () => {
+        expect(parseExamples({ [PATH]: ROCKS }, '1.9.2')[0]?.touch).toBeUndefined();
+        expect(parseExamples({ [PATH]: { ...ROCKS, touch: true } }, '1.9.2')[0]?.touch).toBe(true);
+        expect(() => parseExamples({ [PATH]: { ...ROCKS, touch: 'yes' } }, '1.9.2')).toThrow(/touch/u);
+    });
 });
 
 describe('caption', () => {

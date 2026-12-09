@@ -383,6 +383,13 @@ If the build does not fit, the sub-line shortens first and the band stays 240 px
 - **Analytics (BT-860):** one Plausible event for "Send this to my computer", with whether it opened the share sheet or
   copied the link.
 
+**As built (BT-936):** a narrow desktop window gets the folded prompt box and the strip's counter, but keeps the desktop
+buttons and sub-line; a share the browser refuses (not a cancel) copies the link instead, and when the copy fails too
+the button reads "Send yourself blit386.dev". The Plausible event is `Send Link` with `method: share | copy`. Measured
+at 375x667 in Chrome's mobile emulation, the docs top bar is 80 px (not 56); with the draft sub-line "Copy the prompt"
+ended at 652 px, so the owner dropped the sub-line on phones (headline straight to the buttons): it now ends at 584 px,
+34 px past the 550 px budget, the extra top bar plus spacing.
+
 ### 10.4 BT-866 "What to settle"
 
 | Point | Answer |
