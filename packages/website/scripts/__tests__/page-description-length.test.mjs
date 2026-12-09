@@ -2,9 +2,9 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { DESCRIPTION_MAX_LENGTH } from '../description-length.mjs';
 
 const CONTENT_DIR = fileURLToPath(new URL('../../content/', import.meta.url));
-const DESCRIPTION_MAX_LENGTH = 160;
 
 // Hand-authored pages, per packages/website/CLAUDE.md's "What is hand-authored and what is generated" section.
 // content/blog/** is added dynamically below via listBlogPosts(); everything else hand-authored is a fixed,

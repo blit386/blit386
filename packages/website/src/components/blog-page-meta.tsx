@@ -1,6 +1,7 @@
 import type { AppContext } from 'fumapress';
 import { FEDIVERSE_HANDLE } from '../data/site';
 import { pageTitle } from '../page-title.mjs';
+import { DESCRIPTION_MAX_LENGTH } from '../../scripts/description-length.mjs';
 
 /** Dimensions of the hand-rolled `/blog.webp` OG image (press.config.tsx); must match the
  * `width`/`height` passed to its `ImageResponse` call, the same coupling `takumiPlugin` keeps
@@ -112,9 +113,8 @@ export function renderBlogTagsMeta(ctx: AppContext, tagsPath: string, title: str
     return renderListingMeta(ctx, tagsPath, title, description, { noindex: true });
 }
 
-/** Meta descriptions stay within 70-160 characters (BT-898); scripts/__tests__/page-description-length.test.mjs
- * repeats the ceiling for the hand-authored pages. */
-export const DESCRIPTION_MAX_LENGTH = 160;
+/** Re-exported for src/blog-page-meta.test.ts. */
+export { DESCRIPTION_MAX_LENGTH };
 
 /** The full wording for short tag names; a long tag name drops the generic tail instead of passing the ceiling.
  * shortcut: a tag name of 128 or more characters still passes the ceiling, since tags are short slugs. */
