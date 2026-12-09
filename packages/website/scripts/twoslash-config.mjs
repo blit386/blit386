@@ -59,7 +59,7 @@ const SPLIT_LINK = /\n?\{@(link|linkcode|linkplain)\s+([^}]*?)\s*\}\n?/g;
  * @returns {string}
  */
 export function joinLinkParts(text) {
-    return text.replaceAll(SPLIT_LINK, '{@$1 $2}');
+    return text.replaceAll(SPLIT_LINK, '{@link $2}');
 }
 
 /**
