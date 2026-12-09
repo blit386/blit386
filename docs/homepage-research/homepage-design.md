@@ -1,7 +1,7 @@
 # Homepage design: blit386.dev for first-time game makers
 
 Design doc for BT-855, under the umbrella BT-854. Written 2026-11-24 with the owner. The build is BT-856. This doc
-covers the desktop page; the phone layout is BT-866.
+covers the desktop page; the phone layout (BT-866) is section 10.
 
 Decisions are marked **owner** (decided by the owner in the design session) or **call** (decided by the writer, open to
 correction). Everything else is a constraint read from the code or the research in this folder.
@@ -27,7 +27,7 @@ game that comes back. Everything else on the page supports that, or serves devel
 
 **Non-goals**
 
-- Phones (BT-866). The desktop page must not break on a phone, but it is not designed for one yet.
+- A phone layout in sections 3-9. Phones are section 10 (BT-866).
 - A/B testing. About 100 visits a month cannot detect anything; judge by watching people (BT-862).
 - Anything on ambilab.com (editor, font editor, tilemap tools).
 - Engine, kit or scaffolder changes. The ones this design needs are filed separately (BT-864, BT-865).
@@ -277,7 +277,7 @@ The existing `<CommunityConnect title="Join the community" />` block, unchanged.
 | BT-865 chat-to-project path | Two cards in section 4 | "Grows with you" card added |
 | BT-861 real games | Section 5 hidden | Section 5 shown |
 | BT-853 model benchmark | No "works with any AI" claim | Claim only what the data shows |
-| BT-866 phone layout | Desktop layout must not break on a phone; no phone design | Phone layout per BT-866 |
+| BT-866 phone layout | Desktop layout must not break on a phone | Phone layout per section 10 |
 
 The page can launch with BT-858 and BT-859 done; everything else improves it later.
 
@@ -294,7 +294,7 @@ The page can launch with BT-858 and BT-859 done; everything else improves it lat
 | Real games with a placeholder state | Section 5, hidden until BT-861 has games (call, 4.8) |
 | Link to demos.blit386.dev | Top nav and section 6 |
 | Free, open source, no account | Card in section 4 |
-| Mobile | Deferred to BT-866 (owner) |
+| Mobile | Section 10 (BT-866) |
 | Honest claims | Section 2 anti-goals and section 7 table |
 | Fit with Fumapress | Section 5 |
 | What happens to `index.mdx` | Section 6 |
@@ -304,4 +304,97 @@ The page can launch with BT-858 and BT-859 done; everything else improves it lat
 - Exact copy for every heading and line (drafts above), and the visual design within the site's existing look.
 - The detector function and file layout for the home layout.
 - How the prompt text and the example metadata are stored and loaded (one source for shown and copied text).
-- Breakpoints between desktop widths; phones wait for BT-866.
+- Breakpoints between desktop widths; the phone layout is section 10.
+
+## 10. Phone layout (BT-866)
+
+Written 2026-12-09 with the owner. 32% of visits come from phones (Plausible, 2026-06-21 to 2026-11-24), and launch
+traffic from Hacker News and short-video channels will push that higher. A phone visitor can play the example games but
+mostly cannot finish the main action: paste the prompt into an AI and save or play the HTML file that comes back
+(`behavior-diagnosis.md`, "Phone visitors cannot act now"). The phone page gives them something to do now and something
+to carry to a computer.
+
+### 10.1 Owner decisions
+
+- **Main action: play, then carry it.** The game band leads. Under it, "Send this to my computer" is the primary button.
+  "Copy the prompt" stays as the second button, for visitors with an AI app on the phone.
+- **Layout A, band first.** Same order as desktop: band, strip, headline, sub-line, buttons. It was compared with a
+  shorter band under the headline (the game gets smaller and the order differs from desktop) and with the buttons above
+  the game (the game, the proof, drops to the fold).
+- **Touch comes from the prompt.** The chat prompt (`packages/website/public/prompt.txt`, BT-858) changes (BT-935) so
+  every game also plays by tap or drag through `BT.pointerPos` and `BT.BTN_POINTER_A`, not only by keys. That change
+  needs a new BT-859 run and re-run examples. No engine work: the engine already reads touch (finger slots 1-3); it has
+  no on-screen buttons, and none are planned here.
+
+### 10.2 The first screen (375x667)
+
+```text
++--------------------------------+
+| BLIT386                 [menu] |  docs layout top bar, menu in the drawer
++--------------------------------+
+|                                |
+|    [ example game, 240 px ]    |  band: full width, BT-864 responsive mode
+|                                |
++--------------------------------+
+| (ring) Rocks          < 2/6 >  |  strip: name, arrows and a counter on line 1
+| ChatGPT (free), first try ...  |  caption or "Best with a keyboard" on line 2
++--------------------------------+
+| Make your first game tonight.  |
+| Play it here. Make your own at |
+| a computer, or in your phone's |
+| AI app.                        |
+| [ Send this to my computer ]   |  primary
+| [ Copy the prompt ]            |  secondary
++--------------------------------+  fold
+| > Show the prompt              |  prompt box, folded
+| Developer? npm create ...      |
++--------------------------------+
+```
+
+**Call:** the target is that the top bar, the band, the strip, the headline, the sub-line and both buttons fit in the
+visible height of a 375x667 phone, which is about 550 px once the browser's own bars are drawn (the sketch is not to
+scale). The budget is tight: about 56 px top bar, 240 px band, 56 px strip, then about 200 px for the text and buttons.
+If the build does not fit, the sub-line shortens first and the band stays 240 px.
+
+### 10.3 Calls
+
+- **When it applies:** the phone layout is used below the existing `48rem` breakpoint (`home-layout.module.css`). "Send
+  this to my computer" shows only when the width is below `48rem` and the device matches `(pointer: coarse)`, so a
+  narrow desktop window keeps the desktop buttons.
+- **"Send this to my computer":** opens the share sheet (`navigator.share`) with the blit386.dev URL and one line ("Make
+  a game with your AI - open this on your computer"). Where `navigator.share` is missing, it copies the link and the
+  label says "Link copied - send it to yourself". Cancelling the share sheet is not an error and changes nothing. No
+  silent failure. It shares the link only, never the typed idea.
+- **Sub-line (draft):** "Play it here. Make your own at a computer, or in your phone's AI app." Same rule as desktop:
+  name no chat app that has not passed BT-859, on a phone as well.
+- **Prompt box:** folded behind a "Show the prompt" toggle. "Copy the prompt" works without unfolding it and copies the
+  same string as desktop (the current example's idea unless the visitor typed one). The idea field is inside the
+  unfolded box; focusing it stops the rolling, as on desktop. After a copy, the label reads "Copied - now paste it into
+  your AI app".
+- **Strip:** the ring, the game's name, the previous and next arrows and a "2 / 6" counter on the first line; the
+  caption on the second. Phones get the counter instead of dots: each control needs a tap target of at least 44 px, and
+  six examples (BT-886) would need eight targets, 352 px of a 375 px screen. With one example, the desktop rule holds:
+  no ring, arrows or counter. Touch has no hover, so a tap in the game pauses the rolling (the existing window `blur`
+  listener covers it).
+- **Touch until touch-aware examples exist:** each example's JSON gets a `touch` flag, true only for a run made with the
+  touch-aware prompt. On a `(pointer: coarse)` device, an example without it shows "Best with a keyboard" on the strip's
+  second line. No caption claims touch play the run did not have.
+- **Band:** 240 px tall and full width on phones, in BT-864's responsive mode as already built. No change.
+- **Analytics (BT-860):** one Plausible event for "Send this to my computer", with whether it opened the share sheet or
+  copied the link.
+
+### 10.4 BT-866 "What to settle"
+
+| Point | Answer |
+| --- | --- |
+| What a phone visitor can do now, and carry to a computer later | Play the example now; "Send this to my computer" shares the link; "Copy the prompt" for phone AI apps (owner, 10.1) |
+| The stacked layout: band height, strip and dots, prompt box | Layout A: 240 px band, strip under it with arrows and a counter instead of dots, prompt box folded (owner, 10.1; calls, 10.3) |
+| Touch: on-screen controls or a keyboard note | The prompt asks for tap or drag play (owner); "Best with a keyboard" for examples made before that (call, 10.3) |
+| The band in BT-864's responsive mode on phones | Yes, as already built (BT-864 is done) |
+
+### 10.5 New dependencies
+
+| Depends on | Until it lands | After |
+| --- | --- | --- |
+| BT-935: touch-aware prompt, re-tested as in BT-859 | Examples show "Best with a keyboard" on touch devices | Re-run examples carry `touch: true` and play by tap |
+| A phone run of the live test | The sub-line names no phone AI app | Name the apps that pass on a phone |
