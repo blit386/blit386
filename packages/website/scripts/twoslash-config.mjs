@@ -47,17 +47,19 @@ export function capHoverInfo(type) {
 
 // TypeScript hands back each `{@link X}` of a JSDoc as separate display parts, and twoslash joins the parts with "\n",
 // so the text reads "before \n{@link \nX \n}\n after". fumadocs-twoslash strips the braces but keeps those breaks, and
-// the blank line left behind splits the sentence into paragraphs (BT-920).
-const SPLIT_LINK = /\n?\{@link\s+([^}]*?)\s*\}\n?/g;
+// the blank line left behind splits the sentence into paragraphs (BT-920). `{@linkcode}` and `{@linkplain}` split the
+// same way (BT-927). Tag text (`@param`, `@returns`) needs no rejoin: twoslash joins its parts with "" (core.mjs).
+const SPLIT_LINK = /\n?\{@(link|linkcode|linkplain)\s+([^}]*?)\s*\}\n?/g;
 
 /**
- * Puts every `{@link X}` of a docs string back on one line, so the sentence around it stays one paragraph.
+ * Puts every `{@link X}`, `{@linkcode X}` and `{@linkplain X}` of a docs string back on one line, so the sentence
+ * around it stays one paragraph.
  *
  * @param {string} text Docs text from a Twoslash node.
  * @returns {string}
  */
 export function joinLinkParts(text) {
-    return text.replaceAll(SPLIT_LINK, '{@link $1}');
+    return text.replaceAll(SPLIT_LINK, '{@$1 $2}');
 }
 
 /**
