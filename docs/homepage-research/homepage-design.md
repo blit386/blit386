@@ -322,7 +322,8 @@ to carry to a computer.
   shorter band under the headline (the game gets smaller and the order differs from desktop) and with the buttons above
   the game (the game, the proof, drops to the fold).
 - **Touch comes from the prompt.** The chat prompt (`packages/website/public/prompt.txt`, BT-858) changes (BT-935) so
-  every game also plays by tap or drag through `BT.pointerPos` and `BT.BTN_POINTER_A`, not only by keys. That change
+  every game also plays by tap and hold through `BT.pointerPos` and `BT.BTN_POINTER_A`, not only by keys. No drags: the
+  canvas keeps `touch-action: pan-y`, so a swipe over the game still scrolls the page (owner, 2026-12-09). That change
   needs a new BT-859 run and re-run examples. No engine work: the engine already reads touch (finger slots 1-3); it has
   no on-screen buttons, and none are planned here.
 
@@ -396,7 +397,7 @@ ended at 652 px, so the owner dropped the sub-line on phones (headline straight 
 | --- | --- |
 | What a phone visitor can do now, and carry to a computer later | Play the example now; "Send this to my computer" shares the link; "Copy the prompt" for phone AI apps (owner, 10.1) |
 | The stacked layout: band height, strip and dots, prompt box | Layout A: 240 px band, strip under it with arrows and a counter instead of dots, prompt box folded (owner, 10.1; calls, 10.3) |
-| Touch: on-screen controls or a keyboard note | The prompt asks for tap or drag play (owner); "Best with a keyboard" for examples made before that (call, 10.3) |
+| Touch: on-screen controls or a keyboard note | The prompt asks for tap-and-hold play, no drags (owner); "Best with a keyboard" for examples made before that (call, 10.3) |
 | The band in BT-864's responsive mode on phones | Yes, as already built (BT-864 is done) |
 
 ### 10.5 New dependencies

@@ -50,6 +50,27 @@ filled in and nothing else. It used no tools. Its HTML is `haiku-test/coin-maze.
 Testing note: the engine reads keys from the focused canvas, so a synthetic key event has to be held across frames and
 sent to the canvas. A one-frame tap sent to the window does nothing, and that is the test harness, not the game.
 
+## Proxy test, 2026-12-09 (touch rule, BT-935)
+
+The prompt now asks every game to also play by tap and hold, reading pointer slots 0 to 3 (the mouse is slot 0, fingers
+1 to 3), and not by drag: the canvas keeps `touch-action: pan-y`, so a vertical drag scrolls the page (owner decision).
+Three fresh Claude Haiku subagents, each allowed to read only its filled-in prompt and write one file, got the new text.
+Their HTML is saved unedited as `haiku-test/touch-dodger.html`, `touch-paddle.html` and `touch-jumper.html`. All three
+looped over slots 0 to 3 and mentioned touch in their how-to-play.
+
+| Idea | Result in Chrome mobile emulation (localhost) | Invented API |
+| --- | --- | --- |
+| A spaceship at the bottom dodges falling meteors and shoots them for points, faster over time | Played on the first try: hold the left or right half to move, tap to fire, tap restarts. Synthetic touch on slot 1 steered right; with that finger lifted, fingers on slots 2 and 3 alone steered left. No console errors | none |
+| A paddle bounces a ball to break rows of colored bricks, three lives | Played on the first try: tap launched the ball, hold right or left of the paddle moved it, bricks broke and scored. Slot 1 and then slots 2 and 3 alone each moved the paddle. No console errors | none |
+| A runner on a platform jumps over rolling barrels and collects coins | Played on the first try: hold to move, tap jumps (a new finger on slots 2 and 3 jumped and moved left), a crash ends the run, and a real mouse click (slot 0) restarted it. No console errors | none |
+
+Testing note: the browser pane's mobile emulation sends clicks as the mouse (slot 0), so fingers were faked with
+`PointerEvent`s (`pointerType: 'touch'`, a distinct `pointerId` each) dispatched on the canvas. The page skeleton has no
+viewport meta tag, so a phone browser lays it out 980 px wide and scales it down; synthetic events have to use those
+layout coordinates. The game still fills the screen. Reading slot state from the console works by importing the same
+jsDelivr URL, which returns the page's own engine instance. Not covered: a real phone, real multi-touch timing, and iOS
+Safari's long-press and double-tap behavior.
+
 ## What to check when it comes back
 
 Live test checklist: `live-test-checklist.md` in this folder.

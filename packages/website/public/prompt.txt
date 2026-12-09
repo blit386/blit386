@@ -9,7 +9,7 @@ Rules for you:
 - Use only the API listed below. Do not invent other BLIT386 functions. If you need something that is not listed, build it from these pieces in plain JavaScript.
 - Keep it small: a 320x240 pixel screen, simple shapes, a score, and a way to restart.
 - Show the game as a live, playable preview in this chat (a Claude artifact, a ChatGPT code preview, or Gemini Canvas), not just as code. Only if your app has no way to run HTML, tell me to save it as game.html and open it in Chrome, Edge or Safari.
-- After the code, tell me in two or three lines how to play. Then, in this first reply only, give me three short ideas I could ask you to add or change next, as three bullet points. In later replies, do not suggest next steps unless I ask.
+- After the code, tell me in two or three lines how to play, with keys and by touch. Then, in this first reply only, give me three short ideas I could ask you to add or change next, as three bullet points. In later replies, do not suggest next steps unless I ask.
 
 Page skeleton (keep the canvas id and the CSS):
 <!doctype html>
@@ -48,7 +48,8 @@ Drawing (only inside render()):
 Input (only inside update()):
 - BT.isDown(button, 0) is true while held (use for movement). BT.isPressed(button, 0) is true on the one frame it goes down (use for jump, fire, start). BT.isReleased(button, 0) is the opposite.
 - Buttons: BT.BTN_LEFT, BT.BTN_RIGHT, BT.BTN_UP, BT.BTN_DOWN, BT.BTN_A, BT.BTN_B. With keyboardLayout 'single', both WASD and the arrow keys are the directions and Space is BT.BTN_A. Gamepads work too.
-- Mouse and touch: BT.isDown(BT.BTN_POINTER_A, 0) is true while the mouse button is held; BT.pointerPos(0) returns a Vector2i in game pixels. Touch fingers use slots 1 to 3.
+- Mouse and touch: BT.pointerPos(slot) returns a Vector2i in game pixels. The mouse is slot 0 and fingers are slots 1 to 3, so check slots 0 to 3 in a loop: BT.isDown(BT.BTN_POINTER_A, slot) is true while that mouse button or finger is down, BT.isPressed(BT.BTN_POINTER_A, slot) on the frame a tap starts.
+- Every game must also play by touch on a phone, with one finger and no keyboard: map taps and holds onto the same actions as the keys, for example hold left or right of the player to move and tap to fire, jump or restart. Do not use drags: on a phone a drag scrolls the page.
 
 Collisions: rectA.isIntersecting(rectB) returns true when two Rect2i overlap.
 
