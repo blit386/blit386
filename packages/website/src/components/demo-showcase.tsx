@@ -38,7 +38,7 @@ export function DemoShowcase() {
 
             <div className={styles.footer}>
                 <a href={DEMOS_ORIGIN} target="_blank" rel="noopener noreferrer" className={styles.viewAllButton}>
-                    View all demos
+                    View all demos ({new URL(DEMOS_ORIGIN).host})
                 </a>
             </div>
         </div>
