@@ -1,0 +1,236 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Brick Paddle</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#wrap{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+#wrap canvas{image-rendering:pixelated;width:min(100vw,calc(100vh*4/3));height:min(100vh,calc(100vw*3/4))}</style>
+</head><body><div id="wrap"><canvas id="blit386-canvas"></canvas></div>
+<script type="module">
+import { bootstrap, BT, Color32, Rect2i, Vector2i, AudioClip } from 'https://cdn.jsdelivr.net/npm/blit386@1.9.2/dist/blit386.js';
+
+const SCREEN_W = 320;
+const SCREEN_H = 240;
+const PADDLE_Y = 222;
+const PADDLE_W = 40;
+const PADDLE_H = 5;
+const PADDLE_SPEED = 3;
+const BALL = 3;
+const BALL_SPEED_Y = 2;
+const BALL_MAX_VX = 2;
+const BRICK_COLS = 8;
+const BRICK_ROWS = 5;
+const BRICK_W = 38;
+const BRICK_H = 8;
+const BRICK_GAP = 2;
+const BRICK_TOP = 24;
+const LIVES_START = 3;
+const POINTS_PER_BRICK = 10;
+const RESTART_DELAY = 30; // frames before a finished game accepts a restart press
+
+// Palette slots (slot 0 is transparent and must never be set)
+const SLOT_BG = 1;
+const SLOT_PADDLE = 2;
+const SLOT_BALL = 3;
+const SLOT_TEXT = 4;
+const SLOT_BRICKS = [5, 6, 7, 8, 9];
+const SLOT_HUD = 10;
+const SLOT_SHADE = 11;
+
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+function makeBricks() {
+  const totalW = BRICK_COLS * (BRICK_W + BRICK_GAP) - BRICK_GAP;
+  const x0 = Math.floor((SCREEN_W - totalW) / 2);
+  const bricks = [];
+  for (let r = 0; r < BRICK_ROWS; r++) {
+    for (let c = 0; c < BRICK_COLS; c++) {
+      bricks.push({
+        rect: new Rect2i(x0 + c * (BRICK_W + BRICK_GAP), BRICK_TOP + r * (BRICK_H + BRICK_GAP), BRICK_W, BRICK_H),
+        slot: SLOT_BRICKS[r],
+        alive: true,
+      });
+    }
+  }
+  return bricks;
+}
+
+class Game {
+  configure() {
+    return { displaySize: new Vector2i(SCREEN_W, SCREEN_H), targetFPS: 60, keyboardLayout: 'single' };
+  }
+
+  async init() {
+    const p = BT.paletteCreate(16);
+    p.set(SLOT_BG, new Color32(20, 24, 40));
+    p.set(SLOT_PADDLE, new Color32(230, 230, 240));
+    p.set(SLOT_BALL, new Color32(255, 255, 255));
+    p.set(SLOT_TEXT, new Color32(255, 240, 160));
+    p.set(SLOT_BRICKS[0], new Color32(230, 70, 70));
+    p.set(SLOT_BRICKS[1], new Color32(240, 140, 60));
+    p.set(SLOT_BRICKS[2], new Color32(240, 220, 80));
+    p.set(SLOT_BRICKS[3], new Color32(90, 200, 100));
+    p.set(SLOT_BRICKS[4], new Color32(80, 150, 240));
+    p.set(SLOT_HUD, new Color32(150, 160, 190));
+    p.set(SLOT_SHADE, new Color32(0, 0, 0));
+    BT.paletteSet(p);
+
+    this.hitSound = await AudioClip.synth(BT.synthPreset.hit());
+    this.blipSound = await AudioClip.synth(BT.synthPreset.blip());
+
+    this.reset();
+    return true;
+  }
+
+  reset() {
+    this.score = 0;
+    this.lives = LIVES_START;
+    this.bricks = makeBricks();
+    this.paddleX = (SCREEN_W - PADDLE_W) / 2;
+    this.state = 'ready';
+    this.vx = 0;
+    this.vy = 0;
+    this.endedAt = 0;
+    this.placeBallOnPaddle();
+  }
+
+  placeBallOnPaddle() {
+    this.bx = this.paddleX + PADDLE_W / 2 - BALL / 2;
+    this.by = PADDLE_Y - BALL - 1;
+  }
+
+  paddleRect() {
+    return new Rect2i(Math.floor(this.paddleX), PADDLE_Y, PADDLE_W, PADDLE_H);
+  }
+
+  ballRect() {
+    return new Rect2i(Math.floor(this.bx), Math.floor(this.by), BALL, BALL);
+  }
+
+  readInput() {
+    let move = 0;
+    if (BT.isDown(BT.BTN_LEFT, 0)) move -= 1;
+    if (BT.isDown(BT.BTN_RIGHT, 0)) move += 1;
+    let fire = BT.isPressed(BT.BTN_A, 0);
+    const center = this.paddleX + PADDLE_W / 2;
+    for (let slot = 0; slot < 4; slot++) {
+      if (BT.isDown(BT.BTN_POINTER_A, slot)) {
+        const pos = BT.pointerPos(slot);
+        move += pos.x < center ? -1 : 1;
+      }
+      if (BT.isPressed(BT.BTN_POINTER_A, slot)) fire = true;
+    }
+    return { move: clamp(move, -1, 1), fire };
+  }
+
+  update() {
+    const input = this.readInput();
+
+    if (this.state === 'over' || this.state === 'win') {
+      if (input.fire && BT.ticks - this.endedAt > RESTART_DELAY) this.reset();
+      return;
+    }
+
+    this.paddleX = clamp(this.paddleX + input.move * PADDLE_SPEED, 0, SCREEN_W - PADDLE_W);
+
+    if (this.state === 'ready') {
+      this.placeBallOnPaddle();
+      if (input.fire) {
+        this.state = 'play';
+        this.vx = BT.random.int(2) === 0 ? -1.2 : 1.2;
+        this.vy = -BALL_SPEED_Y;
+      }
+      return;
+    }
+
+    this.moveBall();
+  }
+
+  moveBall() {
+    // Move one axis at a time so a brick hit reverses only that axis.
+    this.bx += this.vx;
+    if (this.hitBrick()) {
+      this.bx -= this.vx;
+      this.vx = -this.vx;
+    }
+    this.by += this.vy;
+    if (this.hitBrick()) {
+      this.by -= this.vy;
+      this.vy = -this.vy;
+    }
+
+    if (this.bx < 0) { this.bx = 0; this.vx = Math.abs(this.vx); }
+    if (this.bx > SCREEN_W - BALL) { this.bx = SCREEN_W - BALL; this.vx = -Math.abs(this.vx); }
+    if (this.by < 0) { this.by = 0; this.vy = Math.abs(this.vy); }
+
+    if (this.vy > 0 && this.ballRect().isIntersecting(this.paddleRect())) {
+      const center = this.paddleX + PADDLE_W / 2;
+      const offset = (this.bx + BALL / 2 - center) / (PADDLE_W / 2);
+      this.vx = clamp(offset, -1, 1) * BALL_MAX_VX;
+      this.vy = -BALL_SPEED_Y;
+      this.by = PADDLE_Y - BALL;
+      BT.soundPlay(this.blipSound);
+    }
+
+    if (this.by > SCREEN_H) {
+      this.lives -= 1;
+      BT.soundPlay(this.hitSound);
+      if (this.lives <= 0) {
+        this.state = 'over';
+        this.endedAt = BT.ticks;
+      } else {
+        this.state = 'ready';
+        this.placeBallOnPaddle();
+      }
+      return;
+    }
+
+    if (this.bricks.every((b) => !b.alive)) {
+      this.state = 'win';
+      this.endedAt = BT.ticks;
+    }
+  }
+
+  hitBrick() {
+    const ball = this.ballRect();
+    const brick = this.bricks.find((b) => b.alive && b.rect.isIntersecting(ball));
+    if (!brick) return false;
+    brick.alive = false;
+    this.score += POINTS_PER_BRICK;
+    BT.soundPlay(this.hitSound);
+    return true;
+  }
+
+  centerText(text, y, slot) {
+    const w = BT.systemPrintMeasure(text).x;
+    BT.systemPrint(new Vector2i(Math.floor((SCREEN_W - w) / 2), y), slot, text);
+  }
+
+  render() {
+    BT.clear(SLOT_BG);
+
+    for (const b of this.bricks) {
+      if (b.alive) BT.drawRectFill(b.rect, b.slot);
+    }
+
+    BT.drawRectFill(this.paddleRect(), SLOT_PADDLE);
+    if (this.state === 'ready' || this.state === 'play') {
+      BT.drawRectFill(this.ballRect(), SLOT_BALL);
+    }
+
+    BT.systemPrint(new Vector2i(4, 4), SLOT_HUD, `SCORE ${this.score}`);
+    const lives = `LIVES ${this.lives}`;
+    const livesW = BT.systemPrintMeasure(lives).x;
+    BT.systemPrint(new Vector2i(SCREEN_W - livesW - 4, 4), SLOT_HUD, lives);
+
+    if (this.state === 'ready') {
+      this.centerText('SPACE OR TAP TO LAUNCH', 150, SLOT_TEXT);
+      this.centerText('HOLD LEFT OR RIGHT OF PADDLE', 162, SLOT_HUD);
+    } else if (this.state === 'over' || this.state === 'win') {
+      BT.drawRectFill(new Rect2i(40, 100, 240, 44), SLOT_SHADE);
+      this.centerText(this.state === 'win' ? 'YOU WIN' : 'GAME OVER', 110, SLOT_TEXT);
+      this.centerText('SPACE OR TAP TO RESTART', 128, SLOT_HUD);
+    }
+  }
+}
+
+bootstrap(Game);
+</script></body></html>

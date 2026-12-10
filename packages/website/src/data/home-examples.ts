@@ -1,5 +1,5 @@
+import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import { CDN_PIN_RE } from '../../../../scripts/lib/cdn-pin.mjs';
 import { NEXT_CHANNEL } from '../channel-vars.mjs';
 import { DEMOS_ORIGIN, NEXT_DEMOS_ORIGIN } from '../csp';
 import { CHAT_PROMPT_TEXT } from './chat-prompt';
@@ -28,8 +28,12 @@ const exampleSchema = z
         /** When the run happened, `YYYY-MM-DD`. */
         date: z.iso.date(),
 
-        /** The engine version pinned in the prompt the run used; any version but the current pin marks the caption. */
-        promptVersion: z.string().regex(/^\d+\.\d+\.\d+$/u),
+        /**
+         * The git blob SHA of the `public/prompt.txt` the run used:
+         * `git rev-parse <promptCommit>:packages/website/public/prompt.txt`. Any text other than the current file, a pin
+         * bump or a reworded rule alike, marks the caption.
+         */
+        promptBlob: z.string().regex(/^[0-9a-f]{40}$/u),
 
         /**
          * The full SHA of a commit whose `public/prompt.txt` is the prompt the run used, so an earlier-prompt caption
@@ -44,7 +48,7 @@ const exampleSchema = z
         fill: z.string().regex(/^#[0-9a-f]{6}$/iu),
 
         /**
-         * True only for a run made with the touch-aware prompt (BT-935), so the game plays by tap or drag. Without it, a
+         * True only for a run made with the touch-aware prompt (BT-935), so the game plays by tap and hold. Without it, a
          * touch device shows "Best with a keyboard" in place of the caption (design doc 10.3).
          */
         touch: z.boolean().optional(),
@@ -78,11 +82,11 @@ const SLUG_RE = /([a-z0-9]+(?:-[a-z0-9]+)*)\.json$/u;
  * Validates the metadata files and orders them by file name.
  *
  * @param files Glob result: path to parsed JSON.
- * @param promptVersion The engine version pinned in the current prompt.
+ * @param promptBlob The git blob SHA of the current `public/prompt.txt`.
  * @throws On a file name that is not a kebab-case slug or metadata that does not match the schema, so a bad example
  *   fails the build instead of shipping a broken band.
  */
-export function parseExamples(files: Record<string, unknown>, promptVersion: string): HomeExample[] {
+export function parseExamples(files: Record<string, unknown>, promptBlob: string): HomeExample[] {
     return Object.keys(files)
         .sort()
         .map((path) => {
@@ -99,7 +103,7 @@ export function parseExamples(files: Record<string, unknown>, promptVersion: str
             }
 
             const { app, plan, model } = parsed.data;
-            const earlierPrompt = parsed.data.promptVersion !== promptVersion;
+            const earlierPrompt = parsed.data.promptBlob !== promptBlob;
             const source = earlierPrompt ? 'an earlier version of the prompt below' : 'the prompt below';
 
             return {
@@ -111,17 +115,20 @@ export function parseExamples(files: Record<string, unknown>, promptVersion: str
         });
 }
 
-function currentPromptVersion(): string {
-    const version = CDN_PIN_RE.exec(CHAT_PROMPT_TEXT)?.[2];
+/**
+ * Git's blob SHA-1 of a text (`git hash-object`), so a build without git history can tell whether an example's prompt is
+ * the current file.
+ *
+ * @param text File contents.
+ * @returns 40 lowercase hex digits.
+ */
+export const gitBlobSha = (text: string): string => {
+    const bytes = new TextEncoder().encode(text);
 
-    if (version === undefined) {
-        throw new Error('[home-examples] public/prompt.txt has no pinned engine URL');
-    }
-
-    return version;
-}
+    return createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
+};
 
 export const HOME_EXAMPLES = parseExamples(
     import.meta.glob('../../../demos/public/examples/*.json', { eager: true, import: 'default' }),
-    currentPromptVersion(),
+    gitBlobSha(CHAT_PROMPT_TEXT),
 );

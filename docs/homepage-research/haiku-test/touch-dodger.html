@@ -1,0 +1,229 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Meteor Dodger</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#wrap{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+#wrap canvas{image-rendering:pixelated;width:min(100vw,calc(100vh*4/3));height:min(100vh,calc(100vw*3/4))}</style>
+</head><body><div id="wrap"><canvas id="blit386-canvas"></canvas></div>
+<script type="module">
+import { bootstrap, BT, Color32, Rect2i, Vector2i, AudioClip } from 'https://cdn.jsdelivr.net/npm/blit386@1.9.2/dist/blit386.js';
+
+const W = 320;
+const H = 240;
+const SHIP_W = 16;
+const SHIP_H = 8;
+const SHIP_Y = H - SHIP_H - 2;
+const SHIP_SPEED = 3;
+const FIRE_COOLDOWN = 12;
+const SHOT_SPEED = 5;
+const SHOT_LEN = 4;
+const BOOM_FRAMES = 14;
+const RESTART_DELAY = 30;
+const POINTER_SLOTS = 4; // slot 0 is the mouse, slots 1 to 3 are fingers
+const STAR_COUNT = 30;
+
+const C_BG = 1;
+const C_STAR = 2;
+const C_SHIP = 3;
+const C_ROCK = 4;
+const C_ROCK_DARK = 5;
+const C_SHOT = 6;
+const C_BOOM = 7;
+const C_TEXT = 8;
+const C_CORE = 9;
+
+// Palette entries start at slot 1 (slot 0 is always transparent).
+const PALETTE = [
+  [20, 24, 40], // 1 background
+  [70, 80, 110], // 2 stars
+  [80, 200, 255], // 3 ship
+  [150, 110, 90], // 4 meteor
+  [100, 70, 60], // 5 meteor shade
+  [240, 200, 80], // 6 shot
+  [255, 120, 60], // 7 explosion
+  [235, 235, 245], // 8 text and cockpit
+  [255, 240, 200], // 9 explosion core
+];
+
+const rockRect = (m) => new Rect2i(Math.floor(m.x), Math.floor(m.y), m.size, m.size);
+
+// Falling speed rises with time, capped so the game stays playable.
+const fallSpeed = (frame) => Math.min(3, 0.9 + frame / 1200);
+
+function anyPointerPressed() {
+  for (let slot = 0; slot < POINTER_SLOTS; slot++) {
+    if (BT.isPressed(BT.BTN_POINTER_A, slot)) return true;
+  }
+  return false;
+}
+
+function centerText(text, y, slot) {
+  const m = BT.systemPrintMeasure(text);
+  BT.systemPrint(new Vector2i(Math.floor((W - m.x) / 2), y), slot, text);
+}
+
+class Game {
+  configure() {
+    return { displaySize: new Vector2i(W, H), targetFPS: 60, keyboardLayout: 'single' };
+  }
+
+  async init() {
+    const p = BT.paletteCreate(16);
+    PALETTE.forEach(([r, g, b], i) => p.set(i + 1, new Color32(r, g, b)));
+    BT.paletteSet(p);
+    this.laserSound = await AudioClip.synth(BT.synthPreset.laser());
+    this.boomSound = await AudioClip.synth(BT.synthPreset.explosion());
+    this.hitSound = await AudioClip.synth(BT.synthPreset.hit());
+    this.stars = Array.from({ length: STAR_COUNT }, () => ({
+      x: BT.random.int(W),
+      y: BT.random.int(H),
+      s: BT.random.int(1, 3),
+    }));
+    this.reset();
+    return true;
+  }
+
+  reset() {
+    this.shipX = (W - SHIP_W) / 2;
+    this.meteors = [];
+    this.shots = [];
+    this.booms = [];
+    this.score = 0;
+    this.frame = 0;
+    this.spawnIn = 0;
+    this.cooldown = 0;
+    this.over = false;
+    this.overFrames = 0;
+  }
+
+  update() {
+    this.scrollStars();
+    this.booms = this.booms.map((b) => ({ ...b, t: b.t + 1 })).filter((b) => b.t < BOOM_FRAMES);
+    if (this.over) {
+      this.overFrames++;
+      if (this.overFrames > RESTART_DELAY && (BT.isPressed(BT.BTN_A, 0) || anyPointerPressed())) {
+        this.reset();
+      }
+      return;
+    }
+    this.frame++;
+    this.moveShip();
+    this.fire();
+    this.moveShots();
+    this.spawnMeteors();
+    this.moveMeteors();
+    this.collide();
+  }
+
+  scrollStars() {
+    this.stars = this.stars.map((s) =>
+      s.y + s.s * 0.4 >= H
+        ? { x: BT.random.int(W), y: 0, s: s.s }
+        : { ...s, y: s.y + s.s * 0.4 },
+    );
+  }
+
+  moveShip() {
+    let dir = 0;
+    if (BT.isDown(BT.BTN_LEFT, 0)) dir -= 1;
+    if (BT.isDown(BT.BTN_RIGHT, 0)) dir += 1;
+    // Touch: hold the left or right half of the screen to move that way.
+    for (let slot = 0; slot < POINTER_SLOTS; slot++) {
+      if (BT.isDown(BT.BTN_POINTER_A, slot)) {
+        dir += BT.pointerPos(slot).x < W / 2 ? -1 : 1;
+      }
+    }
+    const step = Math.max(-1, Math.min(1, dir));
+    this.shipX = Math.min(W - SHIP_W, Math.max(0, this.shipX + step * SHIP_SPEED));
+  }
+
+  fire() {
+    if (this.cooldown > 0) this.cooldown--;
+    const wanted = BT.isPressed(BT.BTN_A, 0) || anyPointerPressed();
+    if (!wanted || this.cooldown > 0) return;
+    this.shots = [...this.shots, { x: Math.floor(this.shipX + SHIP_W / 2), y: SHIP_Y - SHOT_LEN }];
+    this.cooldown = FIRE_COOLDOWN;
+    BT.soundPlay(this.laserSound);
+  }
+
+  moveShots() {
+    this.shots = this.shots.map((s) => ({ ...s, y: s.y - SHOT_SPEED })).filter((s) => s.y + SHOT_LEN > 0);
+  }
+
+  spawnMeteors() {
+    this.spawnIn--;
+    if (this.spawnIn > 0) return;
+    // Meteors come faster as the frame count grows, down to a floor of 14 frames.
+    this.spawnIn = Math.max(14, 50 - Math.floor(this.frame / 300) * 3);
+    const size = BT.random.int(6, 13);
+    const speed = fallSpeed(this.frame) * BT.random.float(0.8, 1.2);
+    this.meteors = [...this.meteors, { x: BT.random.int(0, W - size), y: -size, size, speed }];
+  }
+
+  moveMeteors() {
+    this.meteors = this.meteors.map((m) => ({ ...m, y: m.y + m.speed })).filter((m) => m.y < H);
+  }
+
+  collide() {
+    const destroyed = new Set();
+    const liveShots = [];
+    for (const shot of this.shots) {
+      const shotRect = new Rect2i(shot.x, shot.y, 1, SHOT_LEN);
+      const target = this.meteors.find((m) => !destroyed.has(m) && rockRect(m).isIntersecting(shotRect));
+      if (target) {
+        destroyed.add(target);
+        this.score += 10;
+        this.booms = [
+          ...this.booms,
+          { x: Math.floor(target.x + target.size / 2), y: Math.floor(target.y + target.size / 2), t: 0 },
+        ];
+        BT.soundPlay(this.boomSound);
+      } else {
+        liveShots.push(shot);
+      }
+    }
+    this.shots = liveShots;
+    this.meteors = this.meteors.filter((m) => !destroyed.has(m));
+
+    const shipRect = new Rect2i(Math.floor(this.shipX), SHIP_Y, SHIP_W, SHIP_H);
+    if (this.meteors.some((m) => rockRect(m).isIntersecting(shipRect))) {
+      this.over = true;
+      this.booms = [...this.booms, { x: Math.floor(this.shipX + SHIP_W / 2), y: SHIP_Y, t: 0 }];
+      BT.soundPlay(this.hitSound);
+    }
+  }
+
+  render() {
+    BT.clear(C_BG);
+    for (const s of this.stars) {
+      BT.drawPixel(new Vector2i(Math.floor(s.x), Math.floor(s.y)), C_STAR);
+    }
+    for (const m of this.meteors) {
+      const x = Math.floor(m.x);
+      const y = Math.floor(m.y);
+      BT.drawRectFill(new Rect2i(x, y, m.size, m.size), C_ROCK);
+      BT.drawRectFill(new Rect2i(x + 2, y + 2, m.size - 4, m.size - 4), C_ROCK_DARK);
+    }
+    for (const s of this.shots) {
+      BT.drawRectFill(new Rect2i(s.x, s.y, 1, SHOT_LEN), C_SHOT);
+    }
+    for (const b of this.booms) {
+      const r = 1 + b.t;
+      BT.drawRectFill(new Rect2i(b.x - r, b.y - r, r * 2, r * 2), C_BOOM);
+      if (b.t < 5) BT.drawRectFill(new Rect2i(b.x - 2, b.y - 2, 4, 4), C_CORE);
+    }
+    if (!this.over) {
+      const x = Math.floor(this.shipX);
+      BT.drawRectFill(new Rect2i(x, SHIP_Y + 3, SHIP_W, SHIP_H - 3), C_SHIP);
+      BT.drawRectFill(new Rect2i(x + 6, SHIP_Y, 4, 4), C_TEXT);
+    }
+    BT.systemPrint(new Vector2i(4, 4), C_TEXT, `SCORE ${this.score}`);
+    if (this.over) {
+      centerText('GAME OVER', 96, C_TEXT);
+      centerText(`SCORE ${this.score}`, 112, C_TEXT);
+      if (this.overFrames > RESTART_DELAY) centerText('SPACE OR TAP TO RESTART', 136, C_TEXT);
+    }
+  }
+}
+
+bootstrap(Game);
+</script></body></html>
