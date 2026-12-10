@@ -190,7 +190,10 @@ same commit, never from a dirty tree.
 
 ### 5. Tag the release
 
-Tags carry no `v` prefix. One tag covers all three packages - tag the commit on `main` you published all three from:
+Tags carry no `v` prefix. One tag covers all three packages - tag the commit on `main` you published all three from. The
+one exception: when the homepage placeholder example games still block the tag (step 4 of "How to run the release" in
+the release skill), tag the merge commit that replaces them instead, provided nothing between the two commits touches a
+published package:
 
 ```bash
 git tag 1.5.0          # exactly the version you published (example)

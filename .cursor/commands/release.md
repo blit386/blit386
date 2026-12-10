@@ -242,17 +242,21 @@ split across the release PR and a post-tag PR, and the wrong split silently misl
    lists all three `package.json` files, the engine's version constants, `engineRange`, `BLIT386_RANGE`, and both
    jsDelivr pins, then run `pnpm run bump:check` - it must report `Lockstep is in step at X.Y.Z.`
 2. Mark the changelog as released (below), verify docs coverage (below), and move `UNRELEASED_VERSION` and regenerate
-   `docs/_api-history.json` (below). Also run `pnpm --filter blit386-website run check:no-placeholders`: it fails while
-   the homepage placeholder example games (`packages/demos/docs/placeholder-examples.md`) are still in
-   `packages/demos/public/examples/`, and the same check fails both production deploys after the tag, when it is too
-   late to find out.
+   `docs/_api-history.json` (below).
 3. Land the bump through a PR: `main` is protected - branch, PR, wait for checks, merge (`gh pr merge --merge`; squash
    merging is disabled on the repository).
 4. From the merged `main` commit: publish the engine (`cd packages/blit386 && pnpm run release`, which builds then
    `pnpm publish`), confirm `npm view blit386 version`, then follow `packages/create-blit386/PUBLISHING.md` steps 4-8
    exactly (kit dry-run -> kit publish -> scaffolder dry-run, confirming `@blit386/kit` resolves to a real version, not
    `workspace:*` -> scaffolder publish -> one tag covering all three -> verify all three on the registry -> smoke test
-   -> `gh release create X.Y.Z --title "X.Y.Z" --notes-file RELEASE.md --latest`).
+   -> `gh release create X.Y.Z --title "X.Y.Z" --notes-file RELEASE.md --latest`). Right before the tag, run
+   `pnpm --filter blit386-website run check:no-placeholders`: it fails while the homepage placeholder example games
+   (`packages/demos/docs/placeholder-examples.md`) are still in `packages/demos/public/examples/`, and both production
+   deploys run the same check on the tag, when it is too late to find out. It runs here, not at the bump, because the
+   real example games are made from the bumped prompt, so they can only exist once the new version is on npm. If it
+   fails, do not tag yet: land the real examples and the placeholder removal on `main`, then tag that merge commit.
+   Merge nothing that touches `packages/blit386`, `packages/kit` or `packages/create-blit386` in between, so the tagged
+   commit still matches what you published (`PUBLISHING.md` step 5 allows this one exception).
 5. Use a plain, unproxied terminal for `pnpm publish` / `pnpm run release` when OTP / auth URLs would be redacted in a
    sandboxed shell.
 6. When the release ships migrations or hot-reload / agent changes, include the extra smoke checks and the
