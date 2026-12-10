@@ -219,9 +219,13 @@ div[data-state]:has(+ #nd-sidebar-mobile) {
         }
     }
 
+    /*
+     * Below `sm` the size follows the screen width, so a 13-letter word ("Documentation") still fits a 320px phone; a
+     * longer word breaks rather than being clipped.
+     */
     & h1 {
-        @apply text-[66px] max-xl:text-[44px] max-sm:text-[22px] antialiased uppercase mt-7;
-        @apply leading-16 max-xl:leading-11 max-sm:leading-6 text-balance;
+        @apply text-[66px] max-xl:text-[44px] max-sm:text-[min(44px,10.5vw)] antialiased uppercase wrap-break-word mt-7;
+        @apply leading-16 max-xl:leading-11 max-sm:leading-none text-balance;
     }
 }
 

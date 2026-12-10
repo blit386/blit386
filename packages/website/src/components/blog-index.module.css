@@ -11,8 +11,8 @@
 }
 
 .heading {
-    @apply text-[66px] max-xl:text-[44px] max-sm:text-[22px] uppercase antialiased text-fd-foreground;
-    @apply leading-16 max-xl:leading-11 max-sm:leading-6;
+    @apply text-[66px] max-xl:text-[44px] max-sm:text-[min(44px,10.5vw)] uppercase antialiased wrap-break-word text-fd-foreground;
+    @apply leading-16 max-xl:leading-11 max-sm:leading-none;
 }
 
 .grid {

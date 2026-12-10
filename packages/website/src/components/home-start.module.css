@@ -1,3 +1,4 @@
+/** biome-ignore-all lint/correctness/noUnknownPseudoClass: :global() is valid CSS Modules syntax */
 @reference '../app.css';
 
 /* The left menu takes part of the window, so the breakpoints below measure this block, not the viewport. */
@@ -125,12 +126,12 @@
 
     /*
      * The same column as the content below (`home-layout.module.css`): at most 64rem, centered, with the gutter as the
-     * minimum margin. This block sits inside the full-bleed wrapper, so at xl it also leaves the table-of-contents
-     * space the wrapper borrows (`--home-toc-reserve`, set in `home-layout.module.css`).
+     * minimum margin.
      */
-    --intro-margin: max(var(--home-gutter, 1rem), (100% - var(--home-toc-reserve, 0px) - 64rem) / 2);
+    margin-inline: max(var(--home-gutter, 1rem), (100% - 64rem) / 2);
 
-    margin-inline: var(--intro-margin) calc(var(--intro-margin) + var(--home-toc-reserve, 0px));
+    /* "Show less" scrolls here; below md the sticky logo bar (`--fd-header-height`) would cover the headline. */
+    scroll-margin-top: var(--fd-header-height, 0px);
 
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'head' 'sub' 'box' 'copy' 'dev';
@@ -142,8 +143,8 @@
  */
 .intro.intro > h1 {
     /* Same sizes, line heights and breakpoints as the docs h1 in app.css. */
-    @apply m-0 text-[66px] max-xl:text-[44px] max-sm:text-[22px] antialiased uppercase;
-    @apply leading-16 max-xl:leading-11 max-sm:leading-6 text-balance;
+    @apply m-0 text-[66px] max-xl:text-[44px] max-sm:text-[min(44px,10.5vw)] antialiased uppercase wrap-break-word;
+    @apply leading-16 max-xl:leading-11 max-sm:leading-none text-balance;
 
     grid-area: head;
 }
@@ -174,41 +175,47 @@
 }
 
 .box {
-    @apply bg-fd-card p-4;
-    @apply shadow-[0_2px_var(--color-fd-background),0_4px_var(--color-fd-card)];
+    @apply border-2 border-transparent bg-black p-7 pt-6 text-gray-50;
 
     grid-area: box;
 }
 
+/* The border only shows against the dark page. Not `dark:`: in a CSS module that variant's `.dark` gets hashed and never matches. */
+:global(.dark) .box {
+    @apply border-white/20;
+}
+
 .promptText {
-    @apply font-mono text-[13px] whitespace-pre-wrap;
+    @apply whitespace-pre-wrap;
 
     overflow-wrap: anywhere;
 }
 
-.idea {
-    @apply inline-block border-b-2 border-fd-primary bg-transparent font-mono outline-none;
+.ideaLine {
+    @apply inline-flex w-full whitespace-pre;
+}
 
-    /* The 1px absorbs rounding, so the field never wraps to a line of its own. */
-    width: calc(100% - var(--prefix-ch, 14) * 1ch - 1px);
+.idea {
+    @apply min-w-0 flex-1 border-b-2 border-amber-400 bg-transparent outline-none px-1;
 }
 
 /* Plain CSS, not `outline-2`: `outline-none` above sets Tailwind's outline-style variable to none. */
 .idea:focus-visible {
-    outline: 2px solid var(--color-fd-primary);
+    /* amber-400 in every theme, like the underline: the theme's violet is lost on the black box. */
+    outline: 2px solid var(--color-amber-400);
     outline-offset: 2px;
 }
 
 .more {
-    @apply mt-3 cursor-pointer text-sm text-fd-primary underline;
+    @apply mt-6 mb-3 p-1 pt-0.5 px-2 cursor-pointer border border-amber-400 text-sm text-amber-400 select-none;
 }
 
 .hint {
-    @apply mt-2 mb-0 text-sm text-fd-muted-foreground;
+    @apply mt-3 mb-0 text-sm text-gray-400 select-none;
 }
 
 .manual {
-    @apply mt-3 h-40 w-full rounded border border-fd-card bg-fd-background p-2 font-mono text-xs;
+    @apply mt-3 h-40 w-full rounded border border-gray-800 bg-gray-900 p-2 font-mono text-xs;
 }
 
 /*
@@ -248,8 +255,12 @@
         display: none;
     }
 
+    /*
+     * 16px sides, the same as the headline below (`--home-gutter`). Spacing on the items, not a column gap, so a hidden
+     * ring leaves no gap in front of the name.
+     */
     .strip {
-        @apply grid gap-x-2 gap-y-0 pt-0 pb-2;
+        @apply grid gap-0 px-4 pt-0 pb-2;
 
         grid-template-columns: auto minmax(0, 1fr) auto;
         grid-template-areas: 'ring name pager' 'text text text';
@@ -257,6 +268,8 @@
     }
 
     .ring {
+        @apply mr-2;
+
         grid-area: ring;
     }
 
@@ -281,7 +294,7 @@
     }
 
     .pager {
-        @apply gap-0;
+        @apply ml-2 gap-0;
 
         grid-area: pager;
     }

@@ -178,19 +178,19 @@ layout differs: `page:` in `press.config.tsx` is a `createLayoutSwitch` that sen
 `createHomeLayoutPage({ layout: HomeContainer })` and everything else to `docsPageLayout`. `HomeContainer`
 (`src/components/home-layout.tsx`) is fumadocs-ui's `DocsLayout` with the docs left menu (`DOCS_SIDEBAR_PROPS` in
 `docs-sidebar.tsx`) around a plain content area, with no title block or table of contents. Its content is a centered
-64rem column with the docs side padding (`home-layout.module.css`); from `xl` the right 268px stay empty
-(`--home-toc-reserve`, the width `TocFiller` reserves), and the first-screen block (`data-full-bleed`) spans the whole
-area, its headline and prompt box back in the column. Every left menu shows only the three newest blog posts (plus the
-current one) and an "All blog posts" link: `src/blog-menu.ts` adds the link, `src/left-menu.css` hides the rest, and the
-order comes from `content/blog/meta.json` (a test keeps it newest first). The `/blog` URL is repeated by hand in those
-three places (`BLOG_URL` in `blog-menu.ts` is the one code constant; `blog-index.tsx` reads it). Collapsing a folder
-while reading a page inside it opens the folder's page (`src/components/folder-collapse-nav.tsx`, mounted in the root
-layout). In the narrow-screen drawer, and for a folder with no page, it stays put and the folder and its parents stay
-colored through a `data-holds-current` mark (`src/folder-scope.ts`, matched by name in `left-menu.css`). A folder that
-stays closed when navigation lands inside it gets the same mark. The root page gets no title prefix (its layout keeps
-fumapress's own page meta), so its frontmatter title carries "BLIT386 - " itself. A title that already starts with
-"BLIT386" (the root page, the release posts) is left as it is (`pageTitle` in `src/page-title.mjs`). The title is
-rendered by React, not patched into the built HTML, so the live tab keeps it after hydration (BT-893).
+64rem column with the docs side padding (`home-layout.module.css`), using the whole width beside the left menu (no
+table-of-contents gutter), and the first-screen block (`data-full-bleed`) spans the whole area, its headline and prompt
+box back in the column. Every left menu shows only the three newest blog posts (plus the current one) and an "All blog
+posts" link: `src/blog-menu.ts` adds the link, `src/left-menu.css` hides the rest, and the order comes from
+`content/blog/meta.json` (a test keeps it newest first). The `/blog` URL is repeated by hand in those three places
+(`BLOG_URL` in `blog-menu.ts` is the one code constant; `blog-index.tsx` reads it). Collapsing a folder while reading a
+page inside it opens the folder's page (`src/components/folder-collapse-nav.tsx`, mounted in the root layout). In the
+narrow-screen drawer, and for a folder with no page, it stays put and the folder and its parents stay colored through a
+`data-holds-current` mark (`src/folder-scope.ts`, matched by name in `left-menu.css`). A folder that stays closed when
+navigation lands inside it gets the same mark. The root page gets no title prefix (its layout keeps fumapress's own page
+meta), so its frontmatter title carries "BLIT386 - " itself. A title that already starts with "BLIT386" (the root page,
+the release posts) is left as it is (`pageTitle` in `src/page-title.mjs`). The title is rendered by React, not patched
+into the built HTML, so the live tab keeps it after hydration (BT-893).
 
 - **One prompt source.** `index.mdx` wraps `<include>../public/prompt.txt</include>` in `<PromptBox>`. fumadocs-mdx
   expands the include into a fenced block before the markdown export runs, and the `stringify` hook on the docs

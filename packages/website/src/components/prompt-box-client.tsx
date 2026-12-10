@@ -1,7 +1,8 @@
 'use client';
 
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { CHAT_PROMPT, withIdea } from '../data/chat-prompt';
 import { copyPrompt, IDEA_EDITED, ideaSource, trackPromptCopy } from '../data/prompt-copy';
 import { SEND_COPIED, sendLink } from '../data/send-link';
@@ -74,6 +75,24 @@ export function PromptBoxClient() {
     const boxId = useId();
     const [copyState, setCopyState] = useState<CopyState>('idle');
     const manualRef = useRef<HTMLTextAreaElement>(null);
+    const boxRef = useRef<HTMLDivElement>(null);
+
+    const toggleExpanded = () => {
+        if (!expanded) {
+            setExpanded(true);
+            return;
+        }
+
+        // Collapsing shrinks the box by the whole tail, which would leave the visitor far below it: bring the headline
+        // back to the top. Only when it is above the window, so a visitor who can already see it is not moved.
+        flushSync(() => setExpanded(false));
+        const intro = boxRef.current?.closest(`.${styles.intro}`);
+
+        // The intro's scroll margin is the sticky logo bar's height on narrow screens, 0 elsewhere.
+        if (intro && intro.getBoundingClientRect().top < Number.parseFloat(getComputedStyle(intro).scrollMarginTop)) {
+            intro.scrollIntoView({ block: 'start' });
+        }
+    };
 
     // Copying without typing keeps the example's idea, so the paste still makes a game.
     const source = ideaSource(idea, example?.idea);
@@ -110,37 +129,30 @@ export function PromptBoxClient() {
 
     return (
         <div className={styles.prompt}>
-            <div id={boxId} className={styles.box} data-folded={folded || undefined}>
-                {/* The field fills the rest of its line: the prefix's width in `ch` (the box is monospace) comes off 100%. */}
-                <div
-                    className={styles.promptText}
-                    style={{ '--prefix-ch': CHAT_PROMPT.ideaPrefix.length } as CSSProperties}
-                >
+            <div ref={boxRef} id={boxId} className={styles.box} data-folded={folded || undefined}>
+                <div className={styles.promptText}>
                     {CHAT_PROMPT.head}
-                    {CHAT_PROMPT.ideaPrefix}
-                    <input
-                        type="text"
-                        className={styles.idea}
-                        value={fieldValue}
-                        placeholder={example?.idea ?? CHAT_PROMPT.ideaPlaceholder}
-                        aria-label="Your game idea"
-                        onChange={(event) => setIdea(event.target.value)}
-                        onFocus={() => setIdeaFocused(true)}
-                        onBlur={() => setIdeaFocused(false)}
-                    />
+                    <span className={styles.ideaLine}>
+                        {CHAT_PROMPT.ideaPrefix}
+                        <input
+                            type="text"
+                            className={styles.idea}
+                            value={fieldValue}
+                            placeholder={example?.idea ?? CHAT_PROMPT.ideaPlaceholder}
+                            aria-label="Your game idea"
+                            onChange={(event) => setIdea(event.target.value)}
+                            onFocus={() => setIdeaFocused(true)}
+                            onBlur={() => setIdeaFocused(false)}
+                        />
+                    </span>
                     {expanded && CHAT_PROMPT.tail}
                 </div>
 
-                <button
-                    type="button"
-                    className={styles.more}
-                    onClick={() => setExpanded(!expanded)}
-                    aria-expanded={expanded}
-                >
-                    {expanded ? 'Show less' : `+${CHAT_PROMPT.tailLineCount} more lines`}
+                <button type="button" className={styles.more} onClick={toggleExpanded} aria-expanded={expanded}>
+                    {expanded ? 'Show less' : `+${CHAT_PROMPT.tailLineCount} more lines in the prompt`}
                 </button>
 
-                <p className={styles.hint}>Click the idea to write your own.</p>
+                <p className={styles.hint}>&rarr; Click the idea to write your own</p>
 
                 {copyState === 'manual' && (
                     <textarea

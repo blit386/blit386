@@ -1,4 +1,3 @@
-import { Card, Cards } from 'fumadocs-ui/components/card';
 import { communityDestinations } from '../data/community';
 import styles from './community-connect.module.css';
 
@@ -12,16 +11,15 @@ export function CommunityConnect({ title = 'Connect', className }: CommunityConn
         <section className={className}>
             <h2 className={styles.heading}>{title}</h2>
 
-            <Cards>
+            <ul>
                 {communityDestinations.map((dest) => (
-                    <Card
-                        key={`${dest.platform}:${dest.label}`}
-                        href={dest.url}
-                        title={dest.label}
-                        {...(dest.external !== undefined && { external: dest.external })}
-                    />
+                    <li key={`${dest.platform}:${dest.label}`}>
+                        <a href={dest.url} target="_blank" rel="noopener noreferrer">
+                            {dest.label}
+                        </a>
+                    </li>
                 ))}
-            </Cards>
+            </ul>
         </section>
     );
 }
