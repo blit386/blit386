@@ -14,7 +14,7 @@ const example = (slug: string): HomeExample => ({
     plan: 'free plan',
     model: 'Model',
     date: '2026-12-01',
-    promptVersion: '1.0.0',
+    promptBlob: '0'.repeat(40),
     promptCommit: '0'.repeat(40),
     fill: '#000000',
     earlierPrompt: false,

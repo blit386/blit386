@@ -62,5 +62,8 @@ before the homepage promises it. Use your own accounts. Nothing here can be auto
 - **Mobile:** does it work on a phone? About a third of blit386.dev visits come from phones. Since BT-935 the prompt
   asks for tap-and-hold play, so run idea 1 or 2 once per passing app on a real phone (in the app, or in the phone
   browser from the saved file) and record: the preview loads; tapping and holding with one finger plays the game the way
-  the keys do, and a tap restarts it; a second finger does not break it; swiping up or down over the game still scrolls
-  the page; the reply's how-to-play mentions touch. On a computer in the same run, note that the mouse still plays too.
+  the keys do, and a tap restarts it; a long hold of a few seconds with a slightly wobbly thumb keeps moving (a vertical
+  wobble past the browser's touch slop starts a page scroll and drops the finger, since the canvas keeps
+  `touch-action: pan-y`); on an iPhone, a long hold shows no selection loupe or callout; a second finger does not break
+  it; swiping up or down over the game still scrolls the page; the reply's how-to-play mentions touch. On a computer in
+  the same run, note that the mouse still plays too.

@@ -129,12 +129,12 @@ caption: no ring, no arrows, no dots, and nothing rolls.
   engine (about 400 KB), so several at once would be heavy.
 - One or two examples at launch is likely, given the rule above; more come from later runs in passing apps. The page
   needs at least one to launch. The `haiku-test/` games get re-run inside a passing app with the final prompt (BT-858).
-- Each example's idea line, app, plan, model, date, prompt version and fill color are stored next to the game file, so
-  the caption is generated, not typed by hand.
-- **When the prompt changes** (a release that touches an API the prompt lists moves its pinned version): re-run the
-  examples with the new prompt as part of the BT-858 upkeep. Until an example is re-run, it stays in the rotation and
-  its caption says "made from an earlier version of this prompt", linking to that version's text. The band never goes
-  empty, and no caption claims more than is true.
+- Each example's idea line, app, plan, model, date, prompt version (the git blob of `prompt.txt` the run used) and fill
+  color are stored next to the game file, so the caption is generated, not typed by hand.
+- **When the prompt changes** (any edit to `prompt.txt`: a release that moves its pinned version, or a reworded rule):
+  re-run the examples with the new prompt as part of the BT-858 upkeep. Until an example is re-run, it stays in the
+  rotation and its caption says "made from an earlier version of this prompt", linking to that version's text. The band
+  never goes empty, and no caption claims more than is true.
 
 **Band, as built (owner):** the iframe spans the whole band, 240 px tall (480 px when the window is at least twice that
 tall), so a responsive-display game (blit386 1.10.0+, BT-864) fills it and resizes with the window. A fixed-size game
@@ -162,7 +162,7 @@ shows there is no trick: it is just text.
 - **Button:** "Copy the prompt". On success the label changes to "Copied - now paste it into your AI" for a few seconds.
   If the Clipboard API is unavailable or refused, the prompt box text is selected and the label says "Press Ctrl+C /
   Cmd+C to copy". No silent failure.
-- **"Open in Claude" / "Open in ChatGPT" links (call):** not at launch. The prompt is about 650 words, around 5 KB in a
+- **"Open in Claude" / "Open in ChatGPT" links (call):** not at launch. The prompt is about 800 words, around 8 KB in a
   `?q=` link, and nobody has tested whether those apps accept that much. If BT-859 shows the full prompt survives in a
   link for an app that passes, add that app's link under the button.
 - **One prompt, not two (call):** a coding agent handles the single-file prompt as well as a chat app, so there is no

@@ -1,0 +1,230 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Coin Maze</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#wrap{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+#wrap canvas{image-rendering:pixelated;width:min(100vw,calc(100vh*4/3));height:min(100vh,calc(100vw*3/4));-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}</style>
+</head><body><div id="wrap"><canvas id="blit386-canvas"></canvas></div>
+<script type="module">
+import { bootstrap, BT, Color32, Rect2i, Vector2i, AudioClip } from 'https://cdn.jsdelivr.net/npm/blit386@1.9.2/dist/blit386.js';
+
+const SCREEN_W = 320;
+const SCREEN_H = 240;
+const TILE = 8;
+const COLS = 39; // odd, so the maze has a solid wall border
+const ROWS = 27;
+const ORIGIN_X = 4;
+const ORIGIN_Y = 24; // HUD band above the maze
+const COIN_COUNT = 30;
+const TIME_LIMIT = 60 * 60; // frames, 60 seconds at 60 FPS
+const ROBOT_SIZE = 6;
+const SPEED = 1.5;
+const TOUCH_DEAD_ZONE = 3;
+const POINTER_SLOTS = 4;
+const SCORE_PER_COIN = 10;
+const BONUS_PER_SECOND = 5;
+const PAL = { wall: 1, floor: 2, coin: 3, robot: 4, text: 5, danger: 6, good: 7, panel: 8, eye: 9 };
+const STATE = { PLAY: 'play', WON: 'won', LOST: 'lost' };
+
+// Recursive backtracker on the odd-indexed cells. true = wall.
+function carveMaze() {
+  const grid = Array.from({ length: ROWS }, () => new Array(COLS).fill(true));
+  const dirs = [[2, 0], [-2, 0], [0, 2], [0, -2]];
+  const stack = [[1, 1]];
+  grid[1][1] = false;
+  while (stack.length > 0) {
+    const [x, y] = stack[stack.length - 1];
+    const open = dirs.filter(([dx, dy]) => {
+      const nx = x + dx;
+      const ny = y + dy;
+      return nx >= 1 && nx < COLS - 1 && ny >= 1 && ny < ROWS - 1 && grid[ny][nx];
+    });
+    if (open.length === 0) {
+      stack.pop();
+      continue;
+    }
+    const [dx, dy] = open[BT.random.int(open.length)];
+    grid[y + dy / 2][x + dx / 2] = false;
+    grid[y + dy][x + dx] = false;
+    stack.push([x + dx, y + dy]);
+  }
+  return grid;
+}
+
+class Game {
+  configure() {
+    return { displaySize: new Vector2i(SCREEN_W, SCREEN_H), targetFPS: 60, keyboardLayout: 'single' };
+  }
+
+  async init() {
+    const p = BT.paletteCreate(16);
+    p.set(PAL.wall, new Color32(120, 130, 170));
+    p.set(PAL.floor, new Color32(24, 26, 40));
+    p.set(PAL.coin, new Color32(250, 210, 60));
+    p.set(PAL.robot, new Color32(80, 230, 230));
+    p.set(PAL.text, new Color32(240, 240, 240));
+    p.set(PAL.danger, new Color32(255, 90, 90));
+    p.set(PAL.good, new Color32(120, 230, 120));
+    p.set(PAL.panel, new Color32(10, 12, 24));
+    p.set(PAL.eye, new Color32(20, 20, 30));
+    BT.paletteSet(p);
+    this.pickupSound = await AudioClip.synth(BT.synthPreset.pickup());
+    this.loseSound = await AudioClip.synth(BT.synthPreset.explosion());
+    this.newGame();
+    return true;
+  }
+
+  newGame() {
+    const grid = carveMaze();
+    this.walls = [];
+    grid.forEach((row, y) => row.forEach((isWall, x) => {
+      if (isWall) this.walls.push(new Rect2i(ORIGIN_X + x * TILE, ORIGIN_Y + y * TILE, TILE, TILE));
+    }));
+
+    const cells = [];
+    for (let y = 1; y < ROWS - 1; y += 2) {
+      for (let x = 1; x < COLS - 1; x += 2) {
+        if (x !== 1 || y !== 1) cells.push([x, y]);
+      }
+    }
+    // Shuffle, then take the first COIN_COUNT cells for coins.
+    for (let i = cells.length - 1; i > 0; i--) {
+      const j = BT.random.int(i + 1);
+      [cells[i], cells[j]] = [cells[j], cells[i]];
+    }
+    this.coins = cells.slice(0, COIN_COUNT).map(([x, y]) =>
+      new Rect2i(ORIGIN_X + x * TILE + 2, ORIGIN_Y + y * TILE + 2, 4, 4));
+    this.totalCoins = this.coins.length;
+
+    // Start in the top-left cell, 1 pixel in from its corner.
+    this.x = ORIGIN_X + TILE + 1;
+    this.y = ORIGIN_Y + TILE + 1;
+    this.timeLeft = TIME_LIMIT;
+    this.bonus = 0;
+    this.state = STATE.PLAY;
+  }
+
+  score() {
+    return (this.totalCoins - this.coins.length) * SCORE_PER_COIN + this.bonus;
+  }
+
+  update() {
+    if (this.state !== STATE.PLAY) {
+      if (this.restartRequested()) this.newGame();
+      return;
+    }
+
+    const { dx, dy } = this.readDirection();
+    this.moveRobot(dx * SPEED, 0);
+    this.moveRobot(0, dy * SPEED);
+
+    this.timeLeft -= 1;
+    const robot = this.robotRect();
+    const before = this.coins.length;
+    this.coins = this.coins.filter((coin) => !robot.isIntersecting(coin));
+    if (this.coins.length < before) BT.soundPlay(this.pickupSound);
+
+    if (this.coins.length === 0) {
+      this.finish(STATE.WON);
+    } else if (this.timeLeft <= 0) {
+      this.timeLeft = 0;
+      this.finish(STATE.LOST);
+    }
+  }
+
+  finish(state) {
+    this.state = state;
+    if (state === STATE.WON) {
+      this.bonus = Math.ceil(this.timeLeft / 60) * BONUS_PER_SECOND;
+    } else {
+      BT.soundPlay(this.loseSound);
+    }
+  }
+
+  robotRect() {
+    return new Rect2i(Math.floor(this.x), Math.floor(this.y), ROBOT_SIZE, ROBOT_SIZE);
+  }
+
+  moveRobot(stepX, stepY) {
+    if (stepX === 0 && stepY === 0) return;
+    const nx = this.x + stepX;
+    const ny = this.y + stepY;
+    const next = new Rect2i(Math.floor(nx), Math.floor(ny), ROBOT_SIZE, ROBOT_SIZE);
+    if (this.walls.some((wall) => next.isIntersecting(wall))) return;
+    this.x = nx;
+    this.y = ny;
+  }
+
+  // Keys first; otherwise the first held finger or mouse button steers toward its side of the robot.
+  readDirection() {
+    let dx = 0;
+    let dy = 0;
+    if (BT.isDown(BT.BTN_LEFT, 0)) dx -= 1;
+    if (BT.isDown(BT.BTN_RIGHT, 0)) dx += 1;
+    if (BT.isDown(BT.BTN_UP, 0)) dy -= 1;
+    if (BT.isDown(BT.BTN_DOWN, 0)) dy += 1;
+    if (dx !== 0 || dy !== 0) return { dx, dy };
+
+    const cx = this.x + ROBOT_SIZE / 2;
+    const cy = this.y + ROBOT_SIZE / 2;
+    for (let slot = 0; slot < POINTER_SLOTS; slot++) {
+      if (!BT.isDown(BT.BTN_POINTER_A, slot)) continue;
+      const p = BT.pointerPos(slot);
+      const ddx = p.x - cx;
+      const ddy = p.y - cy;
+      if (Math.abs(ddx) < TOUCH_DEAD_ZONE && Math.abs(ddy) < TOUCH_DEAD_ZONE) return { dx: 0, dy: 0 };
+      if (Math.abs(ddx) >= Math.abs(ddy)) return { dx: Math.sign(ddx), dy: 0 };
+      return { dx: 0, dy: Math.sign(ddy) };
+    }
+    return { dx: 0, dy: 0 };
+  }
+
+  restartRequested() {
+    if (BT.isPressed(BT.BTN_A, 0)) return true;
+    for (let slot = 0; slot < POINTER_SLOTS; slot++) {
+      if (BT.isPressed(BT.BTN_POINTER_A, slot)) return true;
+    }
+    return false;
+  }
+
+  render() {
+    BT.clear(PAL.floor);
+    for (const wall of this.walls) BT.drawRectFill(wall, PAL.wall);
+    for (const coin of this.coins) BT.drawRectFill(coin, PAL.coin);
+
+    const rx = Math.floor(this.x);
+    const ry = Math.floor(this.y);
+    BT.drawRectFill(new Rect2i(rx, ry, ROBOT_SIZE, ROBOT_SIZE), PAL.robot);
+    BT.drawPixel(new Vector2i(rx + 4, ry + 2), PAL.eye);
+
+    this.drawHud();
+    if (this.state !== STATE.PLAY) this.drawEnd();
+  }
+
+  drawHud() {
+    const secs = Math.ceil(this.timeLeft / 60);
+    const collected = this.totalCoins - this.coins.length;
+    BT.systemPrint(new Vector2i(4, 4), PAL.text, `COINS ${collected}/${this.totalCoins}`);
+    const timeText = `TIME ${secs}`;
+    const timeWidth = BT.systemPrintMeasure(timeText).x;
+    BT.systemPrint(new Vector2i(SCREEN_W - 4 - timeWidth, 4), secs <= 10 ? PAL.danger : PAL.text, timeText);
+    BT.systemPrint(new Vector2i(4, 14), PAL.text, `SCORE ${this.score()}`);
+  }
+
+  drawCentered(text, y, slot) {
+    const width = BT.systemPrintMeasure(text).x;
+    BT.systemPrint(new Vector2i(Math.floor((SCREEN_W - width) / 2), y), slot, text);
+  }
+
+  drawEnd() {
+    const won = this.state === STATE.WON;
+    const panel = new Rect2i(56, 84, 208, 72);
+    BT.drawRectFill(panel, PAL.panel);
+    BT.drawRect(panel, PAL.coin);
+    this.drawCentered(won ? 'YOU WIN!' : 'TIME UP', 96, won ? PAL.good : PAL.danger);
+    this.drawCentered(`SCORE ${this.score()}`, 114, PAL.text);
+    this.drawCentered('TAP OR SPACE TO PLAY AGAIN', 136, PAL.text);
+  }
+}
+
+bootstrap(Game);
+</script></body></html>

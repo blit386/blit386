@@ -16,7 +16,7 @@ Page skeleton (keep the canvas id and the CSS):
 <html><head><meta charset="utf-8"><title>My game</title>
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}
 #wrap{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
-#wrap canvas{image-rendering:pixelated;width:min(100vw,calc(100vh*4/3));height:min(100vh,calc(100vw*3/4))}</style>
+#wrap canvas{image-rendering:pixelated;width:min(100vw,calc(100vh*4/3));height:min(100vh,calc(100vw*3/4));-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}</style>
 </head><body><div id="wrap"><canvas id="blit386-canvas"></canvas></div>
 <script type="module">
 import { bootstrap, BT, Color32, Rect2i, Vector2i, AudioClip } from 'https://cdn.jsdelivr.net/npm/blit386@1.9.2/dist/blit386.js';
@@ -48,8 +48,8 @@ Drawing (only inside render()):
 Input (only inside update()):
 - BT.isDown(button, 0) is true while held (use for movement). BT.isPressed(button, 0) is true on the one frame it goes down (use for jump, fire, start). BT.isReleased(button, 0) is the opposite.
 - Buttons: BT.BTN_LEFT, BT.BTN_RIGHT, BT.BTN_UP, BT.BTN_DOWN, BT.BTN_A, BT.BTN_B. With keyboardLayout 'single', both WASD and the arrow keys are the directions and Space is BT.BTN_A. Gamepads work too.
-- Mouse and touch: BT.pointerPos(slot) returns a Vector2i in game pixels. The mouse is slot 0 and fingers are slots 1 to 3, so check slots 0 to 3 in a loop: BT.isDown(BT.BTN_POINTER_A, slot) is true while that mouse button or finger is down, BT.isPressed(BT.BTN_POINTER_A, slot) on the frame a tap starts.
-- Every game must also play by touch on a phone, with one finger and no keyboard: map taps and holds onto the same actions as the keys, for example hold left or right of the player to move and tap to fire, jump or restart. Do not use drags: on a phone a drag scrolls the page.
+- Mouse and touch: BT.pointerPos(slot) returns a Vector2i in game pixels. The mouse is slot 0 and fingers are slots 1 to 3, so check slots 0 to 3 in a loop: BT.isDown(BT.BTN_POINTER_A, slot) is true while that mouse button or finger is down, BT.isPressed(BT.BTN_POINTER_A, slot) on the frame a tap starts. Read a slot's position only while it is down: after a finger lifts, pointerPos keeps its last spot.
+- Every game must also play by touch on a phone with no keyboard: map taps and holds onto the same actions as the keys, for example hold on the side of the player it should move toward and tap to fire, jump or restart. One finger must be enough to play; a second finger may help (hold with one, tap with the other). Do not use drags: on a phone a drag scrolls the page.
 
 Collisions: rectA.isIntersecting(rectB) returns true when two Rect2i overlap.
 
