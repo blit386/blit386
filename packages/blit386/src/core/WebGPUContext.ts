@@ -28,7 +28,9 @@ export interface Result {
  * When `configuredDrawingBufferSize` is omitted, the drawing buffer matches
  * `displaySize` (no upscaling, no display-tier effects).
  *
- * A device lost later (anything but the engine's own `destroy()`) logs one console error; recovery is not attempted.
+ * WebGPU being absent or unusable is logged as a warning, not an error: the engine falls back to the software
+ * renderer. A device lost later (anything but the engine's own `destroy()`) logs one console error; recovery is not
+ * attempted.
  *
  * @param canvas - HTML canvas element to configure for WebGPU rendering.
  * @param displaySize - Internal render resolution in pixels (`HardwareSettings.displaySize`).
@@ -46,9 +48,9 @@ export async function initWebGPU(
     configuredDrawingBufferSize?: Vector2i,
 ): Promise<Result | null> {
     if (!navigator.gpu) {
-        console.error("[BT] WebGPU isn't supported in this browser.");
-        console.error('[BT] Please use Chrome/Edge 113+ or Firefox Nightly with WebGPU enabled.');
-        console.error('[BT] See: https://caniuse.com/webgpu');
+        console.warn("[BT] WebGPU isn't supported in this browser.");
+        console.warn('[BT] Please use Chrome/Edge 113+ or Firefox Nightly with WebGPU enabled.');
+        console.warn('[BT] See: https://caniuse.com/webgpu');
 
         return null;
     }
@@ -56,12 +58,12 @@ export async function initWebGPU(
     const adapter = await navigator.gpu.requestAdapter();
 
     if (!adapter) {
-        console.error('[BT] Failed to get WebGPU adapter.');
-        console.error('[BT] This could mean:');
-        console.error('[BT]   1. The GPU/drivers are too old');
-        console.error('[BT]   2. WebGPU is disabled in browser settings');
-        console.error('[BT]   3. Running in an incompatible environment (VM, remote desktop, etc.)');
-        console.error('[BT] Browser:', navigator.userAgent);
+        console.warn('[BT] Failed to get WebGPU adapter.');
+        console.warn('[BT] This could mean:');
+        console.warn('[BT]   1. The GPU/drivers are too old');
+        console.warn('[BT]   2. WebGPU is disabled in browser settings');
+        console.warn('[BT]   3. Running in an incompatible environment (VM, remote desktop, etc.)');
+        console.warn('[BT] Browser:', navigator.userAgent);
 
         throw new Error(WEBGPU_ADAPTER_MESSAGE);
     }
@@ -86,7 +88,7 @@ export async function initWebGPU(
     try {
         device = await adapter.requestDevice();
     } catch (err) {
-        console.error('[BT] Failed to get WebGPU device:', err);
+        console.warn('[BT] Failed to get WebGPU device:', err);
 
         throw new Error(WEBGPU_DEVICE_MESSAGE, { cause: err });
     }
@@ -126,7 +128,7 @@ export async function initWebGPU(
     const context = canvas.getContext('webgpu') as GPUCanvasContext;
 
     if (!context) {
-        console.error('[BT] Failed to get WebGPU context');
+        console.warn('[BT] Failed to get WebGPU context');
 
         device.destroy();
 

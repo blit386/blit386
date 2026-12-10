@@ -73,6 +73,46 @@ describe('initWebGPU', () => {
         await expect(initWebGPU(canvas, displaySize)).rejects.toThrow(WEBGPU_ADAPTER_MESSAGE);
     });
 
+    it('warns instead of logging errors when WebGPU is unavailable, since the software renderer takes over', async () => {
+        const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const setNavigator = (value: unknown): void => {
+            Object.defineProperty(globalThis, 'navigator', { value, writable: true, configurable: true });
+        };
+
+        try {
+            setNavigator({ gpu: { requestAdapter: async () => null }, userAgent: 'test' });
+            await expect(initWebGPU(createMockCanvas(), displaySize)).rejects.toThrow(WEBGPU_ADAPTER_MESSAGE);
+
+            setNavigator({ userAgent: 'test' });
+            await expect(initWebGPU(createMockCanvas(), displaySize)).resolves.toBeNull();
+
+            setNavigator({
+                gpu: {
+                    requestAdapter: async () => ({
+                        requestDevice: async () => {
+                            throw new Error('GPU device error');
+                        },
+                    }),
+                },
+                userAgent: 'test',
+            });
+            await expect(initWebGPU(createMockCanvas(), displaySize)).rejects.toThrow(WEBGPU_DEVICE_MESSAGE);
+
+            installMockNavigatorGPU();
+            await expect(initWebGPU(createMockCanvas(null), displaySize)).resolves.toBeNull();
+
+            expect(errorSpy).not.toHaveBeenCalled();
+            expect(warnSpy).toHaveBeenCalledWith('[BT] Failed to get WebGPU adapter.');
+            expect(warnSpy).toHaveBeenCalledWith("[BT] WebGPU isn't supported in this browser.");
+            expect(warnSpy).toHaveBeenCalledWith('[BT] Failed to get WebGPU device:', expect.any(Error));
+            expect(warnSpy).toHaveBeenCalledWith('[BT] Failed to get WebGPU context');
+        } finally {
+            errorSpy.mockRestore();
+            warnSpy.mockRestore();
+        }
+    });
+
     it('should throw with WEBGPU_DEVICE_MESSAGE when requestDevice throws', async () => {
         Object.defineProperty(globalThis, 'navigator', {
             value: {

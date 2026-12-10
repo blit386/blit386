@@ -247,6 +247,62 @@ describe('bootstrap', () => {
             expect(focusSpy).toHaveBeenCalled();
         });
 
+        it('should skip the auto-focus inside a cross-origin frame before user activation', async () => {
+            const { canvas } = setupDOM();
+            const crossOriginTop = Object.defineProperty({}, 'document', {
+                get: () => {
+                    throw new DOMException('Blocked a frame from accessing a cross-origin frame.', 'SecurityError');
+                },
+            });
+
+            // happy-dom has no navigator.userActivation, which reads as no activation yet.
+            vi.spyOn(window, 'top', 'get').mockReturnValue(crossOriginTop as Window);
+
+            const focusSpy = vi.spyOn(canvas, 'focus');
+
+            await bootstrap(MockDemo, { isWaitingForDOMReady: false });
+
+            expect(canvas.tabIndex).toBe(0);
+            expect(focusSpy).not.toHaveBeenCalled();
+        });
+
+        it('should auto-focus inside a same-origin frame', async () => {
+            const { canvas } = setupDOM();
+
+            vi.spyOn(window, 'top', 'get').mockReturnValue({ document } as Window);
+
+            const focusSpy = vi.spyOn(canvas, 'focus');
+
+            await bootstrap(MockDemo, { isWaitingForDOMReady: false });
+
+            expect(focusSpy).toHaveBeenCalled();
+        });
+
+        it('should auto-focus inside a cross-origin frame once the user has interacted with it', async () => {
+            const { canvas } = setupDOM();
+            const crossOriginTop = Object.defineProperty({}, 'document', {
+                get: () => {
+                    throw new DOMException('Blocked a frame from accessing a cross-origin frame.', 'SecurityError');
+                },
+            });
+
+            vi.spyOn(window, 'top', 'get').mockReturnValue(crossOriginTop as Window);
+            Object.defineProperty(navigator, 'userActivation', {
+                value: { hasBeenActive: true },
+                configurable: true,
+            });
+
+            try {
+                const focusSpy = vi.spyOn(canvas, 'focus');
+
+                await bootstrap(MockDemo, { isWaitingForDOMReady: false });
+
+                expect(focusSpy).toHaveBeenCalled();
+            } finally {
+                Reflect.deleteProperty(navigator, 'userActivation');
+            }
+        });
+
         it('should use default canvas and container IDs when not specified', async () => {
             setupDOM();
 
