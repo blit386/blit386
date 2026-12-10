@@ -5,6 +5,7 @@
  */
 
 import { findOverlaySettingsError } from '../../overlay';
+import { applyOverlayUrlFlag } from '../../overlay/gating';
 import { SoftwareRenderer } from '../../render/SoftwareRenderer';
 import { WebGPURenderer } from '../../render/WebGPURenderer';
 import { applyCanvasLayoutStyles, DEFAULT_MAX_CANVAS_SIZE } from '../../utils/CanvasLayoutStyles';
@@ -47,6 +48,7 @@ export class RendererSetup {
         }
 
         this.applyBackendQueryOverride();
+        applyOverlayUrlFlag(this.engine.hwSettings, configured);
 
         const responsiveDisplayError = findResponsiveDisplayError(configured);
 

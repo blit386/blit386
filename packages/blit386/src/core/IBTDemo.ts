@@ -144,6 +144,7 @@ export interface ResponsiveDisplaySettings {
  * @changed 1.7.0 Added {@link HardwareSettings#isFrameCaptureShortcutEnabled}.
  * @changed 1.8.0 Added {@link HardwareSettings#keyboardLayout}.
  * @changed 1.10.0 Added {@link HardwareSettings#responsiveDisplay}.
+ * @changed 1.10.0 {@link HardwareSettings#isOverlayEnabled} defaults to `false` when the page URL carries `?nooverlay`.
  */
 export interface HardwareSettings {
     /**
@@ -403,6 +404,11 @@ export interface HardwareSettings {
      * the bottom-left 17x13 px corner when {@link isOverlayToggleEnabled} is
      * `true`. Set to `false` to disable the overlay subsystem and all toggle input
      * (for release builds that must not expose debug HUD).
+     *
+     * Leave unset and the valueless `?nooverlay` URL flag (since 1.10.0) switches the
+     * overlay off for that page load, so a page embedding a game can hide it without
+     * editing the game. Setting this explicitly wins over the URL flag, the same way
+     * {@link isSplashEnabled} wins over `?nosplash`.
      */
     isOverlayEnabled?: boolean;
 

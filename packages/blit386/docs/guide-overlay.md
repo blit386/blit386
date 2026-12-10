@@ -51,6 +51,13 @@ Set `isOverlayVisibleAtStart: true` to show the body on the first frame. Set `is
 subsystem entirely (for example release builds or full-screen custom HUD demos). Set
 `isOverlayToggleHitDebugVisible: true` to outline the 17×13 toggle hit region while you tune it.
 
+### The `?nooverlay` URL flag
+
+Add the valueless `?nooverlay` flag to the page URL to switch the overlay off for that load, exactly as
+`isOverlayEnabled: false` would: no toggle hint, no bar, no toggle input. It is meant for a page that embeds a game it
+cannot edit, such as an iframe showcase. An explicit `isOverlayEnabled` from `configure()` wins over the flag, the same
+way `isSplashEnabled` wins over `?nosplash` in [Splash](guide-splash.md#the-url-flags).
+
 ## Custom rows
 
 Demos may implement optional `overlayRows()` on `IBTDemo`. The engine calls it once per frame after `render()` when the

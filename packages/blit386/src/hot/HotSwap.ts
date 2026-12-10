@@ -12,6 +12,7 @@ import { BTAPI } from '../core/BTAPI';
 import { getBackendQueryOverride } from '../core/engine/RendererSetup';
 import type { HardwareSettings, IBTDemo } from '../core/IBTDemo';
 import { mergeHardwareSettings, responsivePlaceholderSize } from '../core/mergeHardwareSettings';
+import { applyOverlayUrlFlag } from '../overlay/gating';
 import type { DemoConstructor } from '../utils/Bootstrap';
 import type { Vector2i } from '../utils/Vector2i';
 import { announce, nextGeneration, requestHardReload } from './HotRuntime';
@@ -229,10 +230,12 @@ type HardReloadOutcome =
  * @returns The check's outcome; see {@link HardReloadOutcome}.
  */
 function tryHardReload(newDemo: IBTDemo): HardReloadOutcome {
+    let configured: Partial<HardwareSettings> | undefined;
     let nextSettings: HardwareSettings;
 
     try {
-        nextSettings = mergeHardwareSettings(newDemo.configure?.());
+        configured = newDemo.configure?.();
+        nextSettings = mergeHardwareSettings(configured);
     } catch (err) {
         console.error('[BT] Hot reload failed; keeping the previous version running:', err);
 
@@ -249,6 +252,9 @@ function tryHardReload(newDemo: IBTDemo): HardReloadOutcome {
     if (backendOverride) {
         nextSettings.backend = backendOverride;
     }
+
+    // Same reason for `?nooverlay`, applied at init by RendererSetup.loadHardwareSettings.
+    applyOverlayUrlFlag(nextSettings, configured);
 
     const previousSettings = BTAPI.instance.getHardwareSettings();
 

@@ -1713,6 +1713,10 @@
         {
           "version": "1.10.0",
           "note": "Added {@link HardwareSettings#responsiveDisplay}."
+        },
+        {
+          "version": "1.10.0",
+          "note": "{@link HardwareSettings#isOverlayEnabled} defaults to `false` when the page URL carries `?nooverlay`."
         }
       ],
       "deprecated": null,
