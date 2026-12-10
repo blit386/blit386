@@ -62,6 +62,7 @@ src/
     OverlayDrawTarget.ts   # Internal draw port (drawBarFill / drawLabel); not on IRenderer or BT
     OverlayToggleIcon.ts   # Bottom-left bitmap toggle hint icon draw + icon Y anchor
     toggleIconData.ts      # Toggle hint icon as row strings; ICON_MASK derived from them
+    gating.ts              # ?nooverlay resolver: configure() isOverlayEnabled > ?nooverlay > on; applied by RendererSetup and HotSwap
     bandStyle.ts           # Shared chrome palette index fallback + value-to-band-height scaling
     drawOutline.ts         # 1 px on-top outline shared by the palette tooltip and the toggle hit debug view
     validateSettings.ts    # Configure-time checks for overlay sizes and palette indices (BT.init resolves false on a bad value)

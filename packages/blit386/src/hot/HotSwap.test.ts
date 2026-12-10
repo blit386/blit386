@@ -450,6 +450,48 @@ describe('hotSwapDemo', () => {
         expect(BTAPI.instance.getDemo()).toBe(oldDemo); // same instance: Tier 1 methods-only swap, not a reload
     });
 
+    it('does not request a hard reload for a render()-only edit under ?nooverlay', async () => {
+        stubOffscreenCanvas();
+        vi.stubGlobal('location', { search: '?backend=software&nooverlay' });
+        vi.stubGlobal('requestAnimationFrame', vi.fn());
+
+        // configure() leaves isOverlayEnabled unset: the merge alone gives true, the URL flag makes
+        // the running settings false, so the candidate must get the flag too or every edit reloads.
+        class OriginalClass {
+            async init() {
+                return true;
+            }
+            update() {}
+            render() {}
+            configure() {
+                return { isSplashEnabled: false };
+            }
+        }
+
+        const oldDemo = new OriginalClass();
+        await BTAPI.instance.init(oldDemo, makeMock2DCanvas());
+
+        expect(BTAPI.instance.getHardwareSettings()?.isOverlayEnabled).toBe(false);
+
+        class NewClass {
+            async init() {
+                return true;
+            }
+            update() {}
+            render() {
+                return 'edited';
+            }
+            configure() {
+                return { isSplashEnabled: false };
+            }
+        }
+
+        const result = await hotSwapDemo(NewClass as unknown as DemoConstructor);
+
+        expect(result).toBe(true);
+        expect(HotRuntime.requestHardReload).not.toHaveBeenCalled();
+    });
+
     it('routes orientation and reduced-motion events to handlers edited or added by a methods-only swap (BT-626)', async () => {
         stubOffscreenCanvas();
         vi.stubGlobal('location', { search: '?backend=software' });

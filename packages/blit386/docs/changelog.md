@@ -43,6 +43,11 @@ notes, including dependency bumps and CI changes omitted here for brevity.
 - `create-blit386`: the starter game keeps its size-dependent setup in one `layout(size)` method and carries a
   commented-out responsive-display alternative (`configure()` plus `onDisplayResize`) beside the fixed-size
   `configure()` example. A new game is still fixed-size until you uncomment it.
+- A valueless `?nooverlay` URL flag switches the engine overlay off for that page load (no toggle hint, no bar, no
+  toggle input), so a page embedding an unedited game can hide it from the URL alone. An explicit `isOverlayEnabled`
+  from `configure()` still wins, the same way `isSplashEnabled` wins over `?nosplash`. See [Overlay](guide-overlay.md).
+- `@blit386/kit`: the basics guide and the `show-debug-overlay` and `test-the-game` skills mention the new `?nooverlay`
+  URL flag.
 
 ### Fixed
 

@@ -117,6 +117,7 @@
     "MULT",
     "muxer",
     "nohup",
+    "nooverlay",
     "noplaybackrate",
     "noqa",
     "nsis",

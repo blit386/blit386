@@ -28,7 +28,8 @@ configure() {
 
 The body toggles with the Backquote key or the bottom-left corner. Hide the hint icon with
 `isOverlayToggleHintVisible: false`; lock visibility with `isOverlayToggleEnabled: false`; turn the whole overlay off
-with `isOverlayEnabled: false`.
+with `isOverlayEnabled: false`. Without touching the code, adding `?nooverlay` to the page URL turns it off for that
+load, unless `configure()` sets `isOverlayEnabled` itself.
 
 ## Add your own rows
 

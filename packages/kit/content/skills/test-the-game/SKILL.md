@@ -48,6 +48,8 @@ order, and prints one JSON line per step.
    - `nosplash` skips the BLIT386 splash in a built game opened with `vite preview` (a dev build already skips it). A
      game whose `configure()` sets `isSplashEnabled` ignores it.
    - Add `&backend=software` to test what players without WebGPU get. `software` is the only value it accepts.
+   - Add `&nooverlay` for a screenshot without the debug overlay or its toggle hint. A game whose `configure()` sets
+     `isOverlayEnabled` ignores it.
 3. Give the canvas keyboard focus without clicking it: run `document.querySelector('canvas').focus()` in the page. A
    click makes the pointer active, and the starter game then steers the paddle with the mouse and ignores the keys.
 4. Wait until the game has started, then read its state:

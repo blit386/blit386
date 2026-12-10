@@ -362,7 +362,7 @@ Resolved after `configure()`; the hook may return a partial object.
 | `splashColorDark` | `Color32` | `Color32.black` | Dark endpoint of the splash's 16-step gray ramp |
 | `splashColorLight` | `Color32` | `Color32.white` | Light endpoint of the splash's 16-step gray ramp |
 | `isFrameCaptureShortcutEnabled` | `boolean` | _unset_ | F9 copies the current frame to the clipboard, and Shift+F9 downloads it as a timestamped PNG - both at logical `BT.displaySize` rather than `BT.outputSize` (like `BT.captureFrame({ size: 'display' })`) and without display-tier post-process effects, see the callout above. Unset means enabled in development builds, disabled in release. Set `true` to keep both in a production build, or `false` to free up F9 and Shift+F9 |
-| `isOverlayEnabled` | `boolean` | `true` | Engine overlay HUD after each `render()` |
+| `isOverlayEnabled` | `boolean` | `true` | Engine overlay HUD after each `render()`. Unset means on, or off when the URL carries the valueless `?nooverlay` flag ([Overlay](guide-overlay.md#the-nooverlay-url-flag)) |
 | `isOverlayVisibleAtStart` | `boolean` | `false` | Show overlay body (metrics/palette/custom rows) on first frame |
 | `isOverlayToggleHintVisible` | `boolean` | `true` | Draw toggle hint icon while overlay body is hidden |
 | `isOverlayToggleEnabled` | `boolean` | `true` | Enable Backquote and bottom-left corner toggle input |

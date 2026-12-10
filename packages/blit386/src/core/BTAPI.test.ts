@@ -1179,6 +1179,54 @@ describe('BTAPI', () => {
             expect(BTAPI.instance.getDevice()).not.toBeNull();
         });
 
+        it('URL flag ?nooverlay switches the overlay off when configure() leaves it unset', async () => {
+            vi.stubGlobal('location', { search: '?nooverlay' });
+
+            const demo: IBTDemo = {
+                configure: () => ({ isSplashEnabled: false }),
+                init: vi.fn().mockResolvedValue(true),
+                update: vi.fn(),
+                render: vi.fn(),
+            };
+
+            expect(await BTAPI.instance.init(demo, makeMockCanvas())).toBe(true);
+            expect(BTAPI.instance.getHardwareSettings()?.isOverlayEnabled).toBe(false);
+            expect(BTAPI.instance.overlay).toBeNull();
+        });
+
+        it('explicit configure().isOverlayEnabled wins over ?nooverlay', async () => {
+            vi.stubGlobal('location', { search: '?nooverlay' });
+
+            const demo: IBTDemo = {
+                configure: () => ({ isSplashEnabled: false, isOverlayEnabled: true }),
+                init: vi.fn().mockResolvedValue(true),
+                update: vi.fn(),
+                render: vi.fn(),
+            };
+
+            expect(await BTAPI.instance.init(demo, makeMockCanvas())).toBe(true);
+            expect(BTAPI.instance.getHardwareSettings()?.isOverlayEnabled).toBe(true);
+        });
+
+        it('honors ?nooverlay on the defaultConfig() fallback when configure() throws', async () => {
+            // The fallback leaves isSplashEnabled unset, so ?nosplash keeps the splash from playing.
+            vi.stubGlobal('location', { search: '?nosplash&nooverlay' });
+            vi.spyOn(console, 'error').mockImplementation(() => {});
+
+            const demo: IBTDemo = {
+                configure: () => {
+                    throw new Error('configure broke');
+                },
+                init: vi.fn().mockResolvedValue(true),
+                update: vi.fn(),
+                render: vi.fn(),
+            };
+
+            await BTAPI.instance.init(demo, makeMockCanvas());
+
+            expect(BTAPI.instance.getHardwareSettings()?.isOverlayEnabled).toBe(false);
+        });
+
         it('falls back to software (and fails cleanly) when WebGPU adapter is unavailable', async () => {
             Object.defineProperty(globalThis, 'navigator', {
                 value: {

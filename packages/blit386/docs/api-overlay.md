@@ -207,6 +207,8 @@ corner, as long as `isOverlayToggleEnabled` is `true` (default). These flags sha
 - `isOverlayToggleHitDebugVisible: true` - draw a 1 px outline of the bottom-left toggle hit region (opt-in; useful when
   tuning the corner size).
 - `isOverlayEnabled: false` - disable the overlay subsystem and all toggle input entirely (for example release builds).
+  Leave it unset and the valueless `?nooverlay` URL flag does the same for one page load; an explicit value wins over
+  the flag.
 
 On WebGPU, the engine draws the HUD after your `render()` call, composited above demo sprites via internal overlay draw
 batches (not exposed on `BT`).
