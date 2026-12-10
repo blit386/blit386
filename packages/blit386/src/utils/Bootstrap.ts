@@ -110,6 +110,42 @@ async function waitForDOM(): Promise<void> {
 }
 
 /**
+ * Whether the page may focus the canvas on load. A cross-origin iframe may not until the user has
+ * interacted with it: Chrome blocks that `focus()` and logs a permissions-policy violation.
+ *
+ * @returns `false` only inside a cross-origin frame with no user activation yet.
+ */
+function canAutoFocus(): boolean {
+    if (window.self === window.top || navigator.userActivation?.hasBeenActive) {
+        return true;
+    }
+
+    try {
+        // Reading a cross-origin parent's document throws a SecurityError.
+        return window.top?.document !== undefined;
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * Focuses the canvas so keyboard events reach it, unless {@link canAutoFocus} says the browser would block it.
+ *
+ * @param canvas - The game canvas.
+ */
+function autoFocus(canvas: HTMLCanvasElement): void {
+    if (!canAutoFocus()) {
+        return;
+    }
+
+    try {
+        canvas.focus({ preventScroll: true });
+    } catch {
+        canvas.focus();
+    }
+}
+
+/**
  * Handles a bootstrap error by displaying it and invoking the callback.
  *
  * @param title - Error title for display.
@@ -329,11 +365,7 @@ export async function bootstrap(DemoClass: DemoConstructor, options: BootstrapOp
         if (success && canvas) {
             canvas.tabIndex = 0;
 
-            try {
-                canvas.focus({ preventScroll: true });
-            } catch {
-                canvas.focus();
-            }
+            autoFocus(canvas);
 
             const initResult = await initDemo(DemoClass, canvas, containerID, onSuccess, onError);
 

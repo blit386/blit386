@@ -46,6 +46,12 @@ notes, including dependency bumps and CI changes omitted here for brevity.
 
 ### Fixed
 
+- A browser without a usable WebGPU adapter (no GPU, WebGPU switched off, a VM, headless Chrome under Lighthouse) no
+  longer fills the console with errors before the game starts on the software renderer. Those messages are now warnings,
+  since the fallback means nothing failed. A render size too large for the GPU and a lost GPU device are still errors.
+- `bootstrap()` no longer calls `canvas.focus()` inside a cross-origin iframe before the visitor has interacted with it.
+  Chrome blocks that call and logs a permissions-policy violation (`focus-without-user-activation`) as a console error.
+  Clicking the canvas focuses it as before, and top-level and same-origin pages still get the canvas focused on start.
 - A game now starts in a page that blocks gamepad access, such as the Claude.ai artifact preview. Its Permissions Policy
   made `navigator.getGamepads()` throw, and the engine stopped at init with "Initialization Failed". Gamepads now read
   as disconnected, one console warning says why, and keyboard and pointer keep working.

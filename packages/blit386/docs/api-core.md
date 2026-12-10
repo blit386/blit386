@@ -186,6 +186,8 @@ BT.loadingAssetsCount; // number - in-flight image + audio + font loads (see API
 
 - `BT.init()` selects WebGPU or falls back to the Canvas 2D software renderer automatically.
 - When not using `bootstrap()`, set `canvas.tabIndex = 0` and call `canvas.focus()` so keyboard events reach the canvas.
+  `bootstrap()` skips that focus inside a cross-origin iframe until the visitor has interacted with it, since the
+  browser blocks it there; clicking the canvas focuses it.
 
 ### Resolution model
 
