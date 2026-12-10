@@ -90,9 +90,12 @@ The other security headers (`Strict-Transport-Security`, `X-Content-Type-Options
 `public/_headers` only reaches `ASSETS` responses, so `cspNoncePlugin`'s wrapper adds any of the four a response lacks:
 the responses the Worker builds itself (markdown negotiation, `/feed.xml`, `/mcp`, the 405, Waku's on-demand 404) used
 to carry none of them (BT-772). Strict-Transport-Security is `max-age=31536000` only - no `includeSubDomains` or
-`preload` until `demos.` and `next.` are confirmed https-only (BT-895). The http-to-https redirect itself is the
-Cloudflare zone's "Always Use HTTPS" setting, not Worker code. The same wrapper turns the assets' 307 for a
-trailing-slash URL (`html_handling: "drop-trailing-slash"`) into a 308 when it points at the same path without the
+`preload` until `demos.` and `next.` are confirmed https-only (BT-895). The http-to-https redirect is Worker code too
+(`httpsRedirect`): the zone has no "Always Use HTTPS" redirect, so the wrapper answers any plain-HTTP request with a 308
+to the same URL over HTTPS (a 308 so `POST /mcp` stays a POST). Only `blit386.dev` and its subdomains are upgraded, so
+`wrangler dev` and `pnpm run start` stay on plain HTTP under any host, a LAN address included. It runs before the inner
+fetch, so every plugin, including `methodGuardPlugin`, sees HTTPS requests only. The same wrapper turns the assets' 307
+for a trailing-slash URL (`html_handling: "drop-trailing-slash"`) into a 308 when it points at the same path without the
 slash.
 
 The same wrapper gives a response that is not `text/html` and has no CSP of its own the script-free `NON_HTML_CSP`

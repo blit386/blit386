@@ -462,3 +462,37 @@ describe('next channel (placeholder examples)', () => {
         expect(frameSrc(production.headers.get('content-security-policy'))).not.toContain(NEXT_DEMOS_ORIGIN);
     });
 });
+
+describe('plain HTTP', () => {
+    it.each([
+        ['production', 'http://blit386.dev/docs/api/audio?a=1', 'https://blit386.dev/docs/api/audio?a=1'],
+        ['the next channel', 'http://next.blit386.dev/', 'https://next.blit386.dev/'],
+    ])('sends a %s request to the same URL over HTTPS', async (_label, from, to) => {
+        const response = await wrap(htmlResponse())(new Request(from));
+
+        expect(response.status).toBe(308);
+        expect(response.headers.get('location')).toBe(to);
+        expect(response.headers.get('strict-transport-security')).toBe(SECURITY_HEADERS['Strict-Transport-Security']);
+    });
+
+    it('keeps a POST a POST: 308, never 301', async () => {
+        const response = await wrap(htmlResponse())(
+            new Request('http://blit386.dev/mcp', { method: 'POST', body: '{}' }),
+        );
+
+        expect(response.status).toBe(308);
+    });
+
+    it.each([
+        ['an HTTPS request', 'https://blit386.dev/'],
+        ['local preview on localhost', 'http://localhost:8787/'],
+        ['local preview on 127.0.0.1', 'http://127.0.0.1:8787/'],
+        ['local preview on [::1]', 'http://[::1]:8787/'],
+        ['local preview opened from a phone on the LAN', 'http://192.168.1.20:8787/'],
+        ['a look-alike host', 'http://evilblit386.dev/'],
+    ])('leaves %s alone', async (_label, url) => {
+        const response = await wrap(htmlResponse())(new Request(url));
+
+        expect(response.status).toBe(200);
+    });
+});

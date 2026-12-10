@@ -183,9 +183,33 @@ function withPermanentSlashRedirect(response: Response, request: Request): Respo
     return new Response(response.body, { status: 308, statusText: 'Permanent Redirect', headers: response.headers });
 }
 
+/** The site's own domain. Only it and its subdomains are upgraded, so local `wrangler dev` (any host) stays on HTTP. */
+const SITE_DOMAIN = 'blit386.dev';
+
+/**
+ * Sends a plain-HTTP request to the same URL over HTTPS. Browsers never send one (they preload `.dev` as an
+ * HTTPS-only domain), but curl, link-preview bots and some crawlers do, and the Cloudflare zone does not redirect them
+ * itself. A 308, not a 301, so a `POST /mcp` arrives as a POST.
+ */
+function httpsRedirect(request: Request): Response | undefined {
+    const url = new URL(request.url);
+    const onSite = url.hostname === SITE_DOMAIN || url.hostname.endsWith(`.${SITE_DOMAIN}`);
+    if (url.protocol !== 'http:' || !onSite) {
+        return undefined;
+    }
+
+    url.protocol = 'https:';
+    return new Response(null, { status: 308, headers: { location: url.href } });
+}
+
 /** Wraps one `fetch` so every response carries the security headers and HTML comes back stamped. */
 function wrapFetch(inner: EntryFetch, options: CspNonceOptions): EntryFetch {
     return async (request, env, ctx) => {
+        const upgrade = httpsRedirect(request);
+        if (upgrade !== undefined) {
+            return withSecurityHeaders(upgrade);
+        }
+
         const response = withSecurityHeaders(withPermanentSlashRedirect(await inner(request, env, ctx), request));
         const createRewriter = resolveRewriterFactory(options.createRewriter);
 
