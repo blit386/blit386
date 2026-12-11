@@ -5,7 +5,7 @@ My game idea: [describe your game in a sentence or two]
 Rules for you:
 - Write ONE complete HTML file. No npm, no build step, no other files, no image files.
 - Load the engine with exactly this line inside <script type="module">:
-  import { bootstrap, BT, Color32, Rect2i, Vector2i, AudioClip } from 'https://cdn.jsdelivr.net/npm/blit386@1.9.2/dist/blit386.js';
+  import { bootstrap, BT, Color32, Rect2i, Vector2i, AudioClip } from 'https://cdn.jsdelivr.net/npm/blit386@1.10.0/dist/blit386.js';
 - Use only the API listed below. Do not invent other BLIT386 functions. If you need something that is not listed, build it from these pieces in plain JavaScript.
 - Keep it small: a 320x240 pixel screen, simple shapes, a score, and a way to restart.
 - Show the game as a live, playable preview in this chat (a Claude artifact, a ChatGPT code preview, or Gemini Canvas), not just as code. Only if your app has no way to run HTML, tell me to save it as game.html and open it in Chrome, Edge or Safari.
@@ -19,7 +19,7 @@ Page skeleton (keep the canvas id and the CSS):
 #wrap canvas{image-rendering:pixelated;width:min(100vw,calc(100vh*4/3));height:min(100vh,calc(100vw*3/4));-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}</style>
 </head><body><div id="wrap"><canvas id="blit386-canvas"></canvas></div>
 <script type="module">
-import { bootstrap, BT, Color32, Rect2i, Vector2i, AudioClip } from 'https://cdn.jsdelivr.net/npm/blit386@1.9.2/dist/blit386.js';
+import { bootstrap, BT, Color32, Rect2i, Vector2i, AudioClip } from 'https://cdn.jsdelivr.net/npm/blit386@1.10.0/dist/blit386.js';
 class Game {
   configure() { return { displaySize: new Vector2i(320, 240), targetFPS: 60, keyboardLayout: 'single' }; }
   async init() { /* set up colors, sounds, starting state */ return true; }
