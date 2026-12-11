@@ -61,7 +61,7 @@ imports the engine from jsDelivr. This skill moves that game into a project. The
    runs as it is; `{{pmRunDev}}` does not check types, so add them later, when the user asks.
 
 4. Keep the project's own `index.html`. It already has `<canvas id="blit386-canvas">` and CSS that scales the canvas
-   crisply for any screen size, so the chat page's skeleton CSS (`#wrap`, the `4/3` sizes) is not needed. Change only:
+   crisply for any screen size, so the chat page's skeleton CSS (`#wrap` and its rules) is not needed. Change only:
    - `<title>`: copy the title from the HTML file.
    - Extra page CSS or markup the game really uses (a font, a note under the canvas): copy it into `index.html`. Skip
      the rules that only center and scale the canvas.

@@ -19,6 +19,13 @@ This page is editorial - release highlights and migration notes, not an exhausti
 `guides/*` reference page, or [GitHub Releases](https://github.com/blit386/blit386/releases) for the full PR-by-PR
 notes, including dependency bumps and CI changes omitted here for brevity.
 
+## 1.10.1 - Unreleased
+
+### Fixed
+
+- `@blit386/kit`: the `import-a-chat-game` skill no longer mentions the 4:3 canvas sizes of the old chat prompt; the
+  prompt now asks for a screen whose width follows the window.
+
 ## 1.10.0 - 2026-12-11
 
 ### Changed
