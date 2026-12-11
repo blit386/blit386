@@ -48,10 +48,10 @@ export class BTAPI {
     public static readonly VERSION_MAJOR = 1;
 
     /** Minor version number. */
-    public static readonly VERSION_MINOR = 9;
+    public static readonly VERSION_MINOR = 10;
 
     /** Patch version number. */
-    public static readonly VERSION_PATCH = 2;
+    public static readonly VERSION_PATCH = 0;
 
     /** Singleton instance of BTAPI. */
     private static _instance: BTAPI | null = null;

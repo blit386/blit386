@@ -46,7 +46,7 @@ import { NODE_FLOOR } from './env';
  * blit386 version range written into the generated package.json. Derived, not hand-edited: `scripts/bump-lockstep.mjs`
  * (repo root) writes it together with the kit's `blit386.engineRange`, and `pnpm run bump:check` fails on drift.
  */
-const BLIT386_RANGE = '^1.9.0';
+const BLIT386_RANGE = '^1.10.0';
 
 /**
  * Yarn 2+ (a `yarn@2.x` or later `packageManager` pin) installs with Plug'n'Play by default, which makes no
