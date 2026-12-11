@@ -1,0 +1,275 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Wormhole</title>
+<meta name="claude:search" content="A small retro arcade game: a 90s-style wormhole starfield of twisting dot rings that plays itself in demo mode. Touch or press left or right to take over, steer the ship around the tunnel wall, dodge red blocks and grab yellow gems for points. Pixel graphics in deep blue, cyan and white, like a demoscene tunnel effect.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#wrap{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+#wrap canvas{image-rendering:pixelated;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}</style>
+</head><body><div id="wrap"><canvas id="blit386-canvas"></canvas></div>
+<script type="module">
+import { bootstrap, BT, Color32, Rect2i, Vector2i, AudioClip } from 'https://cdn.jsdelivr.net/npm/blit386@1.10.0/dist/blit386.js';
+
+const TAU = Math.PI * 2;
+const DOWN = Math.PI / 2;     // the ship always sits at the bottom of the tunnel
+const RINGS = 24, DOTS = 20;  // tunnel rings, dots per ring
+const Z_FAR = RINGS + 1, Z_SHIP = 2.2, F = 150; // depths and projection scale
+const SHIP_HALF = 0.12;       // ship half-width in radians
+
+const angDiff = (a, b) => { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
+const v = (x, y) => new Vector2i(Math.floor(x), Math.floor(y));
+
+class Game {
+  configure() { return { responsiveDisplay: { height: 240, minWidth: 240, maxWidth: 640 }, targetFPS: 60, keyboardLayout: 'single' }; }
+
+  async init() {
+    const p = BT.paletteCreate(16);
+    const cols = [
+      [4, 2, 14],                                   // 1 background
+      [22, 12, 64], [42, 22, 112], [62, 42, 170],   // 2-8 depth gradient, far to near
+      [72, 92, 222], [92, 160, 242], [150, 220, 255], [240, 250, 255],
+      [120, 255, 160], [30, 140, 80],               // 9-10 ship
+      [255, 70, 90], [120, 20, 60],                 // 11-12 blocks
+      [255, 210, 60],                               // 13 gems
+      [255, 255, 255], [130, 120, 180]              // 14-15 text
+    ];
+    cols.forEach((c, i) => p.set(i + 1, new Color32(c[0], c[1], c[2])));
+    BT.paletteSet(p);
+
+    this.sndPick = await AudioClip.synth(BT.synthPreset.pickup());
+    this.sndHit = await AudioClip.synth(BT.synthPreset.explosion());
+    this.sndStart = await AudioClip.synth(BT.synthPreset.blip());
+
+    this.W = BT.displaySize.x;
+    this.best = 0;
+    this.t = 0;
+    this.rot = 0; this.rotVel = 0;
+    this.scroll = 0;
+    this.stars = [];
+    for (let i = 0; i < 70; i++) this.stars.push(this.newStar(BT.random.float(1, Z_FAR)));
+    this.enterAttract();
+    return true;
+  }
+
+  onDisplayResize(size) { this.W = size.x; } // everything is placed from this.W every frame
+
+  newStar(z) {
+    const a = BT.random.float(0, TAU), r = BT.random.float(0.05, 0.9);
+    return { x: Math.cos(a) * r, y: Math.sin(a) * r, z };
+  }
+
+  resetRun() {
+    this.obs = [];
+    this.gap = 4;            // z distance until next spawn
+    this.speed = 0.12;
+    this.score = 0;
+    this.shields = 3;
+    this.invuln = 0;
+    this.flash = 0;
+  }
+  enterAttract() { this.state = 'attract'; this.resetRun(); }
+  startGame() { this.state = 'play'; this.resetRun(); this.gap = 8; BT.soundPlay(this.sndStart); }
+
+  // tunnel centre at depth z: the far end swings around, the near end stays put
+  cx(z) { return this.W / 2 + this.bendX * z * 3; }
+  cy(z) { return 120 + this.bendY * z * 2; }
+  proj(a, r, z) { return [this.cx(z) + Math.cos(a) * r * F / z, this.cy(z) + Math.sin(a) * r * F / z]; }
+
+  readInput() {
+    let dir = 0, pressed = false;
+    if (BT.isDown(BT.BTN_LEFT, 0)) dir -= 1;
+    if (BT.isDown(BT.BTN_RIGHT, 0)) dir += 1;
+    if (BT.isPressed(BT.BTN_LEFT, 0) || BT.isPressed(BT.BTN_RIGHT, 0) || BT.isPressed(BT.BTN_A, 0)) pressed = true;
+    for (let s = 0; s <= 3; s++) {
+      if (BT.isDown(BT.BTN_POINTER_A, s)) dir += BT.pointerPos(s).x < this.W / 2 ? -1 : 1;
+      if (BT.isPressed(BT.BTN_POINTER_A, s)) pressed = true;
+    }
+    return { dir: Math.max(-1, Math.min(1, dir)), pressed };
+  }
+
+  // demo pilot: dodge the nearest block in the way, otherwise chase a gem
+  autopilot() {
+    let threat = null, tz = 99, gem = null, gz = 99;
+    for (const o of this.obs) {
+      if (o.z <= Z_SHIP || o.z > Z_SHIP + 9) continue;
+      const d = angDiff(o.a + this.rot, DOWN);
+      if (o.gem) { if (o.z < gz) { gem = d; gz = o.z; } }
+      else if (Math.abs(d) < o.w + 0.4 && o.z < tz) { threat = d; tz = o.z; }
+    }
+    if (threat !== null) return threat > 0 ? 1 : -1;
+    if (gem !== null && Math.abs(gem) > 0.05) return gem > 0 ? -1 : 1;
+    return 0;
+  }
+
+  update() {
+    this.t++;
+    const input = this.readInput();
+    let dir = 0;
+    if (this.state === 'attract') {
+      if (input.pressed) this.startGame();
+      else dir = this.autopilot();
+    } else if (this.state === 'play') {
+      dir = input.dir;
+    } else { // game over
+      this.overTimer++;
+      if (this.overTimer > 30 && input.pressed) this.startGame();
+      else if (this.overTimer > 600) this.enterAttract();
+    }
+
+    this.bendX = Math.sin(this.t * 0.011) * 0.8 + Math.sin(this.t * 0.0047) * 0.5;
+    this.bendY = Math.cos(this.t * 0.009) * 0.6;
+
+    this.rotVel = (this.rotVel + dir * 0.008) * 0.88;
+    this.rot = (this.rot + this.rotVel) % TAU;
+
+    const spd = this.state === 'over' ? 0.05 : this.speed;
+    if (this.state === 'play') { this.speed = Math.min(0.3, this.speed + 0.00002); this.score += spd * 10; }
+    this.scroll += spd;
+
+    for (const s of this.stars) { s.z -= spd * 2; if (s.z < 1) Object.assign(s, this.newStar(Z_FAR)); }
+
+    if (this.state !== 'over') this.spawn(spd);
+    this.moveObstacles(spd);
+    if (this.invuln > 0) this.invuln--;
+    if (this.flash > 0) this.flash--;
+  }
+
+  spawn(spd) {
+    this.gap -= spd;
+    if (this.gap > 0) return;
+    this.gap = Math.max(1.6, 3.2 - this.speed * 4) + BT.random.float(0, 1.2);
+    const a = BT.random.float(0, TAU);
+    if (BT.random.int(10) < 3) { this.obs.push({ a, w: 0.15, z: Z_FAR, gem: true }); return; }
+    this.obs.push({ a, w: BT.random.float(0.3, 0.55), z: Z_FAR, gem: false });
+    if (this.speed > 0.17 && BT.random.int(3) === 0) // later on, sometimes a second block
+      this.obs.push({ a: a + BT.random.float(1.8, 4.4), w: BT.random.float(0.3, 0.5), z: Z_FAR, gem: false });
+  }
+
+  moveObstacles(spd) {
+    const live = this.state !== 'over';
+    for (const o of this.obs) {
+      const before = o.z;
+      o.z -= spd;
+      if (!live || o.dead || before <= Z_SHIP || o.z > Z_SHIP) continue;
+      // crossed the ship's depth this frame: compare angles
+      if (Math.abs(angDiff(o.a + this.rot, DOWN)) >= o.w + SHIP_HALF) continue;
+      o.dead = true;
+      if (o.gem) {
+        if (this.state === 'play') { this.score += 100; BT.soundPlay(this.sndPick); }
+      } else if (this.invuln === 0) {
+        this.flash = 12; this.invuln = 60;
+        if (this.state === 'play') {
+          BT.soundPlay(this.sndHit);
+          if (--this.shields <= 0) {
+            this.state = 'over'; this.overTimer = 0;
+            this.best = Math.max(this.best, Math.floor(this.score));
+          }
+        }
+      }
+    }
+    this.obs = this.obs.filter(o => o.z > 1.1 && !(o.dead && o.gem));
+  }
+
+  depthColor(z) { return 8 - Math.min(6, Math.floor((z - 1) / (Z_FAR - 1) * 7)); }
+
+  render() {
+    const W = this.W, H = 240;
+    BT.clear(this.flash > 0 && this.flash % 4 < 2 ? 12 : 1);
+
+    // warp streaks inside the tunnel
+    for (const s of this.stars) {
+      const x1 = this.cx(s.z) + s.x * F / s.z, y1 = this.cy(s.z) + s.y * F / s.z;
+      const z2 = s.z + 0.6, x2 = this.cx(z2) + s.x * F / z2, y2 = this.cy(z2) + s.y * F / z2;
+      if (x1 < 0 || x1 >= W || y1 < 0 || y1 >= H) continue;
+      BT.drawLine(v(x2, y2), v(x1, y1), this.depthColor(s.z) - 1);
+    }
+
+    // dot rings, far to near, twisting as they come closer
+    const off = ((this.scroll % 1) + 1) % 1;
+    for (let k = RINGS - 1; k >= 0; k--) {
+      const z = 1 + k + 1 - off;
+      const col = this.depthColor(z);
+      const big = z < 5;
+      for (let j = 0; j < DOTS; j++) {
+        const [x, y] = this.proj(j * TAU / DOTS + this.rot + z * 0.12 + this.t * 0.01, 1, z);
+        if (x < 0 || x >= W - 1 || y < 0 || y >= H - 1) continue;
+        if (big) BT.drawRectFill(new Rect2i(Math.floor(x), Math.floor(y), 2, 2), col);
+        else BT.drawPixel(v(x, y), col);
+      }
+    }
+
+    // blocks and gems, far to near
+    const sorted = [...this.obs].sort((a, b) => b.z - a.z);
+    for (const o of sorted) {
+      if (o.dead) continue;
+      const a = o.a + this.rot;
+      if (o.gem) this.drawGem(a, o.z);
+      else this.drawBlock(a, o.w, o.z);
+    }
+
+    this.drawShip();
+    this.drawHud();
+  }
+
+  drawBlock(a, w, z) {
+    const col = z < 12 ? 11 : 12, S = 6;
+    const outer = [], inner = [];
+    for (let i = 0; i <= S; i++) {
+      const t = a - w + (2 * w * i) / S;
+      outer.push(this.proj(t, 1, z)); inner.push(this.proj(t, 0.72, z));
+    }
+    for (let i = 0; i < S; i++) {
+      BT.drawLine(v(...outer[i]), v(...outer[i + 1]), col);
+      BT.drawLine(v(...inner[i]), v(...inner[i + 1]), col);
+      if (z < 8) BT.drawLine(v(...outer[i]), v(...inner[i + 1]), col); // cross-hatch when close
+    }
+    BT.drawLine(v(...outer[0]), v(...inner[0]), col);
+    BT.drawLine(v(...outer[S]), v(...inner[S]), col);
+  }
+
+  drawGem(a, z) {
+    const [x, y] = this.proj(a, 0.86, z);
+    const r = Math.max(1, 0.07 * F / z);
+    const col = this.t % 10 < 5 ? 13 : 14;
+    BT.drawLine(v(x, y - r), v(x + r, y), col); BT.drawLine(v(x + r, y), v(x, y + r), col);
+    BT.drawLine(v(x, y + r), v(x - r, y), col); BT.drawLine(v(x - r, y), v(x, y - r), col);
+  }
+
+  drawShip() {
+    if (this.state === 'over') return;
+    if (this.invuln > 0 && this.t % 6 < 3) return;
+    const [x, y] = this.proj(DOWN, 0.86, Z_SHIP);
+    const tilt = this.rotVel * 60; // bank into the turn
+    const nose = v(x, y - 8), l = v(x - 10, y + 4 + tilt), r = v(x + 10, y + 4 - tilt), back = v(x, y + 1);
+    BT.drawLine(nose, l, 9); BT.drawLine(l, back, 9); BT.drawLine(back, r, 9); BT.drawLine(r, nose, 9);
+    BT.drawLine(nose, back, 10);
+    BT.drawRectFill(new Rect2i(Math.floor(x) - 1, Math.floor(y) + 2, 3, 1 + (this.t >> 2) % 3), 13);
+  }
+
+  printCentered(y, col, text) {
+    const m = BT.systemPrintMeasure(text);
+    BT.systemPrint(v((this.W - m.x) / 2, y), col, text);
+  }
+
+  drawHud() {
+    const W = this.W, blink = this.t % 60 < 40;
+    const best = 'BEST ' + this.best;
+    BT.systemPrint(v(W - 4 - BT.systemPrintMeasure(best).x, 4), 15, best);
+
+    if (this.state === 'attract') {
+      BT.systemPrint(v(4, 4), 15, 'DEMO');
+      this.printCentered(56, 14, 'W O R M H O L E');
+      if (blink) this.printCentered(222, 14, '< TOUCH LEFT OR RIGHT >');
+      return;
+    }
+    BT.systemPrint(v(4, 4), 14, 'SCORE ' + Math.floor(this.score));
+    for (let i = 0; i < this.shields; i++) BT.drawRectFill(new Rect2i(4 + i * 8, 16, 6, 4), 9);
+
+    if (this.state === 'over') {
+      this.printCentered(92, 11, 'GAME OVER');
+      this.printCentered(108, 14, 'SCORE ' + Math.floor(this.score));
+      if (this.overTimer > 30 && blink) this.printCentered(222, 14, 'TAP OR SPACE TO RESTART');
+    }
+  }
+}
+bootstrap(Game);
+</script></body></html>

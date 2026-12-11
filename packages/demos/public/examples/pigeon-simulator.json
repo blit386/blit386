@@ -1,0 +1,12 @@
+{
+  "name": "Pigeon Simulator",
+  "idea": "Pigeon simulator, seen from the top on a gray town square. Someone keeps tossing breadcrumbs onto the ground, and a flock of pigeons in different colors races to eat them. One white pigeon is yours: until the player taps or presses a key, an autopilot steers it to the nearest crumb, so it eats and the score goes up. Then the player takes over seamlessly: tap a spot or hold an arrow key and the white pigeon walks there. Use the whole width of the square. No intro or title screen.",
+  "app": "Gemini",
+  "plan": "free plan",
+  "model": "Auto",
+  "date": "2026-12-11",
+  "promptBlob": "1f414236ab8f34cea0c1e4101a875856f13289ad",
+  "promptCommit": "0e14b2acc7bd02cef2aa5a203de895070c48259e",
+  "fill": "#000000",
+  "touch": true
+}

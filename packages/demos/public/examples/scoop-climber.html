@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Scoop Hop</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#wrap{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+#wrap canvas{image-rendering:pixelated;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}</style>
+</head><body><div id="wrap"><canvas id="blit386-canvas"></canvas></div>
+<script type="module">
+import { bootstrap, BT, Color32, Rect2i, Vector2i, AudioClip } from 'https://cdn.jsdelivr.net/npm/blit386@1.10.0/dist/blit386.js';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+class Game {
+ configure(){return {responsiveDisplay:{height:240,minWidth:240,maxWidth:640},targetFPS:60,keyboardLayout:'single'};}
+ async init(){const p=BT.paletteCreate(16);[[29,24,52],[46,38,77],[83,62,108],[255,240,213],[211,137,68],[126,70,44],[255,192,110],[255,126,167],[131,224,190],[194,166,255],[255,222,130],[255,255,255],[109,87,151],[255,100,115],[80,192,183]].forEach((c,i)=>p.set(i+1,new Color32(...c)));BT.paletteSet(p);this.w=BT.displaySize.x;this.reset();return true;}
+ reset(){this.x=this.w/2;this.y=205;this.vy=-5.8;this.cam=0;this.launch=205;this.goal=this.x;this.landing=null;this.score=0;this.stack=[];this.auto=true;this.dead=false;this.frame=0;this.scoops=[];this.platforms=[{x:this.x,y:205,w:76}];for(let i=1;i<9;i++)this.addPlatform();}
+ addPlatform(){const p=this.platforms[this.platforms.length-1];this.platforms.push({x:clamp(p.x+BT.random.int(-65,66),38,this.w-38),y:p.y-42,w:BT.random.int(54,77)});}
+ onDisplayResize(size){const r=size.x/this.w;this.w=size.x;this.x=clamp(this.x*r,12,this.w-12);for(const p of this.platforms)p.x=clamp(p.x*r,p.w/2,this.w-p.w/2);for(const s of this.scoops)s.x=clamp(s.x*r,8,this.w-8);}
+ update(){let dir=0,pressed=false;const l=BT.isDown(BT.BTN_LEFT,0),r=BT.isDown(BT.BTN_RIGHT,0);if(l||r){this.auto=false;dir=Number(r)-Number(l);}pressed=BT.isPressed(BT.BTN_A,0)||BT.isPressed(BT.BTN_LEFT,0)||BT.isPressed(BT.BTN_RIGHT,0);for(let i=0;i<4;i++){if(BT.isDown(BT.BTN_POINTER_A,i)){this.auto=false;dir=BT.pointerPos(i).x<this.w/2?-1:1;pressed=pressed||BT.isPressed(BT.BTN_POINTER_A,i);}}
+ if(this.dead){if(pressed){this.reset();this.auto=false;}return;}
+ this.frame++;const old=this.y;this.vy+=0.19;this.y+=this.vy;
+ if(this.auto){const target=this.platforms.filter(p=>p.y<old-2&&p.y>old-105).sort((a,b)=>a.y-b.y).pop();if(this.vy<0&&target)this.goal=target.x; if(this.vy>=0&&this.landing)this.goal=this.landing.x; if(this.vy<0){const next=this.platforms.filter(p=>p.y<this.launch-2).sort((a,b)=>b.y-a.y)[0];if(next){this.landing=next;this.goal=next.x;}}if(this.goal!==undefined)this.x+=clamp(this.goal-this.x,-3.2,3.2);}else this.x+=dir*3.2;
+ this.x=clamp(this.x,12,this.w-12);
+ if(this.vy>0){for(const p of this.platforms){if(old<=p.y&&this.y>=p.y&&Math.abs(this.x-p.x)<p.w/2+5){this.y=p.y;this.vy=-5.8;this.launch=p.y;this.score+=10;break;}}}
+ if(this.y-this.cam<112)this.cam=this.y-112;
+ while(this.platforms[this.platforms.length-1].y>this.cam-100)this.addPlatform();this.platforms=this.platforms.filter(p=>p.y<this.cam+270);
+ if(this.frame%38===1){const x=this.auto?clamp(this.x+BT.random.int(-12,13),8,this.w-8):BT.random.int(8,this.w-8);this.scoops.push({x,y:this.cam-12,c:BT.random.int(8,12)});}
+ for(const s of this.scoops){s.y+=2.0;if(this.auto)s.x+=clamp(this.x-s.x,-1.8,1.8);const top=this.y-23-Math.min(this.stack.length,9)*9;if(Math.abs(s.x-this.x)<15&&s.y>=top-8&&s.y<=this.y-9){s.hit=true;this.stack.push(s.c);this.score+=50;}}
+ this.scoops=this.scoops.filter(s=>!s.hit&&s.y<this.cam+255);if(this.y>this.cam+265){if(this.auto)this.reset();else this.dead=true;}}
+ rect(x,y,w,h,c){BT.drawRectFill(new Rect2i(Math.floor(x),Math.floor(y),w,h),c);}
+ line(x,y,a,b,c){BT.drawLine(new Vector2i(Math.floor(x),Math.floor(y)),new Vector2i(Math.floor(a),Math.floor(b)),c);}
+ scoop(x,y,c){this.rect(x-7,y-5,14,10,c);this.rect(x-5,y-8,10,16,c);this.rect(x-9,y,18,5,c);this.rect(x-4,y-5,4,2,12);this.rect(x+3,y+3,3,2,13);}
+ text(x,y,s,c=4){BT.systemPrint(new Vector2i(Math.floor(x),Math.floor(y)),c,s);}
+ center(y,s,c=4){this.text((this.w-BT.systemPrintMeasure(s).x)/2,y,s,c);}
+ render(){BT.clear(1);for(let i=0;i<40;i++){const x=(i*97+17)%this.w,y=((i*53-Math.floor(this.cam*.25))%240+240)%240;this.rect(x,y,2,2,3);}for(const p of this.platforms){const y=p.y-this.cam;this.rect(p.x-p.w/2,y,p.w,7,3);this.rect(p.x-p.w/2,y,p.w,3,9);this.rect(p.x-p.w/2+3,y+7,p.w-6,2,2);}for(const s of this.scoops)this.scoop(s.x,s.y-this.cam,s.c);
+ const x=this.x,y=this.y-this.cam;for(let j=0;j<20;j++){const h=Math.max(1,Math.floor((20-j)*.55));this.rect(x-h,y-20+j,h*2,1,5);if(j%5===0)this.rect(x-h,y-20+j,h*2,1,7);if(j>2&&j<15){this.rect(x-h+Math.floor(j/3),y-20+j,1,1,6);this.rect(x+h-2-Math.floor(j/4),y-20+j,1,1,6);}}this.rect(x-12,y-22,24,4,7);this.rect(x-5,y-16,2,2,6);this.rect(x+4,y-16,2,2,6);this.rect(x-2,y-12,5,1,6);for(let i=0;i<Math.min(this.stack.length,9);i++)this.scoop(x,y-27-i*9,this.stack[i]);
+ this.rect(0,0,this.w,24,2);this.text(7,5,'SCORE '+this.score);const s='SCOOPS '+this.stack.length;this.text(this.w-BT.systemPrintMeasure(s).x-7,5,s,9);this.center(15,this.auto?'AUTO - TOUCH TO PLAY':'< STEER >',11);if(this.dead){this.rect(0,89,this.w,63,2);this.center(99,'GAME OVER',8);this.center(115,'SCORE '+this.score);this.center(132,'TAP OR SPACE TO RETRY',11);}}
+}
+bootstrap(Game);
+</script></body></html>
