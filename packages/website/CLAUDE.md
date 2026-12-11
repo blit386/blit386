@@ -242,12 +242,15 @@ into the built HTML, so the live tab keeps it after hydration (BT-893).
   the prompt counts, not only a pin bump. Record both with `git rev-parse HEAD` and
   `git rev-parse HEAD:packages/website/public/prompt.txt` when the run is made; `home-examples.test.ts` checks every
   committed example's blob against its commit. With no files the band and strip are not rendered; with one there is no
-  ring, arrows or dots. The game runs in a sandboxed iframe (the same sandbox as `DemoEmbed`) from demos.blit386.dev
-  (next.demos.blit386.dev on the next channel, so `main` can be checked before a tag: `examplesOrigin`), whose
-  `/examples/*` CSP allows jsDelivr (`packages/demos/docs/SECURITY-HEADERS.md`); blit386.dev's own CSP frames only
-  demos.blit386.dev, plus `NEXT_DEMOS_ORIGIN` on the next channel (`buildCsp(nonce, nextChannel)`, stamped per request
-  from `c.env.BLIT386_CHANNEL` by `src/csp-nonce.ts`). Only runs from a chat app that passed BT-859 belong there, and a
-  new example needs a demos deploy before the website shows it working.
+  ring, arrows or dots. The game runs in a sandboxed iframe (the same sandbox as `DemoEmbed`), with the engine's
+  `?nosplash&nooverlay` URL flags so its 20 s show the game itself and its file stays unedited (an explicit
+  `isSplashEnabled` or `isOverlayEnabled` in the game's `configure()` beats them, and `?nooverlay` needs engine 1.10.0,
+  so check both when adding an example), from demos.blit386.dev (next.demos.blit386.dev on the next channel, so `main`
+  can be checked before a tag: `examplesOrigin`), whose `/examples/*` CSP allows jsDelivr
+  (`packages/demos/docs/SECURITY-HEADERS.md`); blit386.dev's own CSP frames only demos.blit386.dev, plus
+  `NEXT_DEMOS_ORIGIN` on the next channel (`buildCsp(nonce, nextChannel)`, stamped per request from
+  `c.env.BLIT386_CHANNEL` by `src/csp-nonce.ts`). Only runs from a chat app that passed BT-859 belong there, and a new
+  example needs a demos deploy before the website shows it working.
 
 ## Analytics
 

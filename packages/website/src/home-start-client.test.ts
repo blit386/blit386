@@ -87,6 +87,28 @@ describe('HomeStartClient game start', () => {
         expect(paused()).toBe(false);
     });
 
+    it('loads the game with the splash and overlay switched off', async () => {
+        readyState = 'complete';
+        await render();
+
+        runIdle();
+        expect(gameSrc()).toBe('http://localhost:5173/examples/first.html?nosplash&nooverlay');
+    });
+
+    it('loads the deployed game from the demos origin with the same flags', async () => {
+        vi.stubEnv('DEV', false);
+
+        try {
+            readyState = 'complete';
+            await render();
+
+            runIdle();
+            expect(gameSrc()).toBe(`${ORIGIN}/examples/first?nosplash&nooverlay`);
+        } finally {
+            vi.unstubAllEnvs();
+        }
+    });
+
     it('waits only for idle when the page had already loaded at hydration', async () => {
         readyState = 'complete';
         await render();

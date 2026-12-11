@@ -1,13 +1,13 @@
-function To(e, t) {
+function Eo(e, t) {
   return `This ${e} must use whole-number pixel dimensions greater than 0 (got ${t}). Check the image file or width and height values and try again`;
 }
-function Eo(e, t, i, r) {
+function Po(e, t, i, r) {
   return `This ${e} is too large (got ${t}). Use an image no larger than ${i}x${r} pixels on each side`;
 }
-function Po(e, t, i) {
+function Co(e, t, i) {
   return `This ${e} uses too many pixels (got ${t}). Use an image with ${i.toLocaleString("en-US")} total pixels or fewer`;
 }
-function Co(e, t, i, r) {
+function Ro(e, t, i, r) {
   return `The pixel data has ${e} values, but a ${t}x${i} sheet needs exactly ${r}. Make sure indexedPixels has one entry per pixel`;
 }
 function oi(e) {
@@ -15,43 +15,43 @@ function oi(e) {
   return `${i}${i.includes("?") ? "&" : "?"}blit386-hmr=${Date.now()}${r}`;
 }
 function me(e) {
-  return ke(e).pathname;
+  return Fe(e).pathname;
 }
-function ke(e) {
+function Fe(e) {
   return new URL(e, typeof document > "u" ? "http://localhost/" : document.baseURI);
 }
-var Ro = [
+var Bo = [
   "//",
   "data:",
   "blob:"
-], Bo = ["/", "./"];
-function Ao(e) {
+], Ao = ["/", "./"];
+function Io(e) {
   const t = e.toLowerCase();
-  return t.includes("://") || Ro.some((i) => t.startsWith(i)) || Bo.some((i) => e.startsWith(i));
+  return t.includes("://") || Bo.some((i) => t.startsWith(i)) || Ao.some((i) => e.startsWith(i));
 }
-var Io = /* @__PURE__ */ new Set([
+var Mo = /* @__PURE__ */ new Set([
   "http:",
   "https:",
   "file:"
-]), Mo = "null", Oo = "If the address is right, this image is on another site, which must send CORS headers (Access-Control-Allow-Origin). Otherwise put the image on your page's own site, or embed it as a data: URL", Do = "This page has no web address of its own (opened from a file, or in a sandboxed frame). Serve it from a local web server, or embed the image as a data: URL";
+]), Oo = "null", Do = "If the address is right, this image is on another site, which must send CORS headers (Access-Control-Allow-Origin). Otherwise put the image on your page's own site, or embed it as a data: URL", _o = "This page has no web address of its own (opened from a file, or in a sandboxed frame). Serve it from a local web server, or embed the image as a data: URL";
 function Ms(e) {
   let t;
   try {
-    t = ke(e);
+    t = Fe(e);
   } catch {
     return "";
   }
-  return Io.has(t.protocol) ? globalThis.origin === Mo ? Do : t.origin === ke("/").origin ? "" : Oo : "";
+  return Mo.has(t.protocol) ? globalThis.origin === Oo ? _o : t.origin === Fe("/").origin ? "" : Do : "";
 }
 function Sr(e, t) {
   let i = "";
-  return Ao(e) || (i = `Did you mean '/${t}/${e}' or './${t}/${e}'?`), i;
+  return Io(e) || (i = `Did you mean '/${t}/${e}' or './${t}/${e}'?`), i;
 }
 function br(e) {
   const t = e.split(/[?#]/)[0] ?? e, i = t.slice(t.lastIndexOf("/") + 1), r = i.lastIndexOf(".");
   return r >= 0 ? i.slice(r).toLowerCase() : "";
 }
-function _o(e, t) {
+function Fo(e, t) {
   return `audioVoices must be a whole number from 1 to ${t} (got ${e}). Update configure() to return a valid voice count`;
 }
 var ko = /* @__PURE__ */ new Set([
@@ -63,26 +63,26 @@ var ko = /* @__PURE__ */ new Set([
   ".aac",
   ".flac"
 ]);
-function Fo(e) {
+function Lo(e) {
   const t = br(e);
   let i = "";
   return t !== "" && !ko.has(t) && (i = `The extension '${t}' does not look like an audio file. Try .mp3, .ogg, or .wav`), i;
 }
 function Os(e) {
-  const t = [], i = Sr(e, "audio"), r = Fo(e);
+  const t = [], i = Sr(e, "audio"), r = Lo(e);
   return i && t.push(i), r && t.push(r), t.length > 0 ? ` ${t.join(" ")}` : "";
 }
 function mi(e) {
   return `Couldn't reach the audio file '${e}'. Check your internet connection and confirm the path is correct. If it's hosted on another domain, make sure that server allows cross-origin (CORS) requests` + Os(e);
 }
-function Lo(e, t) {
+function Uo(e, t) {
   return (t === 404 ? `Can't find the audio file '${e}'. Check that the file exists and the path is spelled correctly` : `The server had a problem loading the audio file '${e}' (status ${t}). Try refreshing the page`) + Os(e);
 }
-function Uo(e) {
+function No(e) {
   return `Couldn't decode the audio file '${e}'. Your browser probably doesn't support this container or codec (well-supported formats are MP3, OGG Vorbis, and WAV). Try re-exporting to one of those, or pass an array of URLs to AudioClip.load() so it can fall back to another format`;
 }
 var ln = "Audio isn't ready yet. Make sure the engine has finished starting (BT.init() has resolved) before loading an AudioClip";
-function No(e, t, i) {
+function Go(e, t, i) {
   return `BT.musicPlay() got an invalid loop region (loopStart=${e}, loopEnd=${t}) for a ${i}s track. Provide both loopStart and loopEnd together, with 0 <= loopStart < loopEnd <= the track duration, or omit both and use loop instead`;
 }
 function xt(e, t) {
@@ -91,17 +91,17 @@ function xt(e, t) {
 function Ie(e, t, i) {
   return `${e}() needs a finite number for ${t}, but got ${i}. Pass a number such as 1, or leave ${t} out for the default`;
 }
-function Go(e) {
+function zo(e) {
   return `BT.soundPlay() needs atTime to be a finite number that is 0 or more, but got ${e}. Pass a time on the audio clock such as 0.5, or leave atTime out to start now`;
 }
 function ze(e) {
   return `The audio fade time needs to be a finite number of milliseconds, but got ${e}. Pass a number such as 300, or leave fadeMs out for an immediate change`;
 }
-function zo(e) {
+function Vo(e) {
   return `Can't find the canvas on the page. Make sure your HTML has a <canvas id='${e}'> element.`;
 }
 var hn = "Something went wrong starting the engine. Check the browser console (press F12) for details.";
-function Vo(e) {
+function $o(e) {
   try {
     const t = JSON.stringify(e);
     if (t !== void 0) return t;
@@ -109,23 +109,23 @@ function Vo(e) {
   }
   return `<${typeof e}>`;
 }
-function $o(e, t) {
-  return `keyboardLayout must be ${t.map((i) => `'${i}'`).join(" or ")} (got ${Vo(e)}). Falling back to '${t[0]}'`;
+function Ho(e, t) {
+  return `keyboardLayout must be ${t.map((i) => `'${i}'`).join(" or ")} (got ${$o(e)}). Falling back to '${t[0]}'`;
 }
 function cn(e, t) {
   return `This font file is too large to load safely (${e.toLocaleString("en-US")} bytes). Use a .btfont file of ${t.toLocaleString("en-US")} bytes or fewer, or move large textures to a separate PNG file`;
 }
-var Ho = "Embedded font textures must use a PNG data URI (data:image/png;base64,...). Use a relative PNG path in the texture field, or re-export the font with --embed";
-function Yo(e, t) {
+var Yo = "Embedded font textures must use a PNG data URI (data:image/png;base64,...). Use a relative PNG path in the texture field, or re-export the font with --embed";
+function Xo(e, t) {
   return `The embedded font texture is too large (${e.toLocaleString("en-US")} characters of base64 data). Keep embedded textures under ${t.toLocaleString("en-US")} bytes, or save the atlas as a separate PNG file and reference it by path`;
 }
-function Xo(e) {
+function Wo(e) {
   return `The font texture '${e}' is on a different site than the font file, so it was not loaded. Put the PNG next to the .btfont file and use a relative path in the texture field`;
 }
 function un(e, t) {
   return `This font defines too many glyphs (${e.toLocaleString("en-US")}). Use ${t.toLocaleString("en-US")} glyphs or fewer`;
 }
-function Wo(e) {
+function qo(e) {
   switch (e) {
     case "adv":
       return "advance width (adv)";
@@ -145,31 +145,31 @@ function Wo(e) {
       return e;
   }
 }
-function qo(e) {
+function Ko(e) {
   return `The '${e}' glyph in this font file is invalid. Each glyph must be an object with x, y, w, h, ox, oy, and adv fields`;
 }
-function Ko(e, t, i) {
-  return `The '${e}' glyph has an invalid ${Wo(t)} (got ${i}). Use a whole number for every glyph metric in the .btfont file`;
-}
-function jo(e) {
-  return `The '${e}' glyph has a negative position in the texture atlas. Use 0 or greater for x and y in the .btfont file`;
+function jo(e, t, i) {
+  return `The '${e}' glyph has an invalid ${qo(t)} (got ${i}). Use a whole number for every glyph metric in the .btfont file`;
 }
 function Qo(e) {
-  return `The '${e}' glyph has a negative width or height. Use 0 or greater for w and h in the .btfont file`;
+  return `The '${e}' glyph has a negative position in the texture atlas. Use 0 or greater for x and y in the .btfont file`;
 }
 function Zo(e) {
+  return `The '${e}' glyph has a negative width or height. Use 0 or greater for w and h in the .btfont file`;
+}
+function Jo(e) {
   return `The '${e}' glyph has a negative advance width. Use 0 or greater for adv in the .btfont file`;
 }
-function Jo(e, t, i, r, n) {
+function el(e, t, i, r, n) {
   return `The '${e}' glyph is too large (${t}x${i}). Use a glyph size no larger than ${r}x${n} pixels`;
 }
-function el(e, t, i, r, n, s, a) {
+function tl(e, t, i, r, n, s, a) {
   return `The '${e}' glyph rectangle (${t}, ${i}, ${r}x${n}) is outside the ${s}x${a} font texture. Move the glyph inside the atlas image`;
 }
-function tl(e) {
+function il(e) {
   return `The '${e}' glyph covers too many pixels to render safely. Use a smaller glyph rectangle`;
 }
-var il = "BT.systemFont isn't ready yet. Make sure the engine has finished starting (BT.init() has resolved) before reading it.";
+var rl = "BT.systemFont isn't ready yet. Make sure the engine has finished starting (BT.init() has resolved) before reading it.";
 function er(e) {
   return `Can't divide by zero. Use a non-zero number for Vector2i.${e}.`;
 }
@@ -181,104 +181,104 @@ function Ds(e, t) {
   return `The color number ${e} is too big for this palette. The palette has ${t} colors, so use a number from 0 to ${t - 1}.`;
 }
 var _s = "Palette effects can't use color number 0, because slot 0 is always transparent. Start your range at 1.";
-function rl(e, t) {
+function nl(e, t) {
   return `The color number ${e} is too big for this palette. The palette has ${t} colors, so end your range at ${t - 1} or lower.`;
 }
-function nl(e, t) {
+function sl(e, t) {
   return `The range start (${e}) must be a whole number that isn't greater than the range end (${t}).`;
 }
-function sl(e) {
+function al(e) {
   return `BT.paletteFlash() needs a Color32 for the flash color, like Color32.white (got ${String(e)}).`;
 }
-function al(e) {
+function ol(e) {
   return `BT.paletteFadeExposure() needs highlightLead to be a number from 0 to 1 (got ${e}). Leave it out for the default, or pass a value like 0.5.`;
 }
-function ol(e) {
+function ll(e) {
   return `HUD preset slots start from 1 (slot 0 is always transparent). Got ${e}.`;
 }
-function ll(e, t, i) {
+function hl(e, t, i) {
   return `HUD preset needs ${t} slots starting at ${e}, but this palette only has ${i} entries (max slot: ${i - 1}).`;
 }
-function hl(e, t, i) {
+function cl(e, t, i) {
   return `fillBlock needs ${t} slots starting at ${e}, but this palette only has ${i} entries (max slot: ${i - 1}).`;
 }
 function Zt(e, t) {
   return `Can't seed ${e} with ${String(t)}: it must be a finite number. Pass a whole number such as 1234; only its lower 32 bits are used`;
 }
-var cl = "Can't pick from an empty array. Pass an array with at least one element";
-function ul(e, t) {
+var ul = "Can't pick from an empty array. Pass an array with at least one element";
+function dl(e, t) {
   return `Random.weighted() needs the same number of items and weights (got ${e} items and ${t} weights). Match the two arrays`;
 }
-var dl = "Can't pick a weighted item from an empty list. Pass at least one item and weight";
-function fl(e) {
+var fl = "Can't pick a weighted item from an empty list. Pass at least one item and weight";
+function pl(e) {
   return `Random.weighted() needs a positive total weight (got ${e}). Give each item a weight of 0 or more, with at least one greater than 0`;
 }
-function pl(e, t) {
+function gl(e, t) {
   return `Random.${e}() works with whole numbers from -2147483648 to 2147483647 (got ${t}). Use a smaller bound, or scale random.next() yourself for a wider range`;
 }
-function gl(e, t) {
+function ml(e, t) {
   return `Random.weighted() needs finite weights (got ${t} at index ${e}). Give each item a weight of 0 or more`;
 }
-function ml(e, t) {
+function yl(e, t) {
   return `Random.int() needs maxExclusive > min (got min=${e}, maxExclusive=${t}). Use a larger exclusive upper bound`;
 }
-function yl(e, t) {
+function vl(e, t) {
   return `Random.intInclusive() needs max >= min (got min=${e}, max=${t}). Use a max that is at least as large as min`;
 }
-var vl = "Your computer's graphics card couldn't start WebGPU. Try updating your browser, or check that hardware acceleration is enabled.", wl = "Couldn't connect to the graphics card. Try closing other tabs or restarting the browser.";
-function xl(e) {
+var wl = "Your computer's graphics card couldn't start WebGPU. Try updating your browser, or check that hardware acceleration is enabled.", xl = "Couldn't connect to the graphics card. Try closing other tabs or restarting the browser.";
+function Sl(e) {
   return `The graphics card stopped responding, so the game can't draw anymore${e === "" ? "" : ` (${e})`}. Reload the page to start it again`;
 }
-var Sl = "Couldn't start the software renderer because WebGPU is already using this canvas. Start with backend: 'software' in configure(), or add ?backend=software to the URL, on a fresh page load", bl = "Couldn't start the overlay because the rendering backend isn't ready yet. Try initializing the engine before creating the overlay.";
+var bl = "Couldn't start the software renderer because WebGPU is already using this canvas. Start with backend: 'software' in configure(), or add ?backend=software to the URL, on a fresh page load", Tl = "Couldn't start the overlay because the rendering backend isn't ready yet. Try initializing the engine before creating the overlay.";
 function dn(e, t, i) {
   return `${e} must be ${i} (got ${String(t)}). Update configure() to return a valid value`;
 }
-function Tl(e, t) {
+function El(e, t) {
   return `${e} must use whole-number pixel dimensions greater than 0 (got ${t}). Update configure() to return a positive integer width and height`;
 }
-function El(e, t, i, r) {
+function Pl(e, t, i, r) {
   return `${e} is too large (got ${t}). Use a size no larger than ${i}x${r} in configure()`;
 }
-function Pl(e, t, i) {
+function Cl(e, t, i) {
   return `${e} uses too many pixels (got ${t}). Use a size with ${i.toLocaleString("en-US")} total pixels or fewer`;
 }
-function Cl(e, t, i) {
+function Rl(e, t, i) {
   return `${e} is too large for this graphics card (got ${t}). Use a width and height of ${i} pixels or fewer`;
 }
-function Rl(e) {
+function Bl(e) {
   return `responsiveDisplay picks the display size itself, so it can't be combined with ${e}. Remove ${e} from configure(), or remove responsiveDisplay to use a fixed size`;
 }
-function Bl(e, t, i) {
+function Al(e, t, i) {
   return `${e} must be a whole number from 1 to ${i} (got ${String(t)}). Update configure() to return a valid value`;
 }
-function Al(e, t) {
+function Il(e, t) {
   return `responsiveDisplay.minWidth (${e}) is larger than responsiveDisplay.maxWidth (${t}). Make minWidth the smaller of the two`;
 }
-var Il = "responsiveDisplay needs the canvas's parent element to have a size of its own, but without the canvas it measured 0. Give the parent a fixed height in CSS (for example height: 300px or height: 100dvh)", Ml = "Display-tier effects (CRT and similar) are not available with responsiveDisplay: the drawing buffer always matches the logical size. Use pixel-tier effects, or a fixed displaySize with drawingBufferSize", Ol = "responsiveDisplay sizes the canvas from its parent element, but the canvas has none. Put the canvas inside an element with a fixed height before BT.init()", ks = "Can't capture frame: renderer was reset before the frame rendered. Call BT.captureFrame() again once BT.init() has resolved", Dl = "Can't seek with BT.renderAt() because the game loop hasn't started yet. Call it after init() has finished and the splash is gone", _l = "BT.renderAt() re-ran your game's init() to start the seek from the beginning, and init() failed. A class game keeps its previous state and BT.resume() continues it (an object-literal game keeps any fields init() wrote before it failed), but palette and post-process effects the seek cleared are gone. Check the console for the init() error", kl = "BT.renderAt() builds a fresh copy of your game class to start the seek from the beginning, and its constructor threw. Nothing was reset, so your game is as it was. Check the console for the constructor error";
-function Fl(e) {
+var Ml = "responsiveDisplay needs the canvas's parent element to have a size of its own, but without the canvas it measured 0. Give the parent a fixed height in CSS (for example height: 300px or height: 100dvh)", Ol = "Display-tier effects (CRT and similar) are not available with responsiveDisplay: the drawing buffer always matches the logical size. Use pixel-tier effects, or a fixed displaySize with drawingBufferSize", Dl = "responsiveDisplay sizes the canvas from its parent element, but the canvas has none. Put the canvas inside an element with a fixed height before BT.init()", Fs = "Can't capture frame: renderer was reset before the frame rendered. Call BT.captureFrame() again once BT.init() has resolved", _l = "Can't seek with BT.renderAt() because the game loop hasn't started yet. Call it after init() has finished and the splash is gone", Fl = "BT.renderAt() re-ran your game's init() to start the seek from the beginning, and init() failed. A class game keeps its previous state and BT.resume() continues it (an object-literal game keeps any fields init() wrote before it failed), but palette and post-process effects the seek cleared are gone. Check the console for the init() error", kl = "BT.renderAt() builds a fresh copy of your game class to start the seek from the beginning, and its constructor threw. Nothing was reset, so your game is as it was. Check the console for the constructor error";
+function Ll(e) {
   return `BT.renderAt() needs a time in seconds that is zero or more (and small enough to count in ticks). Got: ${String(e)}`;
 }
-function Ll(e) {
+function Ul(e) {
   return `BT.renderAt() takes its options as an object, like { from: 'current' }. Got: ${String(e)}`;
 }
-function Ul(e) {
+function Nl(e) {
   return `BT.renderAt() option 'from' must be 'start' or 'current'. Got: ${String(e)}`;
 }
-function Nl(e, t) {
+function Gl(e, t) {
   return `BT.renderAt() can't seek backwards with from: 'current' (asked for tick ${e}, the game is on tick ${t}). Use from: 'start' to replay from the beginning`;
 }
-function Gl(e, t, i, r) {
+function zl(e, t, i, r) {
   return `The pixel at (${e}, ${t}) in ${i} has the color ${r}, but that color isn't in your palette. Either add ${r} to the palette, or change that pixel in the image.`;
 }
-var Fs = "This sprite sheet hasn't been prepared yet. Use SpriteSheet.loadIndexed(...) for one-step setup, or call sheet.indexize(palette) after BT.paletteSet.", zl = "The browser wouldn't give the engine a canvas to read this image's pixels. This usually means the page has too many canvases open or canvas access is blocked. Close unused canvases or allow canvas access for this page, then load the sprite again.";
-function Vl(e) {
+var ks = "This sprite sheet hasn't been prepared yet. Use SpriteSheet.loadIndexed(...) for one-step setup, or call sheet.indexize(palette) after BT.paletteSet.", Vl = "The browser wouldn't give the engine a canvas to read this image's pixels. This usually means the page has too many canvases open or canvas access is blocked. Close unused canvases or allow canvas access for this page, then load the sprite again.";
+function $l(e) {
   return `The browser won't let the engine read the pixels of ${e}, an image on another site, which must send CORS headers (Access-Control-Allow-Origin). Otherwise put the image on your page's own site, or embed it as a data: URL`;
 }
-var $l = "This sprite sheet has no tile size, so it cannot find a tile by its grid position. Load it with SpriteSheet.load(url, { tileSize: 16 }) or loadIndexed(url, palette, slot, { tileSize: 16 }), or set sheet.tileSize = 16. To pass the size yourself, put it before the position: BT.drawTile(sheet, col, row, tileSize, destPos).";
-function Hl(e, t) {
+var Hl = "This sprite sheet has no tile size, so it cannot find a tile by its grid position. Load it with SpriteSheet.load(url, { tileSize: 16 }) or loadIndexed(url, palette, slot, { tileSize: 16 }), or set sheet.tileSize = 16. To pass the size yourself, put it before the position: BT.drawTile(sheet, col, row, tileSize, destPos).";
+function Yl(e, t) {
   return `Tile size must be a positive whole number of pixels, at most ${t}, on both axes. Got: ${e}.`;
 }
-function Yl(e, t) {
+function Xl(e, t) {
   return `Tile ${e} must be a whole number of 0 or more. Got: ${t}.`;
 }
 function Ls(e, t, i) {
@@ -291,38 +291,38 @@ var Us = [
   "sawtooth",
   "noise"
 ];
-var Xl = Us.join(", ");
-function Wl(e) {
-  return `AudioClip.synth() got an unsupported waveform '${e}'. Use one of: ${Xl}`;
-}
+var Wl = Us.join(", ");
 function ql(e) {
+  return `AudioClip.synth() got an unsupported waveform '${e}'. Use one of: ${Wl}`;
+}
+function Kl(e) {
   return `AudioClip.synth() needs duration greater than 0 seconds (got ${e}). Set duration to a finite, positive number.`;
 }
-function Kl(e, t) {
+function jl(e, t) {
   return `AudioClip.synth() duration is too short (got ${e}s, which rounds to 0 samples at ${t} Hz). Use at least one full sample (${(1 / t).toPrecision(3)} seconds); the shortest accepted duration is half of that.`;
 }
-function jl(e, t) {
+function Ql(e, t) {
   return `AudioClip.synth() duration is too long (got ${e}s). Use ${t} seconds or fewer, or split the clip into shorter synthesized pieces.`;
 }
-function Ql(e) {
+function Zl(e) {
   return `AudioClip.synth() needs a finite, positive sample rate (got ${e}). Make sure the engine has finished starting before calling AudioClip.synth().`;
 }
-function Zl(e) {
+function Jl(e) {
   return `AudioClip.synth() needs frequency greater than 0 Hz (got ${e}). Set frequency to a finite, positive number.`;
 }
 function Me(e, t) {
   return `AudioClip.synth() needs ${e} to be 0 or greater (got ${t}). Use a finite, non-negative number.`;
 }
-function Jl(e) {
+function eh(e) {
   return `AudioClip.synth() needs envelope.sustain between 0 and 1 (got ${e}). Use a finite value in that range.`;
 }
 function fn(e, t) {
   return `AudioClip.synth() needs ${e} between 0 and 1 (got ${t}). Use a finite value in that range.`;
 }
-function eh(e) {
+function th(e) {
   return `AudioClip.synth() needs a finite number for seed (got ${String(e)}). Set seed to a finite number; the same seed always renders the same sound.`;
 }
-function th(e) {
+function ih(e) {
   return `AudioClip.synth() needs pitch sweep toFrequency greater than 0 Hz (got ${e}). Set pitchSweep.toFrequency to a finite, positive number.`;
 }
 var ut = 8192, Tr = 16777216, ye = {
@@ -339,12 +339,12 @@ function $t(e) {
 }
 function yi(e, t) {
   const i = Ns(t?.x ?? NaN, t?.y ?? NaN);
-  return i === "invalid" ? Tl(e, $t(t)) : i === "too-large" ? El(e, $t(t), ye.maxWidth, ye.maxHeight) : i === "area" ? Pl(e, $t(t), ye.maxPixels) : null;
+  return i === "invalid" ? El(e, $t(t)) : i === "too-large" ? Pl(e, $t(t), ye.maxWidth, ye.maxHeight) : i === "area" ? Cl(e, $t(t), ye.maxPixels) : null;
 }
 function Ns(e, t) {
   return !Number.isInteger(e) || !Number.isInteger(t) || e <= 0 || t <= 0 ? "invalid" : e > ye.maxWidth || t > ye.maxHeight ? "too-large" : e * t > ye.maxPixels ? "area" : null;
 }
-function ih(e) {
+function rh(e) {
   const t = yi("displaySize", e.displaySize);
   if (t) return t;
   if (e.drawingBufferSize !== void 0) {
@@ -358,10 +358,10 @@ function ih(e) {
   return null;
 }
 function Ct(e, t, i) {
-  return i === void 0 || !Number.isInteger(i) || i <= 0 ? null : t.x > i || t.y > i ? Cl(e, $t(t), i) : null;
+  return i === void 0 || !Number.isInteger(i) || i <= 0 ? null : t.x > i || t.y > i ? Rl(e, $t(t), i) : null;
 }
-var rh = Tr, ue = ye, pn = 1048576;
-var nh = 524288, gn = 8192, Gs = rh, W = class extends Error {
+var nh = Tr, ue = ye, pn = 1048576;
+var sh = 524288, gn = 8192, Gs = nh, W = class extends Error {
   constructor(e) {
     super(e), this.name = "AssetLimitError";
   }
@@ -371,7 +371,7 @@ function vi(e, t) {
 }
 function zs(e, t, i) {
   const r = Ns(t, i);
-  return r === "invalid" ? To(e, vi(t, i)) : r === "too-large" ? Eo(e, vi(t, i), ue.maxWidth, ue.maxHeight) : r === "area" ? Po(e, vi(t, i), ue.maxPixels) : null;
+  return r === "invalid" ? Eo(e, vi(t, i)) : r === "too-large" ? Po(e, vi(t, i), ue.maxWidth, ue.maxHeight) : r === "area" ? Co(e, vi(t, i), ue.maxPixels) : null;
 }
 function Er(e, t, i) {
   const r = zs(e, t, i);
@@ -387,33 +387,33 @@ function Ae(e, t) {
   const { width: i, height: r } = at(t);
   Er(e, i, r);
 }
-function sh(e, t, i) {
+function ah(e, t, i) {
   const r = zs("indexed sprite sheet", e, t);
   if (r) return r;
   const n = e * t;
-  return i !== void 0 && i !== n ? Co(i, e, t, n) : null;
+  return i !== void 0 && i !== n ? Ro(i, e, t, n) : null;
 }
-function ah(e, t, i) {
-  const r = sh(e, t, i);
+function oh(e, t, i) {
+  const r = ah(e, t, i);
   if (r) throw new W(r);
 }
 function wi(e) {
   return !Number.isInteger(e) || e < 0 || e > 1048576 ? cn(e, pn) : null;
 }
-function oh(e) {
+function lh(e) {
   return !Number.isInteger(e) || e < 0 || e > 8192 ? un(e, gn) : null;
 }
-function lh(e) {
+function hh(e) {
   const t = e.toLowerCase();
   if (!t.startsWith("data:")) return null;
-  if (!t.startsWith("data:image/png;base64,")) return Ho;
+  if (!t.startsWith("data:image/png;base64,")) return Yo;
   const i = e.length - 22;
-  return i > 524288 ? Yo(i, nh) : null;
-}
-function hh(e, t) {
-  return ke(e).origin === ke(t).origin ? null : Xo(e);
+  return i > 524288 ? Xo(i, sh) : null;
 }
 function ch(e, t) {
+  return Fe(e).origin === Fe(t).origin ? null : Wo(e);
+}
+function uh(e, t) {
   const i = [
     ["x", e.x],
     ["y", e.y],
@@ -423,30 +423,30 @@ function ch(e, t) {
     ["oy", e.oy],
     ["adv", e.adv]
   ];
-  for (const [r, n] of i) if (!Number.isInteger(n)) return Ko(t, r, n);
-  return e.x < 0 || e.y < 0 ? jo(t) : e.w < 0 || e.h < 0 ? Qo(t) : e.adv < 0 ? Zo(t) : null;
+  for (const [r, n] of i) if (!Number.isInteger(n)) return jo(t, r, n);
+  return e.x < 0 || e.y < 0 ? Qo(t) : e.w < 0 || e.h < 0 ? Zo(t) : e.adv < 0 ? Jo(t) : null;
 }
-function uh(e, t) {
-  const i = ch(e, t);
+function dh(e, t) {
+  const i = uh(e, t);
   if (i) return i;
-  if (e.w > ue.maxWidth || e.h > ue.maxHeight) return Jo(t, e.w, e.h, ue.maxWidth, ue.maxHeight);
+  if (e.w > ue.maxWidth || e.h > ue.maxHeight) return el(t, e.w, e.h, ue.maxWidth, ue.maxHeight);
   const r = e.w * e.h;
-  return e.w > 0 && e.h > 0 && (!Number.isSafeInteger(r) || r > Gs) ? tl(t) : null;
+  return e.w > 0 && e.h > 0 && (!Number.isSafeInteger(r) || r > Gs) ? il(t) : null;
 }
-function dh(e, t, i, r) {
-  return e.x + e.w > t || e.y + e.h > i ? el(r, e.x, e.y, e.w, e.h, t, i) : null;
+function fh(e, t, i, r) {
+  return e.x + e.w > t || e.y + e.h > i ? tl(r, e.x, e.y, e.w, e.h, t, i) : null;
 }
-function fh(e, t, i, r, n, s) {
+function ph(e, t, i, r, n, s) {
   return Number.isInteger(e) && Number.isInteger(t) && Number.isInteger(i) && Number.isInteger(r) && Number.isInteger(n) && Number.isInteger(s);
 }
 function mn(e, t, i, r, n, s, a) {
-  if (!fh(e, t, i, r, n, s) || i <= 0 || r <= 0 || n <= 0 || s <= 0) return !1;
+  if (!ph(e, t, i, r, n, s) || i <= 0 || r <= 0 || n <= 0 || s <= 0) return !1;
   const o = Math.max(0, e), l = Math.max(0, t), h = Math.min(n, e + i), c = Math.min(s, t + r), u = h - o, d = c - l;
   if (u <= 0 || d <= 0) return !1;
   const p = u * d;
   return !Number.isSafeInteger(p) || p > Gs ? !1 : (a.x = o, a.y = l, a.width = u, a.height = d, !0);
 }
-var le = /* @__PURE__ */ new Map(), he = /* @__PURE__ */ new Map(), ph = /* @__PURE__ */ new Set([
+var le = /* @__PURE__ */ new Map(), he = /* @__PURE__ */ new Map(), gh = /* @__PURE__ */ new Set([
   ".png",
   ".jpg",
   ".jpeg",
@@ -454,20 +454,20 @@ var le = /* @__PURE__ */ new Map(), he = /* @__PURE__ */ new Map(), ph = /* @__P
   ".webp",
   ".bmp"
 ]);
-function gh(e) {
-  let t = "";
-  return e === ".btfont" ? t = "This looks like a font file. For images, use a file that ends with '.png'." : e !== "" && !ph.has(e) && (t = `The extension '${e}' does not look like an image file. Did you mean '.png'?`), t;
-}
 function mh(e) {
+  let t = "";
+  return e === ".btfont" ? t = "This looks like a font file. For images, use a file that ends with '.png'." : e !== "" && !gh.has(e) && (t = `The extension '${e}' does not look like an image file. Did you mean '.png'?`), t;
+}
+function yh(e) {
   const t = [
     Sr(e, "images"),
-    gh(br(e)),
+    mh(br(e)),
     Ms(e)
   ].filter((i) => i !== "");
   return t.length > 0 ? ` ${t.join(" ")}` : "";
 }
-function yh(e) {
-  return /* @__PURE__ */ new Error(`Can't find the image '${e}'. Make sure it's in your project folder and the path is correct. Check for typos, wrong letter casing, or a missing file extension.` + mh(e));
+function vh(e) {
+  return /* @__PURE__ */ new Error(`Can't find the image '${e}'. Make sure it's in your project folder and the path is correct. Check for typos, wrong letter casing, or a missing file extension.` + yh(e));
 }
 function yn(e) {
   he.delete(e);
@@ -492,7 +492,7 @@ function wn(e, t = e) {
         s(l);
       }
     }, a.onerror = () => {
-      vn(t, i) && yn(t), s(yh(t));
+      vn(t, i) && yn(t), s(vh(t));
     }, a.crossOrigin = "anonymous", a.src = e;
   });
   return he.set(t, r), r;
@@ -535,7 +535,7 @@ var dt = class nr {
   },
   onHotReplace: () => !1
 }), Z = { ...Vs };
-function vh() {
+function wh() {
   Object.assign(Z, Vs);
 }
 async function $s(e, t) {
@@ -582,7 +582,7 @@ async function Hs(e) {
   }
 }
 var St = 1 / 4294967296, sr = 0.5;
-function k(e) {
+function F(e) {
   return e * St * 2 - 1;
 }
 function V(e) {
@@ -591,7 +591,7 @@ function V(e) {
 function B(e, t, i) {
   return e + i * (t - e);
 }
-var wh = [
+var xh = [
   [1, 0],
   [-1, 0],
   [0, 1],
@@ -600,7 +600,7 @@ var wh = [
   [-1, 1],
   [1, -1],
   [-1, -1]
-], xh = [
+], Sh = [
   [
     1,
     1,
@@ -663,14 +663,14 @@ var wh = [
   ]
 ];
 function de(e, t, i) {
-  const r = wh[e & 7];
+  const r = xh[e & 7];
   return r[0] * t + r[1] * i;
 }
 function G(e, t, i, r) {
-  const n = xh[e % 12];
+  const n = Sh[e % 12];
   return n[0] * t + n[1] * i + n[2] * r;
 }
-var Sh = class {
+var bh = class {
   addTo(e, t) {
     return t.x = this.x + e.x, t.y = this.y + e.y, t;
   }
@@ -784,7 +784,7 @@ var Sh = class {
   chebyshevDistanceToXY(e, t) {
     return Math.max(Math.abs((e | 0) - this.x), Math.abs((t | 0) - this.y));
   }
-}, y = class T extends Sh {
+}, y = class T extends bh {
   x;
   y;
   static _zero = Object.freeze(T.fromXYUnchecked(0, 0));
@@ -929,7 +929,7 @@ var Sh = class {
   toString() {
     return `(${this.x}, ${this.y})`;
   }
-}, bh = -(2 ** 31), Th = 2 ** 31 - 1, xn = Math.PI * 2, Sn = [
+}, Th = -(2 ** 31), Eh = 2 ** 31 - 1, xn = Math.PI * 2, Sn = [
   [1, 0],
   [-1, 0],
   [0, 1],
@@ -974,12 +974,12 @@ var Sh = class {
   }
   int(t, i) {
     let r, n;
-    if (i === void 0 ? (r = 0, n = Ke("int", t)) : (r = Ke("int", t), n = Ke("int", i)), n <= r) throw new RangeError(ml(r, n));
+    if (i === void 0 ? (r = 0, n = Ke("int", t)) : (r = Ke("int", t), n = Ke("int", i)), n <= r) throw new RangeError(yl(r, n));
     return r + Math.floor(this.next() * (n - r)) | 0;
   }
   intInclusive(t, i) {
     const r = Ke("intInclusive", t), n = Ke("intInclusive", i);
-    if (n < r) throw new RangeError(yl(r, n));
+    if (n < r) throw new RangeError(vl(r, n));
     return r + Math.floor(this.next() * (n - r + 1)) | 0;
   }
   bool(t = 0.5) {
@@ -989,7 +989,7 @@ var Sh = class {
     return this.next() < 0.5 ? -1 : 1;
   }
   pick(t) {
-    if (t.length === 0) throw new RangeError(cl);
+    if (t.length === 0) throw new RangeError(ul);
     return t[this.int(t.length)];
   }
   shuffle(t) {
@@ -1004,15 +1004,15 @@ var Sh = class {
     return t;
   }
   weighted(t, i) {
-    if (t.length === 0) throw new RangeError(dl);
-    if (t.length !== i.length) throw new RangeError(ul(t.length, i.length));
+    if (t.length === 0) throw new RangeError(fl);
+    if (t.length !== i.length) throw new RangeError(dl(t.length, i.length));
     let r = 0;
     for (let s = 0; s < i.length; s++) {
       const a = i[s];
-      if (!Number.isFinite(a)) throw new RangeError(gl(s, a));
+      if (!Number.isFinite(a)) throw new RangeError(ml(s, a));
       r += a > 0 ? a : 0;
     }
-    if (!(r > 0)) throw new RangeError(fl(r));
+    if (!(r > 0)) throw new RangeError(pl(r));
     let n = this.next() * r;
     for (let s = 0; s < t.length; s++) {
       const a = i[s];
@@ -1059,10 +1059,10 @@ var Sh = class {
   }
 };
 function Ke(e, t) {
-  if (!(t >= bh && t <= Th)) throw new RangeError(pl(e, t));
+  if (!(t >= Th && t <= Eh)) throw new RangeError(gl(e, t));
   return t | 0;
 }
-function Eh(e) {
+function Ph(e) {
   return {
     attack: e?.attack ?? 0.01,
     decay: e?.decay ?? 0.1,
@@ -1076,26 +1076,26 @@ function bn(e, t, i) {
   const s = t + r;
   return r > 0 && e < s ? 1 - (1 - n) * ((e - t) / r) : n;
 }
-function Ph(e, t, i) {
+function Ch(e, t, i) {
   const r = i.attack + i.release, n = r > t && i.release > 0, s = n ? i.attack * t / r : i.attack, a = n ? i.release * t / r : i.release, o = Math.max(t - a, 0);
   if (e < o) return bn(e, s, i);
   if (a <= 0) return 0;
   const l = Math.min((e - o) / a, 1);
   return bn(o, s, i) * (1 - l);
 }
-function Ch(e, t, i, r) {
+function Rh(e, t, i, r) {
   if (r === void 0 || t <= 0) return i;
   const n = Math.min(Math.max(e / t, 0), 1);
   return i + (r.toFrequency - i) * n;
 }
-function Rh(e, t) {
+function Bh(e, t) {
   return t === void 0 ? 0 : (t.depth ?? 0) * Math.sin(2 * Math.PI * (t.rate ?? 5) * e);
 }
-function Bh(e, t, i, r, n) {
-  const s = Ch(e, t, i, r);
-  return Math.max(s + Rh(e, n), 0);
+function Ah(e, t, i, r, n) {
+  const s = Rh(e, t, i, r);
+  return Math.max(s + Bh(e, n), 0);
 }
-function Ah(e, t, i) {
+function Ih(e, t, i) {
   switch (e) {
     case "sine":
       return Math.sin(2 * Math.PI * t);
@@ -1112,27 +1112,27 @@ function Ah(e, t, i) {
 function Tn(e) {
   return e.next() * 2 - 1;
 }
-var Ih = -1, Mh = 1;
+var Mh = -1, Oh = 1;
 function Ys(e, t) {
   return Math.round(e * t);
 }
-function Oh(e, t) {
-  const i = Ys(e.duration, t), r = new Float32Array(i), n = Eh(e.envelope), s = e.volume ?? 1, a = e.noiseMix ?? 0, o = e.dutyCycle ?? 0.5, l = new Rr(e.seed);
+function Dh(e, t) {
+  const i = Ys(e.duration, t), r = new Float32Array(i), n = Ph(e.envelope), s = e.volume ?? 1, a = e.noiseMix ?? 0, o = e.dutyCycle ?? 0.5, l = new Rr(e.seed);
   let h = 0;
   for (let c = 0; c < i; c++) {
-    const u = c / t, d = Bh(u, e.duration, e.frequency, e.pitchSweep, e.vibrato);
+    const u = c / t, d = Ah(u, e.duration, e.frequency, e.pitchSweep, e.vibrato);
     h += d / t, h -= Math.floor(h);
-    const p = Dh(e.waveform, h, o, a, l), g = Ph(u, e.duration, n) * s;
-    r[c] = _h(p * g, Ih, Mh);
+    const p = _h(e.waveform, h, o, a, l), g = Ch(u, e.duration, n) * s;
+    r[c] = Fh(p * g, Mh, Oh);
   }
   return r;
 }
-function Dh(e, t, i, r, n) {
+function _h(e, t, i, r, n) {
   if (e === "noise") return Tn(n);
-  const s = Ah(e, t, i);
+  const s = Ih(e, t, i);
   return r > 0 ? s * (1 - r) + Tn(n) * r : s;
 }
-function _h(e, t, i) {
+function Fh(e, t, i) {
   return Math.min(Math.max(e, t), i);
 }
 var kh = new Set(Us);
@@ -1142,36 +1142,36 @@ function Oe(e) {
 function or(e) {
   return Number.isFinite(e) && e >= 0 && e <= 1;
 }
-function Fh(e, t) {
-  if (!kh.has(e.waveform)) throw new Error(Wl(e.waveform));
-  if (Lh(e.duration, t), !(Number.isFinite(e.frequency) && e.frequency > 0)) throw new Error(Zl(e.frequency));
-  if (!Number.isFinite(e.seed)) throw new Error(eh(e.seed));
-  if (e.volume !== void 0 && !Oe(e.volume)) throw new Error(Me("volume", e.volume));
-  if (Nh(e.envelope), e.pitchSweep !== void 0) {
-    const i = e.pitchSweep?.toFrequency ?? NaN;
-    if (!(Number.isFinite(i) && i > 0)) throw new Error(th(i));
-  }
-  e.vibrato !== void 0 && Gh(e.vibrato), Uh(e);
-}
 function Lh(e, t) {
-  if (!(e > 0)) throw new Error(ql(e));
-  if (e > 60) throw new Error(jl(e, 60));
-  if (!(Number.isFinite(t) && t > 0)) throw new Error(Ql(t));
-  if (Ys(e, t) < 1) throw new Error(Kl(e, t));
+  if (!kh.has(e.waveform)) throw new Error(ql(e.waveform));
+  if (Uh(e.duration, t), !(Number.isFinite(e.frequency) && e.frequency > 0)) throw new Error(Jl(e.frequency));
+  if (!Number.isFinite(e.seed)) throw new Error(th(e.seed));
+  if (e.volume !== void 0 && !Oe(e.volume)) throw new Error(Me("volume", e.volume));
+  if (Gh(e.envelope), e.pitchSweep !== void 0) {
+    const i = e.pitchSweep?.toFrequency ?? NaN;
+    if (!(Number.isFinite(i) && i > 0)) throw new Error(ih(i));
+  }
+  e.vibrato !== void 0 && zh(e.vibrato), Nh(e);
 }
-function Uh(e) {
+function Uh(e, t) {
+  if (!(e > 0)) throw new Error(Kl(e));
+  if (e > 60) throw new Error(Ql(e, 60));
+  if (!(Number.isFinite(t) && t > 0)) throw new Error(Zl(t));
+  if (Ys(e, t) < 1) throw new Error(jl(e, t));
+}
+function Nh(e) {
   if (e.noiseMix !== void 0 && !or(e.noiseMix)) throw new Error(fn("noiseMix", e.noiseMix));
   if (e.dutyCycle !== void 0 && !or(e.dutyCycle)) throw new Error(fn("dutyCycle", e.dutyCycle));
 }
-function Nh(e) {
+function Gh(e) {
   if (e !== void 0) {
     if (e.attack !== void 0 && !Oe(e.attack)) throw new Error(Me("envelope.attack", e.attack));
     if (e.decay !== void 0 && !Oe(e.decay)) throw new Error(Me("envelope.decay", e.decay));
     if (e.release !== void 0 && !Oe(e.release)) throw new Error(Me("envelope.release", e.release));
-    if (e.sustain !== void 0 && !or(e.sustain)) throw new Error(Jl(e.sustain));
+    if (e.sustain !== void 0 && !or(e.sustain)) throw new Error(eh(e.sustain));
   }
 }
-function Gh(e) {
+function zh(e) {
   if (e.rate !== void 0 && !Oe(e.rate)) throw new Error(Me("vibrato.rate", e.rate));
   if (e.depth !== void 0 && !Oe(e.depth)) throw new Error(Me("vibrato.depth", e.depth));
 }
@@ -1198,8 +1198,8 @@ var te = /* @__PURE__ */ new Map(), be = /* @__PURE__ */ new Map(), xi = 0, Xs =
   static async synth(t) {
     const i = Z.context;
     if (i === null) throw new Error(ln);
-    Fh(t, i.sampleRate);
-    const r = Oh(t, i.sampleRate), n = i.createBuffer(1, r.length, i.sampleRate);
+    Lh(t, i.sampleRate);
+    const r = Dh(t, i.sampleRate), n = i.createBuffer(1, r.length, i.sampleRate);
     return n.copyToChannel(r, 0), new N(`synth:${t.waveform}`, n);
   }
   static isLoaded(t) {
@@ -1258,7 +1258,7 @@ var te = /* @__PURE__ */ new Map(), be = /* @__PURE__ */ new Map(), xi = 0, Xs =
     try {
       return await r.decodeAudioData(n);
     } catch (s) {
-      throw new Error(Uo(t), { cause: s });
+      throw new Error(No(t), { cause: s });
     }
   }
   static async download(t, i) {
@@ -1270,7 +1270,7 @@ var te = /* @__PURE__ */ new Map(), be = /* @__PURE__ */ new Map(), xi = 0, Xs =
         } catch {
           throw new Error(mi(t));
         }
-        if (!s.ok) throw new Error(Lo(t, s.status));
+        if (!s.ok) throw new Error(Uo(t, s.status));
         n();
         try {
           return await N.readResponseBody(s, n, i);
@@ -1305,13 +1305,13 @@ var te = /* @__PURE__ */ new Map(), be = /* @__PURE__ */ new Map(), xi = 0, Xs =
   }
 }, Ws = ut;
 function Br(e, t) {
-  if (!En(e) || !En(t)) throw new RangeError(Hl(`${e} x ${t}`, Ws));
+  if (!En(e) || !En(t)) throw new RangeError(Yl(`${e} x ${t}`, Ws));
 }
 function En(e) {
   return Number.isInteger(e) && e > 0 && e <= Ws;
 }
 function ft(e, t) {
-  if (!Number.isInteger(t) || t < 0) throw new RangeError(Yl(e, t));
+  if (!Number.isInteger(t) || t < 0) throw new RangeError(Xl(e, t));
 }
 var w = class X {
   x;
@@ -1486,19 +1486,19 @@ var w = class X {
     const i = me(e), r = this.buckets.get(i);
     r?.delete(t), r?.size === 0 && this.buckets.delete(i);
   }
-}, P = 1 / 255, zh = 0.04045, Vh = 31308e-7, Ks = 12.92, js = 0.055, Qs = 1.055, Zs = 2.4, tt = new Array(256), $h = /^[0-9A-Fa-f]+$/;
+}, P = 1 / 255, Vh = 0.04045, $h = 31308e-7, Ks = 12.92, js = 0.055, Qs = 1.055, Zs = 2.4, tt = new Array(256), Hh = /^[0-9A-Fa-f]+$/;
 for (let e = 0; e < 256; e++) tt[e] = e.toString(16).padStart(2, "0");
 function D(e) {
   return e < 0 ? 0 : e > 255 ? 255 : e | 0;
 }
-function Fe(e) {
+function ke(e) {
   return e < 0 ? 0 : e > 1 ? 1 : e;
 }
 function lr(e) {
-  return e <= zh ? e / Ks : ((e + js) / Qs) ** Zs;
+  return e <= Vh ? e / Ks : ((e + js) / Qs) ** Zs;
 }
 function Js(e) {
-  return e <= Vh ? e * Ks : Qs * e ** (1 / Zs) - js;
+  return e <= $h ? e * Ks : Qs * e ** (1 / Zs) - js;
 }
 function Te(e) {
   return D(Math.round(lr(e * P) * 255));
@@ -1511,13 +1511,13 @@ function ea(e) {
 }
 function Rt(e, t, i) {
   const r = e.substring(t, t + i);
-  return (r.length !== i || !$h.test(r)) && ea(e), parseInt(r, 16);
+  return (r.length !== i || !Hh.test(r)) && ea(e), parseInt(r, 16);
 }
 function Si(e, t, i) {
   let r = i;
   return r < 0 && (r += 1), r > 1 && (r -= 1), r < 1 / 6 ? e + (t - e) * 6 * r : r < 0.5 ? t : r < 2 / 3 ? e + (t - e) * (2 / 3 - r) * 6 : e;
 }
-var Hh = [
+var Yh = [
   [
     "black",
     0,
@@ -1698,13 +1698,13 @@ var Hh = [
     149,
     237
   ]
-], Yh = [["grey", "gray"]], Xh = class {
+], Xh = [["grey", "gray"]], Wh = class {
   freeze;
   colors = /* @__PURE__ */ new Map();
   constructor(e) {
     this.freeze = e;
-    for (const [t, i, r, n] of Hh) this.colors.set(t, e(i, r, n, 255));
-    for (const [t, i] of Yh) {
+    for (const [t, i, r, n] of Yh) this.colors.set(t, e(i, r, n, 255));
+    for (const [t, i] of Xh) {
       const r = this.colors.get(i);
       if (r === void 0) throw new Error(`Named color alias target '${i}' is not registered.`);
       this.colors.set(t, r);
@@ -1751,7 +1751,7 @@ var R = class S {
   static _yellow = Object.freeze(S.fromRGBAUnchecked(255, 255, 0, 255));
   static _cyan = Object.freeze(S.fromRGBAUnchecked(0, 255, 255, 255));
   static _magenta = Object.freeze(S.fromRGBAUnchecked(255, 0, 255, 255));
-  static namedColors = new Xh((t, i, r, n) => Object.freeze(S.fromRGBAUnchecked(t, i, r, n)));
+  static namedColors = new Wh((t, i, r, n) => Object.freeze(S.fromRGBAUnchecked(t, i, r, n)));
   r;
   g;
   b;
@@ -1890,11 +1890,11 @@ var R = class S {
     return S.fromRGBAUnchecked(255 - this.r, 255 - this.g, 255 - this.b, this.a);
   }
   lerp(t, i) {
-    const r = Fe(i), n = 1 - r;
+    const r = ke(i), n = 1 - r;
     return S.fromRGBAUnchecked(this.r * n + t.r * r | 0, this.g * n + t.g * r | 0, this.b * n + t.b * r | 0, this.a * n + t.a * r | 0);
   }
   lerpInPlace(t, i) {
-    const r = Fe(i), n = 1 - r;
+    const r = ke(i), n = 1 - r;
     return this.r = this.r * n + t.r * r | 0, this.g = this.g * n + t.g * r | 0, this.b = this.b * n + t.b * r | 0, this.a = this.a * n + t.a * r | 0, this;
   }
   multiply(t) {
@@ -1959,15 +1959,15 @@ var R = class S {
     hex: "6496c8",
     name: "hud_code"
   }
-], Wh = 255;
+], qh = 255;
 function ta(e, t, i) {
   return [
     e,
     t,
     i
-  ].map((r) => (r & Wh).toString(16).padStart(2, "0")).join("");
+  ].map((r) => (r & qh).toString(16).padStart(2, "0")).join("");
 }
-var qh = [
+var Kh = [
   "000000",
   "800000",
   "008000",
@@ -1991,14 +1991,14 @@ var qh = [
   175,
   215,
   255
-], Kh = 24, jh = 10, Qh = 8, Zh = Ei.flatMap((e) => Ei.flatMap((t) => Ei.map((i) => ta(e, t, i)))), Jh = Array.from({ length: Kh }, (e, t) => {
-  const i = Qh + t * jh;
+], jh = 24, Qh = 10, Zh = 8, Jh = Ei.flatMap((e) => Ei.flatMap((t) => Ei.map((i) => ta(e, t, i)))), ec = Array.from({ length: jh }, (e, t) => {
+  const i = Zh + t * Qh;
   return ta(i, i, i);
-}), ec = [
-  ...qh,
-  ...Zh,
-  ...Jh
-], tc = [
+}), tc = [
+  ...Kh,
+  ...Jh,
+  ...ec
+], ic = [
   "000000",
   "ffffff",
   "813338",
@@ -2015,7 +2015,7 @@ var qh = [
   "a9ff9f",
   "706deb",
   "b2b2b2"
-], ic = [
+], rc = [
   "000000",
   "0000aa",
   "00aa00",
@@ -2032,12 +2032,12 @@ var qh = [
   "ff55ff",
   "ffff55",
   "ffffff"
-], rc = [
+], nc = [
   "0f380f",
   "306230",
   "8bac0f",
   "9bbc0f"
-], nc = [
+], sc = [
   "7c7c7c",
   "0000fc",
   "0000bc",
@@ -2102,7 +2102,7 @@ var qh = [
   "f8d8f8",
   "000000",
   "000000"
-], sc = [
+], ac = [
   "000000",
   "1d2b53",
   "7e2553",
@@ -2121,7 +2121,7 @@ var qh = [
   "ffccaa"
 ];
 var Pn = 4, Bt = 3;
-function ac(e) {
+function oc(e) {
   return [
     2,
     4,
@@ -2133,7 +2133,7 @@ function ac(e) {
   ].includes(e);
 }
 function Cn(e) {
-  if (!ac(e)) throw new Error(`A palette can hold 2, 4, 16, 32, 64, 128, or 256 colors. Got ${e}.`);
+  if (!oc(e)) throw new Error(`A palette can hold 2, 4, 16, 32, 64, 128, or 256 colors. Got ${e}.`);
 }
 function ia(e, t, i) {
   const r = e[t];
@@ -2186,26 +2186,26 @@ var pt = class Ht {
     return s;
   }
   static vga() {
-    return Pe(ec, 256);
+    return Pe(tc, 256);
   }
   static cga() {
-    return Pe(ic, 16);
+    return Pe(rc, 16);
   }
   static c64() {
-    return Pe(tc, 16);
+    return Pe(ic, 16);
   }
   static gameboy() {
-    return Pe(rc, 4);
+    return Pe(nc, 4);
   }
   static pico8() {
-    return Pe(sc, 16);
+    return Pe(ac, 16);
   }
   static nes() {
-    return Pe(nc, 64);
+    return Pe(sc, 64);
   }
   applyHUD(t = 1) {
-    if (!Number.isInteger(t) || t < 1) throw new Error(ol(t));
-    if (t + Ti.length > this.size) throw new Error(ll(t, Ti.length, this.size));
+    if (!Number.isInteger(t) || t < 1) throw new Error(ll(t));
+    if (t + Ti.length > this.size) throw new Error(hl(t, Ti.length, this.size));
     for (const [i, { hex: r, name: n }] of Ti.entries()) {
       const s = t + i;
       this.set(s, R.fromHex(r)), this.setNamed(n, s);
@@ -2213,7 +2213,7 @@ var pt = class Ht {
   }
   fillBlock(t, i, r) {
     if (!Number.isInteger(t) || t < 0) throw new Error(tr(t));
-    if (t + i.length > this.size) throw new Error(hl(t, i.length, this.size));
+    if (t + i.length > this.size) throw new Error(cl(t, i.length, this.size));
     for (const [n, s] of i.entries()) this.set(t + n, r(s, n));
     return t + i.length;
   }
@@ -2297,25 +2297,25 @@ var pt = class Ht {
     if (i === void 0) throw new Error(`Palette color ${t} is not initialized`);
     return i;
   }
-}, oc = 256;
-function lc(e) {
+}, lc = 256;
+function hc(e) {
   e.fill(0);
 }
 function ra(e, t) {
   !Number.isInteger(t) || t <= 0 || t >= e.length || (e[t] = 1);
 }
-var hc = new Uint8Array(256), cc = 1, na = 4, De = /* @__PURE__ */ new Set(), ei = /* @__PURE__ */ new WeakMap();
-function uc(e) {
+var cc = new Uint8Array(256), uc = 1, na = 4, De = /* @__PURE__ */ new Set(), ei = /* @__PURE__ */ new WeakMap();
+function dc(e) {
   if (ei.has(e)) return;
   for (const i of De) i.deref() || De.delete(i);
   const t = new WeakRef(e);
   ei.set(e, t), De.add(t);
 }
-function dc(e) {
+function fc(e) {
   const t = ei.get(e);
   t && (De.delete(t), ei.delete(e));
 }
-function fc() {
+function pc() {
   const e = [];
   for (const t of De) {
     const i = t.deref();
@@ -2341,13 +2341,13 @@ function Ri(e, t, i, r, n) {
     const c = i[h] ?? 0, u = i[h + 1] ?? 0, d = i[h + 2] ?? 0, p = o.get(c << 16 | u << 8 | d) ?? -1;
     if (p === -1) {
       const g = "#" + c.toString(16).padStart(2, "0") + u.toString(16).padStart(2, "0") + d.toString(16).padStart(2, "0"), m = l % e, v = Math.floor(l / e);
-      throw new Error(Gl(m, v, n, g));
+      throw new Error(zl(m, v, n, g));
     }
     s[l] = p;
   }
   return s;
 }
-function pc(e) {
+function gc(e) {
   const t = /* @__PURE__ */ new Set(), i = [];
   for (let r = 0; r < e.length; r += na) {
     if ((e[r + 3] ?? 0) === 0) continue;
@@ -2356,21 +2356,21 @@ function pc(e) {
   }
   return i;
 }
-function gc(e, t, i) {
+function mc(e, t, i) {
   if (e.length > 0) {
     if (i < 1) throw new RangeError(`loadColorsIntoPalette: startSlot ${i} is invalid (slot 0 is reserved for transparency).`);
     if (i + e.length - 1 >= t.size) throw new RangeError(`loadColorsIntoPalette: ${e.length} colors do not fit in palette size ${t.size} starting at slot ${i}.`);
   }
 }
-function mc(e, t, i) {
+function yc(e, t, i) {
   e.forEach((r, n) => {
     t.set(i + n, r);
   });
 }
-function yc(e, t, i, r, n, s) {
+function vc(e, t, i, r, n, s) {
   const a = Math.max(0, r.x), o = Math.max(0, r.y), l = Math.min(t, r.x + r.width), h = Math.min(i, r.y + r.height);
   if (l <= a || h <= o) return;
-  const c = hc;
+  const c = cc;
   c.fill(0);
   const u = l - a, d = (h - o) * u;
   for (let p = 0; p < d; p++) {
@@ -2380,22 +2380,22 @@ function yc(e, t, i, r, n, s) {
 }
 function Bi(e, t, i) {
   const r = new OffscreenCanvas(t, i).getContext("2d");
-  if (r === null) throw new Error(zl);
+  if (r === null) throw new Error(Vl);
   r.imageSmoothingEnabled = !1, r.drawImage(e, 0, 0);
   let n;
   try {
     n = r.getImageData(0, 0, t, i);
   } catch (s) {
-    throw s instanceof DOMException && s.name === "SecurityError" ? new Error(Vl(hr(e)), { cause: s }) : s;
+    throw s instanceof DOMException && s.name === "SecurityError" ? new Error($l(hr(e)), { cause: s }) : s;
   }
   return new Uint8Array(n.data.buffer);
 }
-function vc(e, t, i, r) {
+function wc(e, t, i, r) {
   Er("sprite sheet texture", t, i);
   const n = [
     t,
     i,
-    cc
+    uc
   ], s = e.createTexture({
     label: "Sprite Sheet Indexed Texture",
     size: n,
@@ -2404,9 +2404,9 @@ function vc(e, t, i, r) {
   });
   return e.queue.writeTexture({ texture: s }, r, { bytesPerRow: t }, n), s;
 }
-function wc(e, t, i, r) {
-  const n = pc(e);
-  return r === "luminance" && n.sort((s, a) => s.luminance - a.luminance), gc(n, t, i), mc(n, t, i), n;
+function xc(e, t, i, r) {
+  const n = gc(e);
+  return r === "luminance" && n.sort((s, a) => s.luminance - a.luminance), mc(n, t, i), yc(n, t, i), n;
 }
 function hr(e) {
   return e?.src ? `'${e.src}'` : "(unnamed)";
@@ -2423,7 +2423,7 @@ function cr(e, t, i, r, n, s) {
 }
 function sa(e, t, i, r) {
   const n = t.tileSize;
-  if (n === null) throw new Error($l);
+  if (n === null) throw new Error(Hl);
   if (r !== void 0) return cr(e, t, i, r, n.x, n.y);
   ft("index", i);
   const s = Math.floor(t.width / n.x), a = Math.floor(t.height / n.y);
@@ -2431,7 +2431,7 @@ function sa(e, t, i, r) {
   return cr(e, t, i % s, Math.floor(i / s), n.x, n.y);
 }
 var ur = new qs();
-function xc(e) {
+function Sc(e) {
   return ur.get(e);
 }
 var li = class it {
@@ -2494,10 +2494,10 @@ var li = class it {
     const s = await dt.loadImage(t);
     Ae("sprite sheet", s);
     const { width: a, height: o } = at(s);
-    return wc(Bi(s, a, o), i, r, n?.sort ?? "luminance");
+    return xc(Bi(s, a, o), i, r, n?.sort ?? "luminance");
   }
   static fromIndexedPixels(t, i, r) {
-    ah(t, i, r.length);
+    oh(t, i, r.length);
     const n = new it(null, new y(t, i));
     return n.indexedPixels = r, n;
   }
@@ -2505,7 +2505,7 @@ var li = class it {
     if (!this.image) throw new Error("indexize: not available for sheets created from raw indexed data.");
     Ae("sprite sheet", this.image);
     const i = this.size.x, r = this.size.y;
-    this.rgbaPixels = Bi(this.image, i, r), this.indexedPixels = Ri(i, r, this.rgbaPixels, t, this.sourceName), this.invalidateTexture(), uc(this);
+    this.rgbaPixels = Bi(this.image, i, r), this.indexedPixels = Ri(i, r, this.rgbaPixels, t, this.sourceName), this.invalidateTexture(), dc(this);
   }
   reindexize(t) {
     if (!this.image) throw new Error("reindexize: not available for sheets created from raw indexed data.");
@@ -2552,7 +2552,7 @@ var li = class it {
     return this.indexedPixels;
   }
   markPaletteIndicesInRect(t, i, r) {
-    this.indexedPixels !== null && yc(this.indexedPixels, this.size.x, this.size.y, t, i, r);
+    this.indexedPixels !== null && vc(this.indexedPixels, this.size.x, this.size.y, t, i, r);
   }
   getImage() {
     if (!this.image) throw new Error("getImage: not available for sheets created from raw indexed data.");
@@ -2565,8 +2565,8 @@ var li = class it {
     return sa(new w(), this, t, i);
   }
   getTexture(t) {
-    if (this.indexedPixels === null) throw new Error(Fs);
-    return this.textureDevice !== t && (this.texture = null, this.textureDevice = t), this.texture === null && (this.texture = vc(t, this.size.x, this.size.y, this.indexedPixels)), this.texture;
+    if (this.indexedPixels === null) throw new Error(ks);
+    return this.textureDevice !== t && (this.texture = null, this.textureDevice = t), this.texture === null && (this.texture = wc(t, this.size.x, this.size.y, this.indexedPixels)), this.texture;
   }
   getUVs(t) {
     return this.getUVsTo(t, {
@@ -2580,12 +2580,12 @@ var li = class it {
     return i.u0 = t.x / this.size.x, i.v0 = t.y / this.size.y, i.u1 = (t.x + t.width) / this.size.x, i.v1 = (t.y + t.height) / this.size.y, i;
   }
   destroy() {
-    this.invalidateTexture(), this.sourceUrl !== null && ur.delete(this.sourceUrl, this), dc(this), this.rgbaPixels = null, this.indexedPixels = null;
+    this.invalidateTexture(), this.sourceUrl !== null && ur.delete(this.sourceUrl, this), fc(this), this.rgbaPixels = null, this.indexedPixels = null;
   }
   invalidateTexture() {
     this.texture && (this.texture.destroy(), this.texture = null);
   }
-}, Sc = class {
+}, bc = class {
   start;
   end;
   speed;
@@ -2619,7 +2619,7 @@ var li = class it {
 function At(e) {
   return e < 4 / 11 ? 121 * e * e / 16 : e < 8 / 11 ? 9.075 * e * e - 9.9 * e + 3.4 : e < 0.9 ? 4356 / 361 * e * e - 35442 / 1805 * e + 16061 / 1805 : 10.8 * e * e - 20.52 * e + 10.72;
 }
-var bc = {
+var Tc = {
   linear: (e) => e,
   "ease-in": (e) => e * e,
   "ease-out": (e) => e * (2 - e),
@@ -2684,11 +2684,11 @@ var bc = {
   "bounce-in-out": (e) => e < 0.5 ? 0.5 * (1 - At(1 - e * 2)) : 0.5 * At(e * 2 - 1) + 0.5
 };
 function Ar(e, t) {
-  const i = bc[t];
+  const i = Tc[t];
   if (i === void 0) throw new Error(`Unsupported easing: ${t}`);
   return e === 0 || e === 1 ? e : i(e);
 }
-function Lp(e, t, i, r) {
+function $p(e, t, i, r) {
   const n = Ar(r, e);
   if (typeof t == "number" && typeof i == "number") return t + (i - t) * n;
   if (t instanceof y && i instanceof y) return new y(Math.round(t.x + (i.x - t.x) * n), Math.round(t.y + (i.y - t.y) * n));
@@ -2700,29 +2700,29 @@ function we(e, t, i) {
   return Array.from({ length: i - t + 1 }, (r, n) => e.get(t + n));
 }
 function Ir(e, t, i) {
-  const r = t <= 0 ? 1 : e / t, n = Fe(r);
+  const r = t <= 0 ? 1 : e / t, n = ke(r);
   return {
     t: n,
     easedT: Ar(n, i),
     isRunning: n < 1
   };
 }
-function Tc(e, t, i, r, n, s) {
+function Ec(e, t, i, r, n, s) {
   n >= 1 ? e.getRef(t).copyFrom(r) : e.getRef(t).copyFrom(i).lerpInPlace(r, s);
 }
 function aa(e, t, i, r, n, s, a, o) {
   for (let l = r; l <= n; l++) {
     const h = l - s, c = t[h], u = i[h];
-    !c || !u || Tc(e, l, c, u, a, o);
+    !c || !u || Ec(e, l, c, u, a, o);
   }
 }
-var Ec = 0.5, Rn = 0.95;
-function Pc(e) {
-  if (e === void 0) return Ec;
-  if (Number.isNaN(e)) throw new Error(al(e));
+var Pc = 0.5, Rn = 0.95;
+function Cc(e) {
+  if (e === void 0) return Pc;
+  if (Number.isNaN(e)) throw new Error(ol(e));
   return e < 0 ? 0 : e > Rn ? Rn : e;
 }
-function Cc(e, t, i) {
+function Rc(e, t, i) {
   const r = e.luminance * P, n = t.luminance * P, s = n >= r, a = s ? n : r;
   return i * (s ? 1 - a : a);
 }
@@ -2730,12 +2730,12 @@ function Ii(e, t, i) {
   const r = lr(e * P), n = r + (lr(t * P) - r) * i;
   return D(Math.round(Js(n) * 255));
 }
-function Rc(e, t, i, r, n, s, a) {
+function Bc(e, t, i, r, n, s, a) {
   if (n >= 1) {
     e.getRef(t).copyFrom(r);
     return;
   }
-  const o = Cc(i, r, a), l = Fe((s - o) / (1 - o)), h = D(Math.round(i.a + (r.a - i.a) * l));
+  const o = Rc(i, r, a), l = ke((s - o) / (1 - o)), h = D(Math.round(i.a + (r.a - i.a) * l));
   e.getRef(t).setRGBAUnchecked(Ii(i.r, r.r, l), Ii(i.g, r.g, l), Ii(i.b, r.b, l), h);
 }
 var ot = class {
@@ -2747,18 +2747,18 @@ var ot = class {
   highlightLead;
   easing;
   constructor(e, t, i, r = {}) {
-    this.durationMs = i, this.size = e.size, this.highlightLead = Pc(r.highlightLead), this.easing = r.easing ?? "linear", this.snapshotColors = we(e, 0, this.size - 1), this.targetColors = we(t, 0, t.size - 1);
+    this.durationMs = i, this.size = e.size, this.highlightLead = Cc(r.highlightLead), this.easing = r.easing ?? "linear", this.snapshotColors = we(e, 0, this.size - 1), this.targetColors = we(t, 0, t.size - 1);
   }
   update(e, t) {
     this.elapsed += t;
     const { t: i, easedT: r, isRunning: n } = Ir(this.elapsed, this.durationMs, this.easing), s = Math.min(this.size, e.size);
     for (let a = 1; a < s; a++) {
       const o = this.snapshotColors[a], l = this.targetColors[a];
-      o && l && Rc(e, a, o, l, i, r, this.highlightLead);
+      o && l && Bc(e, a, o, l, i, r, this.highlightLead);
     }
     return e.markDirty(), n;
   }
-}, Bc = class {
+}, Ac = class {
   durationMs;
   easing;
   elapsed = 0;
@@ -2773,7 +2773,7 @@ var ot = class {
     const { t: i, easedT: r, isRunning: n } = Ir(this.elapsed, this.durationMs, this.easing), s = Math.min(this.size, e.size);
     return aa(e, this.snapshotColors, this.targetColors, 1, s - 1, 0, i, r), e.markDirty(), n;
   }
-}, Ac = class {
+}, Ic = class {
   start;
   end;
   durationMs;
@@ -2790,16 +2790,16 @@ var ot = class {
     return aa(e, this.snapshotColors, this.targetColors, this.start, this.end, this.start, i, r), e.markDirty(), n;
   }
 };
-function Ic(e, t) {
+function Mc(e, t) {
   for (let i = 1; i < e.size; i++) e.getRef(i).copyFrom(t);
 }
-function Mc(e, t) {
+function Oc(e, t) {
   for (let i = 1; i < e.size; i++) {
     const r = t[i];
     r && e.getRef(i).copyFrom(r);
   }
 }
-var Oc = class {
+var Dc = class {
   color;
   durationMs;
   elapsed = 0;
@@ -2809,7 +2809,7 @@ var Oc = class {
   }
   update(e, t) {
     let i = !0;
-    return this.snapshotColors === null ? (this.snapshotColors = we(e, 0, e.size - 1), Ic(e, this.color), e.markDirty()) : (this.elapsed += t, this.elapsed >= this.durationMs && (Mc(e, this.snapshotColors), e.markDirty(), i = !1)), i;
+    return this.snapshotColors === null ? (this.snapshotColors = we(e, 0, e.size - 1), Mc(e, this.color), e.markDirty()) : (this.elapsed += t, this.elapsed >= this.durationMs && (Oc(e, this.snapshotColors), e.markDirty(), i = !1)), i;
   }
 }, oa = class {
   effects = [];
@@ -2839,7 +2839,7 @@ var Oc = class {
     this.effects.length = 0;
   }
 };
-function Dc(e, t, i) {
+function _c(e, t, i) {
   if (t === 0 || i === 0) throw new Error(_s);
   if (t !== i) {
     const r = e.getRef(t), n = e.getRef(i), s = r.r, a = r.g, o = r.b, l = r.a;
@@ -2847,7 +2847,7 @@ function Dc(e, t, i) {
   }
 }
 var bt = 1024, Tt = 2048, Mr = 4096, la = 8192, ha = 16384, ca = 32768, hi = 65536, ci = 1 << 17;
-var _c = 196608, Yt = 61440, fe = [
+var Fc = 196608, Yt = 61440, fe = [
   1,
   2,
   4,
@@ -2865,20 +2865,20 @@ var _c = 196608, Yt = 61440, fe = [
   la,
   ha,
   ca
-], Oi = [hi, ci], Bn = 0.75, kc = 0, Fc = 1, Lc = 2, Uc = 3, Nc = 4, Gc = 5, ua = 6, da = 7, zc = [
+], Oi = [hi, ci], Bn = 0.75, kc = 0, Lc = 1, Uc = 2, Nc = 3, Gc = 4, zc = 5, ua = 6, da = 7, Vc = [
   [12, 1],
   [13, 2],
   [14, 4],
   [15, 8],
   [kc, 16],
-  [Fc, 32],
-  [Lc, 64],
-  [Uc, 128],
-  [Nc, 256],
-  [Gc, 512],
+  [Lc, 32],
+  [Uc, 64],
+  [Nc, 128],
+  [Gc, 256],
+  [zc, 512],
   [9, bt],
   [8, Tt]
-], Vc = 0, $c = 1, Hc = 2, Yc = 3;
+], $c = 0, Hc = 1, Yc = 2, Xc = 3;
 var Di = [
   ...fe,
   hi,
@@ -2890,7 +2890,7 @@ var Di = [
   3,
   4,
   5
-], Xc = fa.length, pa = 0.5;
+], Wc = fa.length, pa = 0.5;
 function Mt(e, t) {
   const i = e.axes[t] ?? 0;
   return Number.isFinite(i) ? Math.max(-1, Math.min(1, i)) : 0;
@@ -2902,17 +2902,17 @@ function dr(e, t) {
 function An(e, t) {
   return dr(e, t) >= pa;
 }
-function Wc(e, t) {
+function qc(e, t) {
   const i = e.buttons[t];
   return i ? i.pressed || i.value >= pa : !1;
 }
-function qc(e) {
+function Kc(e) {
   let t = 0;
-  for (const [i, r] of zc) Wc(e, i) && (t |= r);
+  for (const [i, r] of Vc) qc(e, i) && (t |= r);
   return An(e, ua) && (t |= hi), An(e, da) && (t |= ci), t;
 }
-function Kc(e, t) {
-  t[0] = Ot(Mt(e, Vc)), t[1] = Ot(Mt(e, $c)), t[2] = Ot(Mt(e, Hc)), t[3] = Ot(Mt(e, Yc)), t[4] = dr(e, ua), t[5] = dr(e, da);
+function jc(e, t) {
+  t[0] = Ot(Mt(e, $c)), t[1] = Ot(Mt(e, Hc)), t[2] = Ot(Mt(e, Yc)), t[3] = Ot(Mt(e, Xc)), t[4] = dr(e, ua), t[5] = dr(e, da);
 }
 function Ot(e) {
   const t = Math.abs(e);
@@ -2925,7 +2925,7 @@ var Wt = (e, t, i) => {
   const r = i - e;
   return r > 0 && r % t === 0;
 };
-var Y = -1, jc = class {
+var Y = -1, Qc = class {
   current;
   previous;
   firstPressTick;
@@ -2971,7 +2971,7 @@ var Y = -1, jc = class {
       if (!i || !r) continue;
       const n = i.buttons & ~r.buttons;
       i.isConnected && n !== 0 && this.recordNewPressTicks(t, n, e), r.isConnected = i.isConnected, r.buttons = i.buttons;
-      for (let s = 0; s < Xc; s++) r.axes[s] = i.axes[s] ?? 0;
+      for (let s = 0; s < Wc; s++) r.axes[s] = i.axes[s] ?? 0;
     }
   }
   isButtonDown(e, t) {
@@ -3055,7 +3055,7 @@ var Y = -1, jc = class {
         i.isConnected = !1, i.buttons = 0, i.axes.fill(0), this.firstPressTick[t]?.clear();
         continue;
       }
-      i.isConnected = !0, i.buttons = qc(n), Kc(n, i.axes), this.dropReleasedTickAnchors(t, i.buttons);
+      i.isConnected = !0, i.buttons = Kc(n), jc(n, i.axes), this.dropReleasedTickAnchors(t, i.buttons);
     }
   }
   seatPads(e) {
@@ -3118,11 +3118,11 @@ function ga(e, t, i, r, n) {
   const s = Math.floor((e - i.left) / i.width * r.x), a = Math.floor((t - i.top) / i.height * r.y);
   return n.set(Math.max(0, Math.min(s, r.x - 1)), Math.max(0, Math.min(a, r.y - 1))), n;
 }
-var Qc = 21, Zc = 22;
+var Zc = 21, Jc = 22;
 var lt = [
   20,
-  Qc,
   Zc,
+  Jc,
   23
 ], In = (e) => e >= 20 && e <= 23 ? 1 << e - 20 : 0, Or = lt.length, ma = [
   1,
@@ -3156,7 +3156,7 @@ function Dt() {
     framePendingRelease: 0
   };
 }
-function Jc(e) {
+function eu(e) {
   e.pointerId = null, e.isActive = !1, e.pos.set(0, 0), e.clientX = 0, e.clientY = 0, e.prevPos.set(0, 0), e.down.fill(!1), e.prevDown.fill(!1), e.updatePrevPos.set(0, 0), e.updatePrevDown.fill(!1), e.updatePendingPress = 0, e.updatePendingRelease = 0, e.framePendingPress = 0, e.framePendingRelease = 0;
 }
 function Le(e, t) {
@@ -3167,8 +3167,8 @@ function wa(e, t, i) {
   const r = ya[t];
   r !== void 0 && (e.down[r] = i);
 }
-var ki = 3, ui = (e) => e.pointerType === "mouse" || e.pointerType === "";
-function eu(e, t) {
+var Fi = 3, ui = (e) => e.pointerType === "mouse" || e.pointerType === "";
+function tu(e, t) {
   if (ui(t)) {
     const r = e.slots[0], n = r.isActive;
     r.isActive = !0, e.place(r, t.clientX, t.clientY);
@@ -3177,10 +3177,10 @@ function eu(e, t) {
     Le(r, s), n || (r.prevPos.copyFrom(r.pos), r.updatePrevPos.copyFrom(r.pos));
     return;
   }
-  const i = au(e, t.pointerId);
+  const i = ou(e, t.pointerId);
   i !== null && e.place(i, t.clientX, t.clientY);
 }
-function tu(e, t) {
+function iu(e, t) {
   if (ui(t)) {
     const n = e.slots[0], s = n.isActive;
     n.isActive = !0, e.place(n, t.clientX, t.clientY);
@@ -3189,7 +3189,7 @@ function tu(e, t) {
     return;
   }
   if (e.idToSlot.has(t.pointerId)) return;
-  const i = nu(e);
+  const i = su(e);
   if (i === -1) return;
   const r = e.slots[i];
   if (r !== void 0) {
@@ -3200,12 +3200,12 @@ function tu(e, t) {
     }
   }
 }
-function iu(e, t) {
+function ru(e, t) {
   if (ui(t)) {
     const n = e.slots[0];
     e.place(n, t.clientX, t.clientY);
     const s = ne(n);
-    wa(n, t.button, !1), ya[t.button] === ki && (n.down[ki] = (t.buttons & (ma[ki] ?? 0)) !== 0), Le(n, s);
+    wa(n, t.button, !1), ya[t.button] === Fi && (n.down[Fi] = (t.buttons & (ma[Fi] ?? 0)) !== 0), Le(n, s);
     return;
   }
   const i = e.idToSlot.get(t.pointerId);
@@ -3213,15 +3213,15 @@ function iu(e, t) {
   const r = e.slots[i];
   r !== void 0 && e.place(r, t.clientX, t.clientY), xa(e, i);
 }
-function ru(e, t) {
+function nu(e, t) {
   if (ui(t)) {
-    su(e);
+    au(e);
     return;
   }
   const i = e.idToSlot.get(t.pointerId);
   i !== void 0 && xa(e, i);
 }
-function nu(e) {
+function su(e) {
   for (let t = 1; t < e.slots.length; t++) if (e.slots[t]?.pointerId === null) return t;
   return -1;
 }
@@ -3235,15 +3235,15 @@ function xa(e, t) {
   const r = ne(i);
   i.pointerId = null, i.isActive = !1, i.down.fill(!1), Le(i, r);
 }
-function su(e) {
+function au(e) {
   const t = e.slots[0], i = ne(t);
   t.isActive = !1, t.down.fill(!1), Le(t, i);
 }
-function au(e, t) {
+function ou(e, t) {
   const i = e.idToSlot.get(t);
   return i === void 0 ? null : e.slots[i] ?? null;
 }
-var ou = 16, lu = class {
+var lu = 16, hu = class {
   slots;
   idToSlot = /* @__PURE__ */ new Map();
   scrollDeltaY = 0;
@@ -3280,7 +3280,7 @@ var ou = 16, lu = class {
       getCanvas: () => this.canvas,
       place: (t, i, r) => this.updateSlotPosition(t, i, r)
     };
-    this.onMove = (t) => eu(e, t), this.onDown = (t) => tu(e, t), this.onUp = (t) => iu(e, t), this.onPointerExit = (t) => ru(e, t), this.onWheel = (t) => this.handleWheel(t), this.onContextMenu = (t) => t.preventDefault(), this.onWindowResize = () => {
+    this.onMove = (t) => tu(e, t), this.onDown = (t) => iu(e, t), this.onUp = (t) => ru(e, t), this.onPointerExit = (t) => nu(e, t), this.onWheel = (t) => this.handleWheel(t), this.onContextMenu = (t) => t.preventDefault(), this.onWindowResize = () => {
       this.isRectDirty = !0;
     }, this.onWindowScroll = () => {
       this.isRectDirty = !0;
@@ -3304,7 +3304,7 @@ var ou = 16, lu = class {
       e.removeEventListener("pointermove", this.onMove), e.removeEventListener("pointerdown", this.onDown), e.removeEventListener("pointerup", this.onUp), e.removeEventListener("pointercancel", this.onPointerExit), e.removeEventListener("pointerleave", this.onPointerExit), e.removeEventListener("wheel", this.onWheel), e.removeEventListener("contextmenu", this.onContextMenu), this.originalTouchAction !== null && (e.style.touchAction = this.originalTouchAction), this.originalCursor !== null && (e.style.cursor = this.originalCursor);
     }
     this.resizeObserver?.disconnect(), this.resizeObserver = null, this.canvasWindow !== null && (this.canvasWindow.removeEventListener("resize", this.onWindowResize), this.canvasWindow.removeEventListener("scroll", this.onWindowScroll, { capture: !0 })), this.canvasWindow = null, this.canvas = null, this.displaySize = null, this.originalTouchAction = null, this.originalCursor = null, this.isCapturingScroll = !1, this.isScrollCaptureForced = !1, this.cachedRect = null, this.isRectDirty = !0, this.idToSlot.clear(), this.scrollDeltaY = 0, this.updateScrollDeltaY = 0, this.hasUpdatedThisFrame = !1;
-    for (const t of this.slots) Jc(t);
+    for (const t of this.slots) eu(t);
   }
   endFrame() {
     for (const e of this.slots)
@@ -3387,7 +3387,7 @@ var ou = 16, lu = class {
     if (!this.isCapturingScroll && !this.isScrollCaptureForced) return;
     e.preventDefault();
     let t = e.deltaY;
-    e.deltaMode === 1 ? t *= ou : e.deltaMode === 2 && (t *= (this.canvasWindow ?? window).innerHeight), this.scrollDeltaY += t, this.updateScrollDeltaY += t;
+    e.deltaMode === 1 ? t *= lu : e.deltaMode === 2 && (t *= (this.canvasWindow ?? window).innerHeight), this.scrollDeltaY += t, this.updateScrollDeltaY += t;
   }
   updateTouchAction() {
     this.canvas !== null && (this.canvas.style.touchAction = this.isCapturingScroll || this.isScrollCaptureForced ? "none" : "pan-y");
@@ -3406,7 +3406,7 @@ var ou = 16, lu = class {
   getSlotOrNull(e) {
     return !Number.isInteger(e) || e < 0 || e >= 4 ? null : this.slots[e] ?? null;
   }
-}, Dn = 1e4, _n = 1e6, hu = class {
+}, Dn = 1e4, _n = 1e6, cu = class {
   isRecording = !1;
   entries = [];
   maxEntries = Dn;
@@ -3463,17 +3463,17 @@ var ou = 16, lu = class {
     }
   }
 };
-function cu(e) {
+function uu(e) {
   return e.override !== void 0 ? e.override : e.globalDevFlag ? !0 : e.hotActive;
 }
 function Ve(e) {
-  return cu({
+  return uu({
     override: e,
     globalDevFlag: globalThis.__BLIT386_DEV__ === !0,
     hotActive: pi()
   });
 }
-var kn = 32;
+var Fn = 32;
 function J(e, t, i, r, n) {
   if (r !== void 0 && !Number.isFinite(r)) throw new Error(ze(r));
   if (r === void 0 || r <= 0) {
@@ -3485,33 +3485,33 @@ function J(e, t, i, r, n) {
     e.linearRampToValueAtTime(i, t + a);
     return;
   }
-  e.setValueCurveAtTime(uu(s, i, n), t, a);
+  e.setValueCurveAtTime(du(s, i, n), t, a);
 }
-function uu(e, t, i) {
-  const r = new Float32Array(kn);
-  for (let n = 0; n < kn; n++) {
+function du(e, t, i) {
+  const r = new Float32Array(Fn);
+  for (let n = 0; n < Fn; n++) {
     const s = n / 31, a = Ar(s, i);
     r[n] = e + (t - e) * a;
   }
   return r;
 }
-var du = 0, fu = !1, ve = {
+var fu = 0, pu = !1, ve = {
   voiceIndex: -1,
   generation: -1
-}, pu = class {
+}, gu = class {
   audioManager;
   slots;
   nextStartOrder = 0;
   dropCount = 0;
   stealCount = 0;
   constructor(e, t) {
-    this.audioManager = e, this.slots = Array.from({ length: t }, () => gu());
+    this.audioManager = e, this.slots = Array.from({ length: t }, () => mu());
   }
   play(e, t = {}) {
-    mu(t);
+    yu(t);
     const i = this.audioManager.getContext(), r = this.audioManager.getSfxBus();
     if (i === null || r === null) return ve;
-    const n = t.priority ?? du, s = this.allocateSlot(n);
+    const n = t.priority ?? fu, s = this.allocateSlot(n);
     if (s === null)
       return this.dropCount += 1, ve;
     const a = this.slots.at(s);
@@ -3588,7 +3588,7 @@ var du = 0, fu = !1, ve = {
   }
   startVoice(e, t, i, r, n, s, a) {
     const o = s.createBufferSource(), l = s.createGain(), h = s.createStereoPanner();
-    o.buffer = i, o.loop = r.loop ?? fu, o.playbackRate.value = r.pitch ?? 1, h.pan.value = r.pan ?? 0, o.connect(l), l.connect(h), h.connect(a);
+    o.buffer = i, o.loop = r.loop ?? pu, o.playbackRate.value = r.pitch ?? 1, h.pan.value = r.pan ?? 0, o.connect(l), l.connect(h), h.connect(a);
     const c = e.generation + 1, u = this.nextStartOrder++;
     e.source = o, e.gain = l, e.panner = h, e.buffer = i, e.isActive = !0, e.priority = n, e.startOrder = u, e.generation = c, o.onended = () => {
       o.disconnect(), l.disconnect(), h.disconnect(), this.handleVoiceEnded(t, c);
@@ -3618,7 +3618,7 @@ var du = 0, fu = !1, ve = {
     i === void 0 || i.generation !== t || this.resetSlot(i);
   }
 };
-function gu() {
+function mu() {
   return {
     source: null,
     gain: null,
@@ -3630,16 +3630,16 @@ function gu() {
     generation: 0
   };
 }
-function mu(e) {
+function yu(e) {
   const { volume: t, pitch: i, pan: r, priority: n, fadeInMs: s, atTime: a } = e;
   if (t !== void 0 && !Number.isFinite(t)) throw new Error(xt("BT.soundPlay", t));
   if (i !== void 0 && !Number.isFinite(i)) throw new Error(Ie("BT.soundPlay", "pitch", i));
   if (r !== void 0 && !Number.isFinite(r)) throw new Error(Ie("BT.soundPlay", "pan", r));
   if (n !== void 0 && !Number.isFinite(n)) throw new Error(Ie("BT.soundPlay", "priority", n));
   if (s !== void 0 && !Number.isFinite(s)) throw new Error(ze(s));
-  if (a !== void 0 && !(Number.isFinite(a) && a >= 0)) throw new Error(Go(a));
+  if (a !== void 0 && !(Number.isFinite(a) && a >= 0)) throw new Error(zo(a));
 }
-var yu = 0, vu = 1, wu = -1, xu = 1, Su = !0, _t = "linear", bu = class {
+var vu = 0, wu = 1, xu = -1, Su = 1, bu = !0, _t = "linear", Tu = class {
   context;
   musicBus;
   current = null;
@@ -3651,7 +3651,7 @@ var yu = 0, vu = 1, wu = -1, xu = 1, Su = !0, _t = "linear", bu = class {
   }
   play(e, t = {}) {
     Sa(t, e.duration), Ue(t.fadeMs, t.volume, "BT.musicPlay", t.overlap), this.lastOptions = t;
-    const i = this.context.currentTime, r = Math.max(0, t.fadeMs ?? yu) / 1e3, n = Tu(t.overlap ?? vu), s = this.current === null ? i : i + r * (1 - n);
+    const i = this.context.currentTime, r = Math.max(0, t.fadeMs ?? vu) / 1e3, n = Eu(t.overlap ?? wu), s = this.current === null ? i : i + r * (1 - n);
     this.fadeOutCurrent(i, r, t.easeOut ?? _t), this.volume = t.volume ?? 1, this.current = this.startVoice(e, t, this.volume, s, r, t.easeIn ?? _t);
   }
   stop(e) {
@@ -3672,7 +3672,7 @@ var yu = 0, vu = 1, wu = -1, xu = 1, Su = !0, _t = "linear", bu = class {
   }
   hotReplaceCurrentBuffer(e, t) {
     if (this.currentBuffer() !== e) return !1;
-    const i = Pu(this.lastOptions, t.duration);
+    const i = Cu(this.lastOptions, t.duration);
     return this.play(t, {
       ...i,
       fadeMs: 0
@@ -3682,7 +3682,7 @@ var yu = 0, vu = 1, wu = -1, xu = 1, Su = !0, _t = "linear", bu = class {
     const a = this.context.createGain();
     a.connect(this.musicBus);
     const o = this.context.createBufferSource();
-    o.buffer = e, Eu(o, t), o.connect(a);
+    o.buffer = e, Pu(o, t), o.connect(a);
     const l = n > 0 ? n * 1e3 : void 0;
     l !== void 0 && (a.gain.value = 0), J(a.gain, r, i, l, s);
     const h = {
@@ -3717,32 +3717,32 @@ function Ue(e, t, i, r) {
   if (t !== void 0 && !Number.isFinite(t)) throw new Error(xt(i, t));
   if (r !== void 0 && !Number.isFinite(r)) throw new Error(Ie(i, "overlap", r));
 }
-function Tu(e) {
-  return Math.min(xu, Math.max(wu, e));
+function Eu(e) {
+  return Math.min(Su, Math.max(xu, e));
 }
-function Eu(e, t) {
+function Pu(e, t) {
   const { loopStart: i, loopEnd: r } = t;
   if (i !== void 0 && r !== void 0) {
     e.loop = !0, e.loopStart = i, e.loopEnd = r;
     return;
   }
-  e.loop = t.loop ?? Su;
+  e.loop = t.loop ?? bu;
 }
-function Pu(e, t) {
+function Cu(e, t) {
   const { loopStart: i, loopEnd: r, ...n } = e;
   return i !== void 0 && r !== void 0 && i >= 0 && i < r && r <= t ? e : n;
 }
 function Sa(e, t) {
   const { loopStart: i, loopEnd: r } = e;
   if (!(i === void 0 && r === void 0) && (i === void 0 || r === void 0 || !(i >= 0 && i < r && r <= t)))
-    throw new Error(No(i, r, t));
+    throw new Error(Go(i, r, t));
 }
-var Cu = 0, Ru = 1, Fn = [
+var Ru = 0, Bu = 1, kn = [
   "pointerdown",
   "pointerup",
   "touchend",
   "keydown"
-], Bu = class {
+], Au = class {
   context = null;
   busNodes = null;
   analyzerNodes = null;
@@ -3789,12 +3789,12 @@ var Cu = 0, Ru = 1, Fn = [
       }), this.context = null, this.busNodes = null;
       return;
     }
-    this.voicePool = new pu(this, t), this.musicPlayer = new bu(this.context, i.music), Z.context = this.context, Z.onUnload = (r) => this.voicePool?.stopVoicesUsingBuffer(r), Z.onHotReplace = (r, n) => this.musicPlayer?.hotReplaceCurrentBuffer(r, n) ?? !1, this.target = e;
-    for (const r of Fn) e.addEventListener(r, this.onUnlockGesture);
+    this.voicePool = new gu(this, t), this.musicPlayer = new Tu(this.context, i.music), Z.context = this.context, Z.onUnload = (r) => this.voicePool?.stopVoicesUsingBuffer(r), Z.onHotReplace = (r, n) => this.musicPlayer?.hotReplaceCurrentBuffer(r, n) ?? !1, this.target = e;
+    for (const r of kn) e.addEventListener(r, this.onUnlockGesture);
   }
   detach() {
     this.removeUnlockListeners(), this.voicePool?.stopAll(), this.voicePool = null, this.musicPlayer?.stop(), this.musicPlayer = null, this.analyzerNodes = null, this.analyzerBuffers = null, this.context !== null && this.context.close().catch(() => {
-    }), vh(), this.context = null, this.busNodes = null, this.target = null, this.unlocked = !1, this.isParked = !1, this.logicalVolume = {
+    }), wh(), this.context = null, this.busNodes = null, this.target = null, this.unlocked = !1, this.isParked = !1, this.logicalVolume = {
       main: 1,
       music: 1,
       sfx: 1
@@ -3834,7 +3834,7 @@ var Cu = 0, Ru = 1, Fn = [
   volumeSet(e, t, i, r = "linear") {
     if (!Number.isFinite(t)) throw new Error(xt("BT.audioVolumeSet", t));
     if (i !== void 0 && !Number.isFinite(i)) throw new Error(ze(i));
-    const n = Au(t);
+    const n = Iu(t);
     if (this.logicalVolume[e] = n, this.mutedState[e]) return;
     const s = this.busNodes?.[e];
     s !== void 0 && J(s.gain, this.context?.currentTime ?? 0, n, i, r);
@@ -3882,7 +3882,7 @@ var Cu = 0, Ru = 1, Fn = [
     };
   }
   getBusLevels() {
-    return this.analyzerNodes === null || this.analyzerBuffers === null || !this.unlocked ? (this.busLevels.main = 0, this.busLevels.music = 0, this.busLevels.sfx = 0, this.busLevels) : (this.busLevels.main = Fi(this.analyzerNodes.main, this.analyzerBuffers.main), this.busLevels.music = Fi(this.analyzerNodes.music, this.analyzerBuffers.music), this.busLevels.sfx = Fi(this.analyzerNodes.sfx, this.analyzerBuffers.sfx), this.busLevels);
+    return this.analyzerNodes === null || this.analyzerBuffers === null || !this.unlocked ? (this.busLevels.main = 0, this.busLevels.music = 0, this.busLevels.sfx = 0, this.busLevels) : (this.busLevels.main = ki(this.analyzerNodes.main, this.analyzerBuffers.main), this.busLevels.music = ki(this.analyzerNodes.music, this.analyzerBuffers.music), this.busLevels.sfx = ki(this.analyzerNodes.sfx, this.analyzerBuffers.sfx), this.busLevels);
   }
   buildBusGraph(e) {
     const t = e.createGain(), i = e.createGain(), r = e.createGain();
@@ -3923,19 +3923,19 @@ var Cu = 0, Ru = 1, Fn = [
   }
   removeUnlockListeners() {
     if (this.target !== null)
-      for (const e of Fn) this.target.removeEventListener(e, this.onUnlockGesture);
+      for (const e of kn) this.target.removeEventListener(e, this.onUnlockGesture);
   }
 };
-function Au(e) {
-  return Math.min(Ru, Math.max(Cu, e));
+function Iu(e) {
+  return Math.min(Bu, Math.max(Ru, e));
 }
-function Fi(e, t) {
+function ki(e, t) {
   e.getFloatTimeDomainData(t);
   let i = 0;
   for (const r of t) i += r * r;
   return Math.sqrt(i / t.length);
 }
-var Iu = class {
+var Mu = class {
   engine;
   constructor(e) {
     this.engine = e;
@@ -3997,7 +3997,7 @@ var Iu = class {
   musicVolumeGet() {
     return this.engine.audio?.music?.volumeGet() ?? 1;
   }
-}, Mu = ["stretch", "tile"], Ou = class ba {
+}, Ou = ["stretch", "tile"], Du = class ba {
   sheet;
   outer;
   inner;
@@ -4034,13 +4034,13 @@ function Un(e, t) {
 }
 function Nn(e, t) {
   if (t === void 0) return "stretch";
-  if (!Mu.includes(t)) throw new Error(`NineSlice ${e} must be 'stretch' or 'tile', got ${String(t)}`);
+  if (!Ou.includes(t)) throw new Error(`NineSlice ${e} must be 'stretch' or 'tile', got ${String(t)}`);
   return t;
 }
 function qt(e) {
   return `${e.x}, ${e.y}, ${e.width}x${e.height}`;
 }
-var Du = 31, ee = Object.freeze([
+var _u = 31, ee = Object.freeze([
   {
     swap: !1,
     flipX: !1,
@@ -4086,8 +4086,8 @@ function Dr(e, t, i, r, n, s) {
   const a = ee[e], o = a.swap ? n : r, l = a.swap ? r : n, h = a.swap ? i : t, c = a.swap ? t : i;
   return s.set(a.flipX ? o - h : h, a.flipY ? l - c : c);
 }
-var pe = 3, ge = 2, _e = new y(), kt = 4;
-function _u(e) {
+var pe = 3, ge = 2, _e = new y(), Ft = 4;
+function Fu(e) {
   let t = pe, i = ge, r = [
     [0, 0],
     [t, 0],
@@ -4101,14 +4101,14 @@ function _u(e) {
   if (s < 0) throw new Error(`Sprite flags 0x${e.toString(16)} compose to no known orientation`);
   return s;
 }
-var ku = Uint8Array.from({ length: 32 }, (e, t) => _u(t)), Ft = Uint8Array.from({ length: ee.length * kt }, (e, t) => {
-  const i = Math.floor(t / kt), r = ee[i], n = t % kt, s = r.swap ? ge : pe, a = r.swap ? pe : ge, o = n & 1 ? s : 0, l = n & 2 ? a : 0;
-  for (let h = 0; h < kt; h++)
+var ku = Uint8Array.from({ length: 32 }, (e, t) => Fu(t)), kt = Uint8Array.from({ length: ee.length * Ft }, (e, t) => {
+  const i = Math.floor(t / Ft), r = ee[i], n = t % Ft, s = r.swap ? ge : pe, a = r.swap ? pe : ge, o = n & 1 ? s : 0, l = n & 2 ? a : 0;
+  for (let h = 0; h < Ft; h++)
     if (Dr(i, h & 1 ? pe : 0, h & 2 ? ge : 0, pe, ge, _e), _e.x === o && _e.y === l) return h;
   throw new Error("Sprite orientation table is not a bijection on corners");
 });
-function Fu(e) {
-  if (!Number.isInteger(e) || e < 0 || e > Du) throw new Error(`Invalid sprite flags ${String(e)}: use a combination of BT.FLIP_H, BT.FLIP_V, BT.ROT_90_CW, BT.ROT_180_CW, and BT.ROT_270_CW`);
+function Lu(e) {
+  if (!Number.isInteger(e) || e < 0 || e > _u) throw new Error(`Invalid sprite flags ${String(e)}: use a combination of BT.FLIP_H, BT.FLIP_V, BT.ROT_90_CW, BT.ROT_180_CW, and BT.ROT_270_CW`);
   return ku[e];
 }
 function Gn(e, t, i) {
@@ -4117,7 +4117,7 @@ function Gn(e, t, i) {
 function Li(e) {
   if (!Number.isInteger(e) || e < 1) throw new Error(`Invalid sprite scale ${String(e)}: scale takes positive integers; for an uneven size, pass a Rect2i destination instead`);
 }
-function Lu(e, t) {
+function Uu(e, t) {
   if (e === void 0) return t.set(1, 1);
   if (typeof e == "number")
     return Li(e), t.set(e, e);
@@ -4125,9 +4125,9 @@ function Lu(e, t) {
     return Li(e.x), Li(e.y), t.set(e.x, e.y);
   throw new Error(`Invalid sprite scale (${e === null ? "null" : typeof e}): use a positive integer or a Vector2i of positive integers`);
 }
-var Uu = class {
+var Nu = class {
   engine;
-  framePaletteUsageMask = new Uint8Array(oc);
+  framePaletteUsageMask = new Uint8Array(lc);
   scratchTileRect = new w();
   scratchNineSliceSrc = new w();
   scratchNineSliceDest = new y();
@@ -4172,7 +4172,7 @@ var Uu = class {
   }
   drawSpriteWithParams(e, t, i, r) {
     if (r === null || Array.isArray(r)) throw new Error(`drawSprite params must be a SpriteDrawParams object like { flags: BT.FLIP_H }, got ${r === null ? "null" : "an array"}`);
-    const n = Fu(r.flags ?? 0), s = r.paletteOffset ?? 0, a = Lu(r.scale, this.spriteScaleScratch), o = a.x === 1 && a.y === 1, l = r.pivot;
+    const n = Lu(r.flags ?? 0), s = r.paletteOffset ?? 0, a = Uu(r.scale, this.spriteScaleScratch), o = a.x === 1 && a.y === 1, l = r.pivot;
     if (i instanceof w) {
       if (l !== void 0) throw new Error("drawSprite with a Rect2i destination takes no pivot: the rectangle already places the sprite. Leave pivot undefined");
       if (!o) throw new Error("drawSprite with a Rect2i destination takes no scale: the rectangle already sets the size. Pass scale: 1 or leave it out");
@@ -4195,7 +4195,7 @@ var Uu = class {
     this.drawSprite(e, cr(this.scratchTileRect, e, t, i, r, n), s, a);
   }
   drawNineSlice(e, t, i = 0) {
-    if (!(e instanceof Ou)) throw new Error("drawNineSlice expects a NineSlice; build one with NineSlice.fromSheet(sheet, outer, inner)");
+    if (!(e instanceof Du)) throw new Error("drawNineSlice expects a NineSlice; build one with NineSlice.fromSheet(sheet, outer, inner)");
     if (!(t instanceof w)) throw new Error("drawNineSlice expects a Rect2i destination box");
     const r = e.sheet;
     this.assertPaletteIndex(i), this.requireIndexizedSheet(r);
@@ -4213,7 +4213,7 @@ var Uu = class {
       for (let M = 0; M < 3; M++) {
         const O = c[M];
         if (O === 0) continue;
-        const se = g[M], ae = M === 1 ? h.width : O, Se = v[M], Pt = Nu(e, b, M);
+        const se = g[M], ae = M === 1 ? h.width : O, Se = v[M], Pt = Gu(e, b, M);
         this.emitNineSliceRegion(r, se, C, ae, I, Se, _, O, E, Pt, i);
       }
     }
@@ -4247,7 +4247,7 @@ var Uu = class {
       u.width = Math.min(r, o - m), u.height = Math.min(n, l - g), p.x = s + m, p.y = a + g, this.engine.renderer?.drawSprite(e, u, p, c);
   }
   requireIndexizedSheet(e) {
-    if (!e.isIndexed()) throw new Error(Fs);
+    if (!e.isIndexed()) throw new Error(ks);
   }
   markDrawCall() {
     this.engine.pendingDrawCalls++;
@@ -4269,21 +4269,21 @@ var Uu = class {
     if (t && e >= t.size) throw new Error(Ds(e, t.size));
   }
 };
-function Nu(e, t, i) {
+function Gu(e, t, i) {
   return t === 1 && i === 1 ? e.center : t === 1 || i === 1 ? e.edges : "tile";
 }
 var zn = 256, gt = 4;
-function Gu(e) {
+function zu(e) {
   const t = e * gt;
   return Math.ceil(t / zn) * zn;
 }
-function zu(e) {
+function Vu(e) {
   for (let t = 0; t < e.length; t += gt) {
     const i = e[t] ?? 0;
     e[t] = e[t + 2] ?? 0, e[t + 2] = i;
   }
 }
-function Vu(e) {
+function $u(e) {
   for (let t = 0; t < e.length; t += gt) {
     const i = e[t + 3] ?? 0;
     if (i === 0 || i === 255) continue;
@@ -4291,13 +4291,13 @@ function Vu(e) {
     e[t] = (e[t] ?? 0) * r, e[t + 1] = (e[t + 1] ?? 0) * r, e[t + 2] = (e[t + 2] ?? 0) * r;
   }
 }
-async function $u(e, t, i, r, n) {
+async function Hu(e, t, i, r, n) {
   const s = t * gt, a = new Uint8ClampedArray(t * i * gt), o = new Uint8Array(e);
   for (let u = 0; u < i; u++) {
     const d = u * r, p = u * s;
     a.set(o.subarray(d, d + s), p);
   }
-  n && zu(a), Vu(a);
+  n && Vu(a), $u(a);
   const l = new ImageData(a, t, i), h = new OffscreenCanvas(t, i), c = h.getContext("2d");
   if (!c) throw new Error("Failed to create 2D context on OffscreenCanvas");
   return c.putImageData(l, 0, 0), await h.convertToBlob({ type: "image/png" });
@@ -4306,7 +4306,7 @@ function Ta(e, t) {
   const i = URL.createObjectURL(e), r = document.createElement("a");
   r.href = i, r.download = t, r.click(), URL.revokeObjectURL(i);
 }
-function Hu(e, t = "image/png") {
+function Yu(e, t = "image/png") {
   const i = new ClipboardItem({ [t]: e });
   return navigator.clipboard.write([i]);
 }
@@ -4330,7 +4330,7 @@ var Ui = class {
     this.pendingReject?.(e), this.cleanup();
   }
   executeInEncoder(e, t, i) {
-    this.width = t.width, this.height = t.height, this.paddedBytesPerRow = Gu(this.width), this.isBGRA = t.format === "bgra8unorm";
+    this.width = t.width, this.height = t.height, this.paddedBytesPerRow = zu(this.width), this.isBGRA = t.format === "bgra8unorm";
     const r = this.paddedBytesPerRow * this.height;
     this.stagingBuffer = e.createBuffer({
       label: "Frame Capture Staging",
@@ -4350,7 +4350,7 @@ var Ui = class {
     if (this.pendingResolve = null, this.pendingReject = null, this.stagingBuffer = null, !(!t || !i || !r))
       try {
         await e.queue.onSubmittedWorkDone(), await r.mapAsync(GPUMapMode.READ);
-        const n = await $u(r.getMappedRange(), this.width, this.height, this.paddedBytesPerRow, this.isBGRA);
+        const n = await Hu(r.getMappedRange(), this.width, this.height, this.paddedBytesPerRow, this.isBGRA);
         r.unmap(), r.destroy(), t(n);
       } catch (n) {
         r.destroy(), i(n instanceof Error ? n : new Error(String(n)));
@@ -4360,11 +4360,11 @@ var Ui = class {
     this.pendingResolve = null, this.pendingReject = null, this.stagingBuffer && (this.stagingBuffer.destroy(), this.stagingBuffer = null);
   }
 };
-function Yu(e) {
+function Xu(e) {
   return e.configureFlag !== void 0 ? e.configureFlag : e.devMode;
 }
 function Vn(e) {
-  return Yu({
+  return Xu({
     configureFlag: e,
     devMode: Ve()
   });
@@ -4372,10 +4372,10 @@ function Vn(e) {
 function je(e) {
   return String(e).padStart(2, "0");
 }
-function Xu(e = /* @__PURE__ */ new Date()) {
+function Wu(e = /* @__PURE__ */ new Date()) {
   return `blit386-capture-${e.getFullYear()}-${je(e.getMonth() + 1)}-${je(e.getDate())}-${je(e.getHours())}-${je(e.getMinutes())}-${je(e.getSeconds())}.png`;
 }
-var $n = "F9", Wu = ["ShiftLeft", "ShiftRight"], qu = class {
+var $n = "F9", qu = ["ShiftLeft", "ShiftRight"], Ku = class {
   engine;
   isFrameCaptureShortcutInFlight = !1;
   frameCaptureShortcutGeneration = 0;
@@ -4389,7 +4389,7 @@ var $n = "F9", Wu = ["ShiftLeft", "ShiftRight"], qu = class {
     }), this.renderParkedFrame().then(() => t);
   }
   isShiftF9ShortcutPressed(e) {
-    return Vn(this.engine.hwSettings?.isFrameCaptureShortcutEnabled) && Wu.some((t) => this.engine.keyboard?.isKeyDown(t)) && this.engine.keyboard?.isKeyPressed($n, void 0, e) === !0;
+    return Vn(this.engine.hwSettings?.isFrameCaptureShortcutEnabled) && qu.some((t) => this.engine.keyboard?.isKeyDown(t)) && this.engine.keyboard?.isKeyPressed($n, void 0, e) === !0;
   }
   handleClipboardShortcutKeydown = (e) => {
     e.code !== $n || e.shiftKey || e.repeat || this.isFrameCaptureShortcutInFlight || !Vn(this.engine.hwSettings?.isFrameCaptureShortcutEnabled) || this.copyFrameViaShortcut();
@@ -4399,7 +4399,7 @@ var $n = "F9", Wu = ["ShiftLeft", "ShiftRight"], qu = class {
     this.isFrameCaptureShortcutInFlight = !0;
     try {
       if (!this.engine.renderer) throw new Error("Can't capture frame: renderer not initialized");
-      const t = await this.engine.renderer.captureFrameForShortcut(), i = Xu();
+      const t = await this.engine.renderer.captureFrameForShortcut(), i = Wu();
       Ta(t, i), console.log(`[BT] Frame captured: ${i}`);
     } catch (t) {
       console.error("[BT] Frame capture (Shift+F9) failed:", t);
@@ -4417,7 +4417,7 @@ var $n = "F9", Wu = ["ShiftLeft", "ShiftRight"], qu = class {
       return;
     }
     const e = this.frameCaptureShortcutGeneration;
-    this.isFrameCaptureShortcutInFlight = !0, this.settleFrameCopy(Hu(this.engine.renderer.captureFrameForShortcut()), e), this.renderParkedFrame().catch((t) => {
+    this.isFrameCaptureShortcutInFlight = !0, this.settleFrameCopy(Yu(this.engine.renderer.captureFrameForShortcut()), e), this.renderParkedFrame().catch((t) => {
       console.error("[BT] Frame copy (F9) failed:", t);
     });
   }
@@ -4433,18 +4433,18 @@ var $n = "F9", Wu = ["ShiftLeft", "ShiftRight"], qu = class {
       t === this.frameCaptureShortcutGeneration && (this.isFrameCaptureShortcutInFlight = !1);
     }
   }
-}, Ku = /^BLIT386 Demo (?:(?:[0-9]{3}|00a) )?[-–]\s*(.+)$/, ju = 1, Ea = 14, Hn = new w(0, 0, 1, 0), Ni = new y(0, 0), Lt = /* @__PURE__ */ new Map(), Qu = 32;
-function Zu(e) {
+}, ju = /^BLIT386 Demo (?:(?:[0-9]{3}|00a) )?[-–]\s*(.+)$/, Qu = 1, Ea = 14, Hn = new w(0, 0, 1, 0), Ni = new y(0, 0), Lt = /* @__PURE__ */ new Map(), Zu = 32;
+function Ju(e) {
   let t = Lt.get(e);
-  return t === void 0 && (Lt.size >= Qu && Lt.clear(), t = e.split("|"), Lt.set(e, t)), t;
+  return t === void 0 && (Lt.size >= Zu && Lt.clear(), t = e.split("|"), Lt.set(e, t)), t;
 }
 function ce(e, t) {
   return e.padStart(t, " ");
 }
-function Ju(e) {
+function e1(e) {
   const t = typeof e == "string" ? e.trim() : "";
   if (t.length === 0) return "Demo";
-  const i = t.match(Ku);
+  const i = t.match(ju);
   return i ? `${i[1]} Demo` : t;
 }
 function rt(e, t, i, r, n, s, a) {
@@ -4452,17 +4452,17 @@ function rt(e, t, i, r, n, s, a) {
     e.drawLabel(t, i, r, s);
     return;
   }
-  const o = Zu(r), l = o.length - 1;
+  const o = Ju(r), l = o.length - 1;
   let h = i.x;
   Ni.y = i.y;
   for (let c = 0; c <= l; c++) {
     const u = o[c];
     if (Ni.x = h, e.drawLabel(t, Ni, u, s), c === l) break;
     const d = h + u.length * 6;
-    Hn.set(d - ju + 7, n.y, 1, n.height), e.drawBarFill(Hn, a), h = d + Ea;
+    Hn.set(d - Qu + 7, n.y, 1, n.height), e.drawBarFill(Hn, a), h = d + Ea;
   }
 }
-function e1(e) {
+function t1(e) {
   let t = 0;
   for (let i = e.indexOf("|"); i !== -1; i = e.indexOf("|", i + 1)) t++;
   return (e.length - t) * 6 + t * Ea;
@@ -4476,24 +4476,24 @@ function Pa(e, t, i) {
     toggleRect: new w(0, t - Yn, 17, Yn)
   };
 }
-function t1(e, t) {
+function i1(e, t) {
   const i = e.length * 6;
   return Math.max(7, t - i - 7 + 1);
 }
-function i1(e, t) {
-  const i = e1(e);
+function r1(e, t) {
+  const i = t1(e);
   return Math.max(7, t - i - 7 + 1);
 }
-function r1() {
+function n1() {
   return 3;
 }
 function mt(e) {
   return e > 0 ? e - 1 : 0;
 }
-function n1(e, t) {
+function s1(e, t) {
   return e - (t + 1) * 14;
 }
-var s1 = {
+var a1 = {
   cols: 0,
   rows: 0,
   visibleRows: 0,
@@ -4504,10 +4504,10 @@ var s1 = {
 function Ca(e, t, i) {
   return e <= 0 ? 0 : e * t + (e - 1) * i;
 }
-function a1(e, t, i) {
+function o1(e, t, i) {
   return e <= 0 ? 0 : e * t + (e - 1) * i;
 }
-function o1(e, t, i, r, n) {
+function l1(e, t, i, r, n) {
   const s = e - 14;
   let a = Math.max(1, r);
   for (n !== void 0 && n > 0 && (a = Math.min(a, n)); a > 1; ) {
@@ -4516,10 +4516,10 @@ function o1(e, t, i, r, n) {
   }
   return 1;
 }
-function l1(e, t) {
+function h1(e, t) {
   return e <= 0 ? 0 : t === void 0 || !Number.isFinite(t) ? e : Math.min(e, Math.max(1, Math.trunc(t)));
 }
-function h1(e, t = 7, i = 256, r = 1, n, s) {
+function c1(e, t = 7, i = 256, r = 1, n, s) {
   if (i <= 0) return {
     cols: 0,
     rows: 0,
@@ -4528,36 +4528,36 @@ function h1(e, t = 7, i = 256, r = 1, n, s) {
     gap: r,
     totalHeight: 0
   };
-  const a = o1(e, t, r, i, n), o = Math.ceil(i / a), l = l1(o, s);
+  const a = l1(e, t, r, i, n), o = Math.ceil(i / a), l = h1(o, s);
   return {
     cols: a,
     rows: o,
     visibleRows: l,
     swatchSize: t,
     gap: r,
-    totalHeight: a1(l, t, r) + 6
+    totalHeight: o1(l, t, r) + 6
   };
 }
-var c1 = 3, ti = {
+var u1 = 3, ti = {
   swatch: new w(),
   marker: new w()
 };
-function u1(e, t, i, r) {
+function d1(e, t, i, r) {
   if (r <= 0) {
     e.set(t, i, 0, 0);
     return;
   }
-  const n = Math.max(1, Math.min(c1, r - 4)), s = Math.floor((r - n) / 2);
+  const n = Math.max(1, Math.min(u1, r - 4)), s = Math.floor((r - n) / 2);
   e.set(t + s, i + s, n, n);
 }
-function d1(e, t, i, r, n, s) {
-  n <= 0 || (u1(t, i, r, n), !(t.width <= 0 || t.height <= 0) && e.drawBarFill(t, s));
+function f1(e, t, i, r, n, s) {
+  n <= 0 || (d1(t, i, r, n), !(t.width <= 0 || t.height <= 0) && e.drawBarFill(t, s));
 }
-function f1(e, t) {
+function p1(e, t) {
   return t > 0 && t < e.length && e[t] === 1;
 }
-function p1(e, t, i, r, n, s, a, o, l) {
-  f1(o, a) ? (t.set(r, n, s, s), e.drawBarFill(t, a)) : d1(e, i, r, n, s, l);
+function g1(e, t, i, r, n, s, a, o, l) {
+  p1(o, a) ? (t.set(r, n, s, s), e.drawBarFill(t, a)) : f1(e, i, r, n, s, l);
 }
 function Ra(e, t, i, r, n = 0) {
   const { cols: s, swatchSize: a, gap: o } = r;
@@ -4568,10 +4568,10 @@ function Ra(e, t, i, r, n = 0) {
   const l = t % s, h = Math.floor(t / s) - n, c = i.x + 7, u = i.y + 3, d = c + l * (a + o), p = u + h * (a + o);
   e.set(d, p, a, a);
 }
-function g1(e, t, i, r, n, s, a = 0) {
+function m1(e, t, i, r, n, s, a = 0) {
   const { cols: o, visibleRows: l, swatchSize: h } = r, c = ti.swatch, u = ti.marker, d = a * o, p = Math.min(i, (a + l) * o);
   for (let g = d; g < p; g++)
-    Ra(c, g, t, r, a), p1(e, c, u, c.x, c.y, h, g, n, s);
+    Ra(c, g, t, r, a), g1(e, c, u, c.x, c.y, h, g, n, s);
 }
 function Ba(e, t) {
   const { rows: i, visibleRows: r } = t;
@@ -4590,11 +4590,11 @@ function _r(e, t, i, r, n, s) {
   const u = Ba(c, r), d = Math.max(0, c - u), p = h + Math.floor(n / a * d);
   return t.set(l, p, s, u), !0;
 }
-function m1(e, t, i, r, n, s) {
+function y1(e, t, i, r, n, s) {
   const a = ti.swatch, o = ti.marker;
   _r(a, o, t, i, r, n) && e.drawBarFill(o, s);
 }
-var y1 = class {
+var v1 = class {
   #e;
   constructor(e = !1) {
     this.#e = e;
@@ -4603,15 +4603,15 @@ var y1 = class {
     return this.#e;
   }
   draw(e, t, i, r, n, s, a = 0, o = 0, l = s) {
-    !this.#e || i === null || r.cols <= 0 || (g1(e, t, i.size, r, n, s, a), m1(e, t, r, a, o, l));
+    !this.#e || i === null || r.cols <= 0 || (m1(e, t, i.size, r, n, s, a), y1(e, t, r, a, o, l));
   }
-}, kr = 13;
+}, Fr = 13;
 var fr = [
   "main",
   "music",
   "sfx"
-], v1 = fr.length, w1 = 7;
-function Fr(e) {
+], w1 = fr.length, x1 = 7;
+function kr(e) {
   const t = e?.barPaletteIndex ?? 1;
   return {
     barIndex: t,
@@ -4622,8 +4622,8 @@ function Fr(e) {
 function Lr(e, t, i) {
   return t <= 0 || e <= 0 || i <= 0 ? 0 : Math.min(t, Math.max(1, Math.floor(e * t / i)));
 }
-function x1(e, t) {
-  const { textIndex: i, gapIndex: r } = Fr(e);
+function S1(e, t) {
+  const { textIndex: i, gapIndex: r } = kr(e);
   return {
     levelBarIndex: t?.levelBarPaletteIndex ?? i,
     trackIndex: t?.trackPaletteIndex ?? r,
@@ -4633,16 +4633,16 @@ function x1(e, t) {
     clipIndex: t?.clipPaletteIndex ?? 4
   };
 }
-var S1 = Lr, b1 = {
+var b1 = Lr, T1 = {
   main: 0,
   music: 0,
   sfx: 0
-}, T1 = class {
+}, E1 = class {
   #e;
   #r = new w(0, 0, 1, 1);
   #n = new w(0, 0, 1, 1);
   #t = new y(0, 0);
-  #l = b1;
+  #l = T1;
   #s = 0;
   #o = 0;
   #a = 0;
@@ -4670,17 +4670,17 @@ var S1 = Lr, b1 = {
     for (let r = 0; r < fr.length; r++) {
       const n = fr[r];
       if (n === void 0) continue;
-      const s = E1(t, r);
+      const s = P1(t, r);
       this.#r.set(s, t.y, 3, t.height), e.drawBarFill(this.#r, i.trackIndex);
-      const a = this.#l[n], o = S1(a, t.height, 1);
+      const a = this.#l[n], o = b1(a, t.height, 1);
       if (o <= 0) continue;
       const l = t.y + t.height - o;
       this.#n.set(s, l, 3, o), e.drawBarFill(this.#n, this.#y(a, i));
     }
   }
   #v(e, t, i, r) {
-    const n = Ca(v1, 3, 1);
-    if (this.#t.x = t.x + 7 + n + w1, this.#t.y = t.y + 0, this.#s !== this.#i || this.#o !== this.#u || this.#a !== this.#h || this.#d !== this.#m || this.#f !== this.#p) {
+    const n = Ca(w1, 3, 1);
+    if (this.#t.x = t.x + 7 + n + x1, this.#t.y = t.y + 0, this.#s !== this.#i || this.#o !== this.#u || this.#a !== this.#h || this.#d !== this.#m || this.#f !== this.#p) {
       this.#i = this.#s, this.#u = this.#o, this.#h = this.#a, this.#m = this.#d, this.#p = this.#f;
       const a = this.#d + this.#f;
       this.#c = `${this.#s}/${this.#o} voices|steal ${this.#a}|drop ${a}`;
@@ -4692,10 +4692,10 @@ var S1 = Lr, b1 = {
     return e >= 0.95 ? t.clipIndex : e >= 0.7 ? t.warningIndex : t.levelBarIndex;
   }
 };
-function E1(e, t) {
+function P1(e, t) {
   return e.x + 7 + t * 4;
 }
-var P1 = class {
+var C1 = class {
   #e = [];
   #r = [];
   #n = [];
@@ -4739,7 +4739,7 @@ var P1 = class {
       const g = this.#l();
       g.leftText = l.leftText, g.leftX = c.x, g.y = c.y, g.rightText = "";
       const m = l.rightText;
-      m !== void 0 && m.length > 0 && (u.y = p + 0, u.x = t1(m, a), e.drawLabel(t, u, m, d), g.rightText = m, g.rightX = u.x);
+      m !== void 0 && m.length > 0 && (u.y = p + 0, u.x = i1(m, a), e.drawLabel(t, u, m, d), g.rightText = m, g.rightX = u.x);
     }
   }
   resetDrawnRows() {
@@ -4777,7 +4777,7 @@ var P1 = class {
     for (; this.#e.length < e; )
       this.#e.push(new y(7, 0)), this.#r.push(new y(0, 0));
   }
-}, C1 = class {
+}, R1 = class {
   #e;
   #r;
   constructor(e = !1, t = !0) {
@@ -4803,12 +4803,12 @@ var P1 = class {
         }
     }
   }
-}, R1 = 5e4, B1 = 1 / 3, Xn = [
+}, B1 = 5e4, A1 = 1 / 3, Xn = [
   5,
   10,
   33.33
 ];
-function A1() {
+function I1() {
   return {
     titleBar: new w(0, 0, 0, 13),
     timingChart: new w(0, 0, 0, 0),
@@ -4833,16 +4833,16 @@ function A1() {
 function Aa(e) {
   return e - 13;
 }
-function I1(e, t) {
+function M1(e, t) {
   return Aa(e) - 1 - t;
 }
-function M1(e, t) {
+function O1(e, t) {
   const i = Aa(t);
   if (e.isOverlayPaletteEnabled && e.paletteGrid !== void 0) {
     const r = e.paletteGrid.totalHeight;
     return {
       paletteBandHeight: r,
-      footerStackTopY: I1(t, r),
+      footerStackTopY: M1(t, r),
       hintBarTopY: i
     };
   }
@@ -4852,7 +4852,7 @@ function M1(e, t) {
     hintBarTopY: i
   };
 }
-function O1(e, t, i) {
+function D1(e, t, i) {
   for (; e.customBars.length < t; ) e.customBars.push(new w(0, 0, i, 13));
 }
 function oe(e, t, i, r) {
@@ -4860,7 +4860,7 @@ function oe(e, t, i, r) {
   const n = e.rowGapRects.at(r);
   return n === void 0 ? r : (n.x = 0, n.y = t.y + t.height, n.width = i, n.height = 1, r + 1);
 }
-function D1(e, t) {
+function _1(e, t) {
   if (t > 0) {
     const i = e.customBars[t - 1];
     if (i !== void 0) return i.y;
@@ -4868,7 +4868,7 @@ function D1(e, t) {
   return e.paletteBand.height > 0 ? e.paletteBand.y : e.hintBar.y;
 }
 var Gi = [new w(), new w()];
-function _1(e, t, i) {
+function F1(e, t, i) {
   let r = 0;
   r = oe(e, e.titleBar, i, r), e.timingChart.height > 0 && (r = oe(e, e.timingChart, i, r)), r = oe(e, e.metricsBar, i, r);
   let n = e.timingTextBar, s = !1;
@@ -4880,15 +4880,15 @@ function _1(e, t, i) {
     l !== void 0 && (r = oe(e, l, i, r));
   }
   e.paletteBand.height > 0 && (r = oe(e, e.paletteBand, i, r)), e.rowGapRects.length = r, e.topClusterSeparator.x = 0, e.topClusterSeparator.y = n.y + n.height, e.topClusterSeparator.width = i, e.topClusterSeparator.height = 1;
-  const a = D1(e, t.customRowCount);
+  const a = _1(e, t.customRowCount);
   e.bottomClusterSeparator.x = 0, e.bottomClusterSeparator.y = a - 1, e.bottomClusterSeparator.width = i, e.bottomClusterSeparator.height = 1;
 }
 function k1(e, t, i, r) {
-  const { displayWidth: n, displayHeight: s } = e, { paletteBandHeight: a, footerStackTopY: o, hintBarTopY: l } = M1(e, s);
-  t.hintBar.x = 0, t.hintBar.y = l, t.hintBar.width = n, t.hintBar.height = 13, t.paletteBand.x = 0, t.paletteBand.y = o, t.paletteBand.width = n, t.paletteBand.height = a, O1(t, e.customRowCount, n);
+  const { displayWidth: n, displayHeight: s } = e, { paletteBandHeight: a, footerStackTopY: o, hintBarTopY: l } = O1(e, s);
+  t.hintBar.x = 0, t.hintBar.y = l, t.hintBar.width = n, t.hintBar.height = 13, t.paletteBand.x = 0, t.paletteBand.y = o, t.paletteBand.width = n, t.paletteBand.height = a, D1(t, e.customRowCount, n);
   for (let u = 0; u < e.customRowCount; u++) {
     const d = t.customBars[u];
-    d !== void 0 && (d.x = 0, d.y = n1(o, u), d.width = n, d.height = 13);
+    d !== void 0 && (d.x = 0, d.y = s1(o, u), d.width = n, d.height = 13);
   }
   let h = 0;
   if (t.titleBar.x = 0, t.titleBar.y = h, t.titleBar.width = n, t.titleBar.height = 13, h += 14, e.isOverlayTimingChartEnabled) {
@@ -4903,13 +4903,13 @@ function k1(e, t, i, r) {
     t.rendererDiagnosticsBar.x = 0, t.rendererDiagnosticsBar.y = h, t.rendererDiagnosticsBar.width = n, t.rendererDiagnosticsBar.height = 0, t.rendererDiagnosticsPos.x = 7, t.rendererDiagnosticsPos.y = h + 0;
   const c = e.isOverlayRendererDiagnosticsBarEnabled ? t.rendererDiagnosticsBar.y + t.rendererDiagnosticsBar.height : t.timingTextBar.y + t.timingTextBar.height;
   if (e.isOverlayAudioMetersEnabled) {
-    const u = e.audioMeterHeight > 0 ? e.audioMeterHeight : kr, d = c + 1;
+    const u = e.audioMeterHeight > 0 ? e.audioMeterHeight : Fr, d = c + 1;
     t.audioMeterBar.x = 0, t.audioMeterBar.y = d, t.audioMeterBar.width = n, t.audioMeterBar.height = u;
   } else
     t.audioMeterBar.x = 0, t.audioMeterBar.y = c, t.audioMeterBar.width = n, t.audioMeterBar.height = 0;
-  return t.toggleRect.x = r.x, t.toggleRect.y = r.y, t.toggleRect.width = r.width, t.toggleRect.height = r.height, t.topLeftPos.x = 7, t.topLeftPos.y = 0, t.topRightPos.x = i1(i, n), t.topRightPos.y = 0, t.topMetricsPos.x = 7, t.topMetricsPos.y = t.metricsBar.y + 0, t.topTimingPos.x = 7, t.topTimingPos.y = t.timingTextBar.y + 0, _1(t, e, n), t;
+  return t.toggleRect.x = r.x, t.toggleRect.y = r.y, t.toggleRect.width = r.width, t.toggleRect.height = r.height, t.topLeftPos.x = 7, t.topLeftPos.y = 0, t.topRightPos.x = r1(i, n), t.topRightPos.y = 0, t.topMetricsPos.x = 7, t.topMetricsPos.y = t.metricsBar.y + 0, t.topTimingPos.x = 7, t.topTimingPos.y = t.timingTextBar.y + 0, F1(t, e, n), t;
 }
-function F1(e, t, i, r) {
+function L1(e, t, i, r) {
   return {
     displayWidth: e,
     displayHeight: t,
@@ -4919,11 +4919,11 @@ function F1(e, t, i, r) {
     timingChartHeight: 22,
     isOverlayRendererDiagnosticsBarEnabled: !1,
     isOverlayAudioMetersEnabled: !1,
-    audioMeterHeight: kr,
+    audioMeterHeight: Fr,
     isOverlayPaletteEnabled: !1
   };
 }
-var L1 = "blit386-canvas", Ia = "canvas-container", pr = "data-bt-error", gr = /* @__PURE__ */ new WeakMap(), Wn = /* @__PURE__ */ new Set(), Ur = Ia;
+var U1 = "blit386-canvas", Ia = "canvas-container", pr = "data-bt-error", gr = /* @__PURE__ */ new WeakMap(), Wn = /* @__PURE__ */ new Set(), Ur = Ia;
 function qn(e, t) {
   const i = t.split(`
 `);
@@ -4940,13 +4940,13 @@ function Oa(e, t) {
 ${i}`;
   Wn.has(r) || (Wn.add(r), console.error(`[BT] ${e}: ${i}`));
 }
-function U1(e) {
+function N1(e) {
   Ur = e;
 }
-function N1() {
+function G1() {
   return Ur;
 }
-function G1() {
+function z1() {
   const e = document.getElementById(Ur);
   e && (e.querySelector(`:scope > [${pr}]`)?.remove(), gr.delete(e));
 }
@@ -4986,7 +4986,7 @@ ${n}`;
   }
   o.appendChild(l), o.appendChild(h), r.querySelector(`:scope > [${pr}]`)?.remove(), r.prepend(o);
 }
-function z1(e = L1) {
+function V1(e = U1) {
   const t = document.getElementById(e);
   let i = null;
   return t ? t instanceof HTMLCanvasElement ? i = t : console.error(`[BT] Element with id '${e}' is not a canvas element`) : console.error(`[BT] Canvas element with id '${e}' not found`), i;
@@ -4995,19 +4995,19 @@ var ii = {
   x: 960,
   y: 720
 };
-function V1(e) {
+function $1(e) {
   const t = e.parentElement;
   return t?.id === "canvas-container" ? t : e;
 }
-function $1(e, t) {
-  const i = t.drawingBufferSize ?? t.displaySize, r = V1(e);
+function H1(e, t) {
+  const i = t.drawingBufferSize ?? t.displaySize, r = $1(e);
   r.style.setProperty("--canvas-aspect-w", String(i.x)), r.style.setProperty("--canvas-aspect-h", String(i.y));
   const n = `${t.maxCanvasSize.x}px`, s = `${t.maxCanvasSize.y}px`;
   r.style.setProperty("--canvas-max-w", n), r.style.setProperty("--canvas-max-h", s), e.style.setProperty("max-width", n, "important"), e.style.setProperty("max-height", s, "important"), e.style.width = "", e.style.height = "", e.removeAttribute(_a);
 }
-var _a = "data-display-mode", H1 = "responsive";
+var _a = "data-display-mode", Y1 = "responsive";
 function Kn(e, t, i) {
-  e.setAttribute(_a, H1), e.style.setProperty("max-width", "none", "important"), e.style.setProperty("max-height", "none", "important"), e.style.setProperty("width", `${t}px`, "important"), e.style.setProperty("height", `${i}px`, "important");
+  e.setAttribute(_a, Y1), e.style.setProperty("max-width", "none", "important"), e.style.setProperty("max-height", "none", "important"), e.style.setProperty("width", `${t}px`, "important"), e.style.setProperty("height", `${i}px`, "important");
 }
 var zi = ["versus", "single"];
 function di() {
@@ -5034,10 +5034,10 @@ function di() {
     isOverlayAudioMetersEnabled: !1
   };
 }
-function Y1(e) {
+function X1(e) {
   return new y(e.x, e.y);
 }
-var X1 = new y(0, 0), W1 = [
+var W1 = new y(0, 0), q1 = [
   {
     current: "isDetectingDroppedFrames",
     legacy: "detectDroppedFrames"
@@ -5070,7 +5070,7 @@ var X1 = new y(0, 0), W1 = [
     current: "isOverlayRendererDiagnosticsBarEnabled",
     legacy: "overlayRendererDiagnosticsBar"
   }
-], ka = {
+], Fa = {
   displaySize: "vector",
   drawingBufferSize: "vector",
   maxCanvasSize: "vector",
@@ -5106,41 +5106,41 @@ var X1 = new y(0, 0), W1 = [
   isOverlayAudioMetersEnabled: "value",
   overlayAudioMeterHeight: "value",
   overlayAudioMeterStyle: "record"
-}, q1 = Object.keys(ka);
-function K1(e) {
-  return zi.includes(e) ? e : (console.warn(`[BT] ${$o(e, zi)}`), zi[0]);
+}, K1 = Object.keys(Fa);
+function j1(e) {
+  return zi.includes(e) ? e : (console.warn(`[BT] ${Ho(e, zi)}`), zi[0]);
 }
-function j1(e, t) {
+function Q1(e, t) {
   switch (e) {
     case "vector":
-      return Y1(t);
+      return X1(t);
     case "color":
       return t.clone();
     case "record":
       return { ...t };
     case "keyboardLayout":
-      return K1(t);
+      return j1(t);
     default:
       return t;
   }
 }
-function Q1(e) {
+function Z1(e) {
   const t = {};
-  for (const i of q1) {
-    const r = ka[i], n = e[i];
-    n === null && r === "vector" ? t[i] = X1.clone() : n != null && (t[i] = j1(r, n));
+  for (const i of K1) {
+    const r = Fa[i], n = e[i];
+    n === null && r === "vector" ? t[i] = W1.clone() : n != null && (t[i] = Q1(r, n));
   }
   return t;
 }
-function Z1(e) {
+function J1(e) {
   const t = { ...e };
-  for (const i of W1) {
+  for (const i of q1) {
     const r = t[i.current], n = e[i.legacy];
     r === void 0 && n !== void 0 && (t[i.current] = n);
   }
   return t;
 }
-var J1 = [
+var ed = [
   "isOverlayEnabled",
   "isOverlayVisibleAtStart",
   "isOverlayToggleHintVisible",
@@ -5152,16 +5152,16 @@ function jn(e) {
   return {
     displaySize: e.displaySize,
     targetFPS: e.targetFPS,
-    ...Object.fromEntries(J1.map((t) => [t, e[t]]))
+    ...Object.fromEntries(ed.map((t) => [t, e[t]]))
   };
 }
 function Qn(e, t) {
   return e.keyboardLayout === "single" && t.isCapturingKeyboardScroll === void 0 && (e.isCapturingKeyboardScroll = !0), e;
 }
-function Fa(e) {
+function ka(e) {
   const t = di();
   if (e === void 0) return t;
-  const i = Z1(e), r = Q1(i), n = r.responsiveDisplay;
+  const i = J1(e), r = Z1(i), n = r.responsiveDisplay;
   if (n !== void 0) {
     const s = { displaySize: La(n) };
     return Qn({
@@ -5181,7 +5181,7 @@ function La(e) {
 function Ua(e) {
   return e.overlayTimingChartDiagnostics !== void 0 ? e.overlayTimingChartDiagnostics : e.isOverlayTimingChartEnabled === !0 ? "minimal" : !1;
 }
-function ed(e) {
+function td(e) {
   return Ua(e) !== !1 || e.isOverlayRendererDiagnosticsBarEnabled === !0;
 }
 var Ut = new w();
@@ -5197,12 +5197,12 @@ var Nr = [
   "......##...",
   "...........",
   "..........."
-], Vi = Nr[0].length, Ga = Nr.length, Zn = Nr.flatMap((e) => [...e].map((t) => t === "#" ? 1 : 0)), td = new w();
-function id(e) {
+], Vi = Nr[0].length, Ga = Nr.length, Zn = Nr.flatMap((e) => [...e].map((t) => t === "#" ? 1 : 0)), id = new w();
+function rd(e) {
   return e + Math.floor((13 - Ga) / 2);
 }
-function rd(e, t, i, r = !1) {
-  const n = r1(), s = id(t), a = td, o = r ? 0 : 1;
+function nd(e, t, i, r = !1) {
+  const n = n1(), s = rd(t), a = id, o = r ? 0 : 1;
   for (let l = 0; l < Ga; l++) {
     let h = 0;
     for (; h < Vi; ) {
@@ -5221,10 +5221,10 @@ var z = {
   track: new w(),
   thumb: new w()
 };
-function nd(e, t, i, r) {
+function sd(e, t, i, r) {
   return e < i.x || e >= r || t < i.y || t >= i.y + i.height;
 }
-function sd(e, t, i, r, n, s, a, o) {
+function ad(e, t, i, r, n, s, a, o) {
   if (e < 0 || t < 0) return null;
   const l = r + n, h = Math.floor(e / l), c = Math.floor(t / l);
   if (h >= i || c >= s || e - h * l >= r || t - c * l >= r) return null;
@@ -5233,7 +5233,7 @@ function sd(e, t, i, r, n, s, a, o) {
 }
 function Jn(e, t, i, r, n, s = 0, a = 4) {
   const { cols: o, swatchSize: l, gap: h, visibleRows: c } = r;
-  return o <= 0 || l <= 0 || n <= 0 || nd(e, t, i, i.x + i.width - a - 1) ? null : sd(e - (i.x + 7), t - (i.y + 3), o, l, h, c, s, n);
+  return o <= 0 || l <= 0 || n <= 0 || sd(e, t, i, i.x + i.width - a - 1) ? null : ad(e - (i.x + 7), t - (i.y + 3), o, l, h, c, s, n);
 }
 function Gr(e) {
   return Math.max(0, e.rows - e.visibleRows);
@@ -5248,33 +5248,33 @@ function es(e, t, i) {
 function $i(e, t, i, r, n, s) {
   return _r(z.track, z.thumb, i, r, n, s) ? e >= z.track.x && e < z.track.x + z.track.width && t >= z.track.y && t < z.track.y + z.track.height : !1;
 }
-function ad(e, t, i, r) {
+function od(e, t, i, r) {
   const n = Gr(i);
   if (n <= 0) return 0;
   _r(z.track, z.thumb, t, i, 0, r);
   const s = z.track.y, a = z.track.height, o = Ba(a, i), l = Math.max(1, a - o), h = (e - s - Math.floor(o / 2)) / l;
   return Kt(Math.round(h * n), i);
 }
-var od = 1, ld = 7, hd = 4;
-function cd(e, t, i, r, n) {
-  const s = i.length * 6 + ld, a = 13;
-  let o = t.x + Math.floor(t.width / 2) - Math.floor(s / 2), l = t.y - a - od;
-  return o < 0 && (o = 0), o + s > r && (o = Math.max(0, r - s)), l < 0 && (l = 0), l + a > n && (l = Math.max(0, n - a)), e.body.set(o, l, s, a), e.textPos.set(o + hd, l), e;
+var ld = 1, hd = 7, cd = 4;
+function ud(e, t, i, r, n) {
+  const s = i.length * 6 + hd, a = 13;
+  let o = t.x + Math.floor(t.width / 2) - Math.floor(s / 2), l = t.y - a - ld;
+  return o < 0 && (o = 0), o + s > r && (o = Math.max(0, r - s)), l < 0 && (l = 0), l + a > n && (l = Math.max(0, n - a)), e.body.set(o, l, s, a), e.textPos.set(o + cd, l), e;
 }
-function ud(e, t, i, r) {
+function dd(e, t, i, r) {
   e.drawBarFillOnTop(t.body, i), Na(e, t.body, r);
 }
-function dd(e, t, i, r, n) {
+function fd(e, t, i, r, n) {
   if (r.length === 0) return;
   const s = mt(n);
   e.drawLabelOnTop(t, i.textPos, r, s);
 }
-async function fd(e) {
+async function pd(e) {
   const t = globalThis.navigator?.clipboard;
   if (!t?.writeText) throw new Error("Clipboard API unavailable");
   await t.writeText(String(e));
 }
-var pd = 8, gd = 4, md = 0.75, yd = class {
+var gd = 8, md = 4, yd = 0.75, vd = class {
   #e;
   #r = {
     body: new w(),
@@ -5355,7 +5355,7 @@ var pd = 8, gd = 4, md = 0.75, yd = class {
       if (o !== null)
         return (async () => {
           try {
-            await fd(o), this.#T("copied", o);
+            await pd(o), this.#T("copied", o);
           } catch {
             this.#T("failed", o);
           }
@@ -5365,11 +5365,11 @@ var pd = 8, gd = 4, md = 0.75, yd = class {
   }
   drawTooltipChrome(e, t, i, r, n, s, a) {
     const o = this.#g(t, i, r, n);
-    o !== null && ud(e, o, s, a);
+    o !== null && dd(e, o, s, a);
   }
   drawTooltipLabel(e, t, i, r, n, s, a) {
     const o = this.#g(i, r, n, s);
-    o !== null && dd(e, t, o, this.#a, a);
+    o !== null && fd(e, t, o, this.#a, a);
   }
   #v(e, t, i) {
     const r = e.getScrollDelta();
@@ -5378,7 +5378,7 @@ var pd = 8, gd = 4, md = 0.75, yd = class {
       if (!e.isActive(n)) continue;
       const s = e.getPos(n);
       if (!es(s.x, s.y, t.paletteBand)) continue;
-      const a = Math.max(1, Math.trunc(Math.abs(r) / pd)), o = this.#i + (r > 0 ? a : -a);
+      const a = Math.max(1, Math.trunc(Math.abs(r) / gd)), o = this.#i + (r > 0 ? a : -a);
       return this.#i = Kt(o, i), e.consumeScrollDelta(), !0;
     }
     return !1;
@@ -5393,9 +5393,9 @@ var pd = 8, gd = 4, md = 0.75, yd = class {
       const s = e.getPos(n), a = es(s.x, s.y, t.paletteBand);
       if (!(!a && this.#h !== n)) {
         if ($i(s.x, s.y, t.paletteBand, i, this.#i, this.#u) && (r = !0), this.#h === n) {
-          if ($i(s.x, s.y, t.paletteBand, i, this.#i, this.#u)) this.#i = ad(s.y, t.paletteBand, i, this.#u);
+          if ($i(s.x, s.y, t.paletteBand, i, this.#i, this.#u)) this.#i = od(s.y, t.paletteBand, i, this.#u);
           else {
-            const o = s.y - this.#m, l = Math.trunc(o / gd);
+            const o = s.y - this.#m, l = Math.trunc(o / md);
             this.#i = Kt(this.#p - l, i);
           }
           continue;
@@ -5409,16 +5409,16 @@ var pd = 8, gd = 4, md = 0.75, yd = class {
     const n = this.#P();
     if (n.length === 0) return null;
     const s = this.#l === "idle" ? this.#t : this.#s;
-    return s === null || s < 0 ? null : (Ra(this.#n, s, e.paletteBand, t, this.#i), cd(this.#r, this.#n, n, i, r));
+    return s === null || s < 0 ? null : (Ra(this.#n, s, e.paletteBand, t, this.#i), ud(this.#r, this.#n, n, i, r));
   }
   #T(e, t) {
-    this.#l = e, this.#s = t, this.#o = Math.ceil(md * this.#e);
+    this.#l = e, this.#s = t, this.#o = Math.ceil(yd * this.#e);
   }
   #P() {
     return this.#t === this.#d && this.#l === this.#f && this.#s === this.#c ? this.#a : (this.#d = this.#t, this.#f = this.#l, this.#c = this.#s, this.#l === "copied" ? this.#a = `Copied ${this.#s}` : this.#l === "failed" ? this.#a = "Copy failed" : this.#t !== null ? this.#a = String(this.#t) : this.#a = "", this.#a);
   }
 };
-var jt = 0.12, zr = 1e3, vd = class {
+var jt = 0.12, zr = 1e3, wd = class {
   #e = null;
   #r = null;
   #n;
@@ -5443,7 +5443,7 @@ var jt = 0.12, zr = 1e3, vd = class {
     const r = 1 / i;
     this.#r += (r - this.#r) * jt;
   }
-}, wd = class {
+}, xd = class {
   #e = !1;
   #r = 0;
   #n = 0;
@@ -5491,8 +5491,8 @@ var jt = 0.12, zr = 1e3, vd = class {
     return `${ce(String(e), 5)}v ov ${ce(String(t), 3)}`;
   }
 };
-function xd(e, t) {
-  const { barIndex: i, textIndex: r, gapIndex: n } = Fr(e), s = t ?? {}, a = s.warningPaletteIndex ?? 3;
+function Sd(e, t) {
+  const { barIndex: i, textIndex: r, gapIndex: n } = kr(e), s = t ?? {}, a = s.warningPaletteIndex ?? 3;
   return {
     updateBarIndex: s.updateBarPaletteIndex ?? i,
     renderBarIndex: s.renderBarPaletteIndex ?? r,
@@ -5503,13 +5503,13 @@ function xd(e, t) {
     overflowBarIndex: s.overflowPaletteIndex ?? a
   };
 }
-var ri = Lr, Sd = Lr;
-function bd(e, t, i = 16) {
+var ri = Lr, bd = Lr;
+function Td(e, t, i = 16) {
   if (t.height <= 0 || e <= 0 || i <= 0) return null;
   const r = fi(t), n = ri(e, t.height, i);
   return n <= 0 ? null : Math.max(t.y, r - n + 1);
 }
-function Td(e, t, i = 16) {
+function Ed(e, t, i = 16) {
   if (t.height <= 0 || e <= 0 || i <= 0) return null;
   const r = fi(t), n = ri(e, t.height, i);
   if (n <= 0) return null;
@@ -5519,39 +5519,39 @@ function Td(e, t, i = 16) {
 function fi(e) {
   return e.y + e.height - 1;
 }
-function Ed(e, t) {
+function Pd(e, t) {
   return e > t.y && e < t.y + t.height && e !== fi(t);
 }
-function Pd(e) {
+function Cd(e) {
   return zr / Math.max(1, e);
 }
-function Cd(e, t) {
+function Rd(e, t) {
   const i = Xn.length;
   for (let r = 0; r < i; r++) t[r] = Xn[r] ?? 0;
-  return t[i] = Pd(e), i + 1;
+  return t[i] = Cd(e), i + 1;
 }
-function Rd(e) {
+function Bd(e) {
   return e >= 2 ? 2 : e >= 1 ? 1 : 0;
 }
-function Bd(e, t) {
+function Ad(e, t) {
   if (!Number.isFinite(e) || e <= 0 || !Number.isFinite(t) || t <= 0) return 0;
   const i = zr / t;
   if (i <= 0) return 0;
   const r = e / i;
   return r >= 1.5 ? 2 : r >= 1.1 ? 1 : 0;
 }
-function Ad(e, t, i) {
-  const r = Bd(e, t), n = Rd(i);
+function Id(e, t, i) {
+  const r = Ad(e, t), n = Bd(i);
   return Math.max(r, n);
 }
-var Id = "Start", Md = 1e5;
-function Od() {
+var Md = "Start", Od = 1e5;
+function Dd() {
   return {
     groups: [],
     groupCount: 0
   };
 }
-function Dd(e, t, i) {
+function _d(e, t, i) {
   for (; e.groups.length <= t; ) e.groups.push({
     sampleIndex: 0,
     tags: []
@@ -5559,7 +5559,7 @@ function Dd(e, t, i) {
   const r = e.groups[t];
   return r.sampleIndex = i, r.tags.length = 0, r;
 }
-function _d(e) {
+function Fd(e) {
   return e === void 0 || e.length === 0 ? "Untitled" : e;
 }
 function Vr(e, t, i) {
@@ -5575,29 +5575,29 @@ function kd(e, t, i, r) {
   const n = Vr(i, r, t);
   return n === null ? null : e + n + 3;
 }
-function Fd(e, t, i, r) {
+function Ld(e, t, i, r) {
   const n = Vr(i, r, t);
   return n === null ? null : e + n;
 }
 function Va(e) {
   return e - 1;
 }
-function Ld(e, t) {
+function Ud(e, t) {
   return Va(e) + 9 + 9 * t;
 }
-function Ud(e, t, i, r) {
+function Nd(e, t, i, r) {
   if (e.length === 0)
     return r.groupCount = 0, r;
   let n = 0, s;
   for (const a of e)
-    za(t, a.sampleIndex, i) || ((s === void 0 || s.sampleIndex !== a.sampleIndex) && (s = Dd(r, n, a.sampleIndex), n++), s.tags.push(a));
+    za(t, a.sampleIndex, i) || ((s === void 0 || s.sampleIndex !== a.sampleIndex) && (s = _d(r, n, a.sampleIndex), n++), s.tags.push(a));
   return r.groupCount = n, r;
 }
-function Nd(e, t) {
+function Gd(e, t) {
   const i = e - t;
-  return String(Math.min(i, Md));
+  return String(Math.min(i, Od));
 }
-function Gd(e, t, i) {
+function zd(e, t, i) {
   let r = 0;
   for (let n = 0; n < e.length; n++) {
     const s = e[n];
@@ -5605,7 +5605,7 @@ function Gd(e, t, i) {
   }
   e.length = r;
 }
-var zd = class {
+var Vd = class {
   #e;
   #r;
   #n;
@@ -5625,7 +5625,7 @@ var zd = class {
   #w = 0;
   #v = 0;
   #y = new y(0, 0);
-  #g = Od();
+  #g = Dd();
   constructor(e = !1, t = 60, i = !1) {
     this.#e = e, this.#r = t, this.#n = e ? i : !1;
   }
@@ -5634,7 +5634,7 @@ var zd = class {
   }
   assignTag(e, t) {
     this.#t <= 0 || this.#p.push({
-      label: _d(e),
+      label: Fd(e),
       tick: t,
       sampleIndex: this.#v
     });
@@ -5644,7 +5644,7 @@ var zd = class {
       this.#t = 0, this.#l = 0, this.#s = 0, this.#p.length = 0, this.#v = 0;
       return;
     }
-    e !== this.#t && (this.#t = e, this.#l = 0, this.#s = 0, this.#v = 0, this.#o = new Float32Array(e), this.#a = new Float32Array(e), this.#d = new Uint8Array(e), this.#f = new Uint8Array(e), this.#c = new Uint32Array(e), this.#i = new Uint32Array(e), this.#w = t, this.#p.length = 0, this.assignTag(Id, t));
+    e !== this.#t && (this.#t = e, this.#l = 0, this.#s = 0, this.#v = 0, this.#o = new Float32Array(e), this.#a = new Float32Array(e), this.#d = new Uint8Array(e), this.#f = new Uint8Array(e), this.#c = new Uint32Array(e), this.#i = new Uint32Array(e), this.#w = t, this.#p.length = 0, this.assignTag(Md, t));
   }
   clear(e) {
     const t = this.#t;
@@ -5653,10 +5653,10 @@ var zd = class {
   sample(e) {
     if (!this.#e || this.#t <= 0) return;
     const t = this.#l;
-    this.#o[t] = Math.max(0, e.updateMs), this.#a[t] = Math.max(0, e.renderMs), this.#d[t] = Ad(e.frameMs, this.#r, e.droppedFrames), this.#n !== !1 && (this.#f[t] = e.primitiveOverflowCount + e.spriteOverflowCount > 0 ? 1 : 0, this.#n === "rich" && (this.#c[t] = Math.max(0, Math.floor(e.primitiveSubmittedVertices)), this.#i[t] = Math.max(0, Math.floor(e.spriteSubmittedVertices)))), this.#l = (this.#l + 1) % this.#t, this.#s = Math.min(this.#s + 1, this.#t), this.#v++, Gd(this.#p, this.#v, this.#t);
+    this.#o[t] = Math.max(0, e.updateMs), this.#a[t] = Math.max(0, e.renderMs), this.#d[t] = Id(e.frameMs, this.#r, e.droppedFrames), this.#n !== !1 && (this.#f[t] = e.primitiveOverflowCount + e.spriteOverflowCount > 0 ? 1 : 0, this.#n === "rich" && (this.#c[t] = Math.max(0, Math.floor(e.primitiveSubmittedVertices)), this.#i[t] = Math.max(0, Math.floor(e.spriteSubmittedVertices)))), this.#l = (this.#l + 1) % this.#t, this.#s = Math.min(this.#s + 1, this.#t), this.#v++, zd(this.#p, this.#v, this.#t);
   }
   draw(e, t, i, r, n) {
-    !this.#e || t.width <= 0 || t.height <= 0 || (this.reset(t.width, n), this.#E(e, t, i), Ud(this.#p, this.#v, this.#t, this.#g), this.#P(e, t, i, this.#g), this.#s > 0 && this.#T(e, t, i), this.#R(e, t, i, r, this.#g));
+    !this.#e || t.width <= 0 || t.height <= 0 || (this.reset(t.width, n), this.#E(e, t, i), Nd(this.#p, this.#v, this.#t, this.#g), this.#P(e, t, i, this.#g), this.#s > 0 && this.#T(e, t, i), this.#R(e, t, i, r, this.#g));
   }
   #T(e, t, i) {
     const r = fi(t);
@@ -5673,14 +5673,14 @@ var zd = class {
         this.#S(e, c, o, t, u), this.#S(e, c, a, t, u), d <= 0 && p <= 0 && this.#x(e, c, r, u);
       }
       if (h && this.#x(e, c, r, i.overflowBarIndex), this.#n === "rich") {
-        const d = this.#c[s], p = this.#i[s], g = Math.max(1, Math.floor(t.height * B1));
+        const d = this.#c[s], p = this.#i[s], g = Math.max(1, Math.floor(t.height * A1));
         this.#C(e, c, d, t, g, i.updateBarIndex), this.#C(e, c, p, t, g, i.renderBarIndex);
       }
     }
   }
   #P(e, t, i, r) {
     for (let n = 0; n < r.groupCount; n++) {
-      const s = Fd(t.x, t.width, r.groups[n].sampleIndex, this.#v);
+      const s = Ld(t.x, t.width, r.groups[n].sampleIndex, this.#v);
       s !== null && (this.#h.set(s, t.y, 1, t.height), e.drawBarFill(this.#h, i.gridBarIndex));
     }
   }
@@ -5690,19 +5690,19 @@ var zd = class {
       const o = n.groups[a], l = kd(t.x, t.width, o.sampleIndex, this.#v);
       if (l === null) continue;
       const h = o.tags[0];
-      h !== void 0 && (this.#y.x = l, this.#y.y = Va(t.y), e.drawLabelOnTop(r, this.#y, Nd(h.tick, this.#w), s));
+      h !== void 0 && (this.#y.x = l, this.#y.y = Va(t.y), e.drawLabelOnTop(r, this.#y, Gd(h.tick, this.#w), s));
       for (let c = 0; c < o.tags.length; c++) {
         const u = o.tags[c];
-        u !== void 0 && (this.#y.x = l, this.#y.y = Ld(t.y, c), e.drawLabelOnTop(r, this.#y, u.label, s));
+        u !== void 0 && (this.#y.x = l, this.#y.y = Ud(t.y, c), e.drawLabelOnTop(r, this.#y, u.label, s));
       }
     }
   }
   #E(e, t, i) {
-    const r = Cd(this.#r, this.#m);
+    const r = Rd(this.#r, this.#m);
     let n = -1;
     for (let s = 0; s < r; s++) {
-      const a = this.#m[s], o = bd(a, t, 16);
-      o === null || !Ed(o, t) || o === n || (n = o, this.#h.set(t.x, o, t.width, 1), e.drawBarFill(this.#h, i.gridBarIndex));
+      const a = this.#m[s], o = Td(a, t, 16);
+      o === null || !Pd(o, t) || o === n || (n = o, this.#h.set(t.x, o, t.width, 1), e.drawBarFill(this.#h, i.gridBarIndex));
     }
   }
   #b(e, t) {
@@ -5712,16 +5712,16 @@ var zd = class {
     this.#u.set(t, i, 1, 1), e.drawBarFill(this.#u, r);
   }
   #S(e, t, i, r, n) {
-    const s = Td(i, r, 16);
+    const s = Ed(i, r, 16);
     s !== null && (this.#u.set(t, s, 1, 1), e.drawBarFill(this.#u, n));
   }
   #C(e, t, i, r, n, s) {
-    const a = Sd(i, n, R1);
+    const a = bd(i, n, B1);
     if (a <= 0) return;
     const o = r.y + r.height - a;
     this.#u.set(t, o, 1, 1), e.drawBarFill(this.#u, s);
   }
-}, Vd = /* @__PURE__ */ new Uint8Array(0), $d = Object.freeze({
+}, $d = /* @__PURE__ */ new Uint8Array(0), Hd = Object.freeze({
   frameMs: 0,
   updateMs: 0,
   renderMs: 0,
@@ -5732,7 +5732,7 @@ var zd = class {
   spriteOverflowCount: 0,
   primitiveSubmittedVertices: 0,
   spriteSubmittedVertices: 0
-}), Hd = Object.freeze({
+}), Yd = Object.freeze({
   levels: Object.freeze({
     main: 0,
     music: 0,
@@ -5744,22 +5744,22 @@ var zd = class {
   voiceDropCount: 0,
   preUnlockDropCount: 0
 });
-function Yd(e, t, i, r) {
-  const n = new zd(t, i, t ? r : !1);
+function Xd(e, t, i, r) {
+  const n = new Vd(t, i, t ? r : !1);
   return t && n.reset(e.displayWidth, 0), n;
 }
-var Xd = class {
+var Wd = class {
   #e;
   #r;
   #n;
   #t;
   #l;
   #s;
-  #o = new wd();
+  #o = new xd();
   #a;
   #d;
   #f;
-  #c = new P1();
+  #c = new C1();
   #i;
   #u;
   #h;
@@ -5771,7 +5771,7 @@ var Xd = class {
   #g;
   #T;
   #P;
-  #R = A1();
+  #R = I1();
   #E = {
     barIndex: 1,
     textIndex: 2
@@ -5787,14 +5787,14 @@ var Xd = class {
   #O = "";
   #D = "";
   #_ = "";
-  #k = "";
-  #F = -1;
+  #F = "";
+  #k = -1;
   #L = "";
   constructor(e, t, i, r) {
     const n = r.targetFPS, s = r.overlayStyle;
-    this.#e = e, this.#n = i, this.#r = t, this.#l = n, this.#s = new vd(n);
-    const a = Fr(s);
-    this.#b = a.barIndex, this.#x = a.textIndex, this.#S = a.gapIndex, this.#t = `${i}|${e.displayWidth}x${e.displayHeight}`, this.#m = xd(s, r.overlayTimingChartStyle), this.#u = r.overlayTimingChartHeight ?? 22, this.#i = Yd(e, r.isOverlayTimingChartEnabled === !0, n, Ua(r)), this.#h = r.isOverlayRendererDiagnosticsBarEnabled === !0, this.#v = x1(s, r.overlayAudioMeterStyle), this.#w = r.overlayAudioMeterHeight ?? kr, this.#p = new T1(r.isOverlayAudioMetersEnabled === !0), this.#y = new y1(r.isOverlayPaletteEnabled === !0), this.#g = new yd(n), this.#T = r.overlayPaletteColumns, this.#P = r.overlayPaletteRowsVisible, this.#a = new C1(r.isOverlayVisibleAtStart === !0, r.isOverlayToggleEnabled !== !1), this.#d = r.isOverlayToggleHintVisible !== !1, this.#f = r.isOverlayToggleHitDebugVisible === !0;
+    this.#e = e, this.#n = i, this.#r = t, this.#l = n, this.#s = new wd(n);
+    const a = kr(s);
+    this.#b = a.barIndex, this.#x = a.textIndex, this.#S = a.gapIndex, this.#t = `${i}|${e.displayWidth}x${e.displayHeight}`, this.#m = Sd(s, r.overlayTimingChartStyle), this.#u = r.overlayTimingChartHeight ?? 22, this.#i = Xd(e, r.isOverlayTimingChartEnabled === !0, n, Ua(r)), this.#h = r.isOverlayRendererDiagnosticsBarEnabled === !0, this.#v = S1(s, r.overlayAudioMeterStyle), this.#w = r.overlayAudioMeterHeight ?? Fr, this.#p = new E1(r.isOverlayAudioMetersEnabled === !0), this.#y = new v1(r.isOverlayPaletteEnabled === !0), this.#g = new vd(n), this.#T = r.overlayPaletteColumns, this.#P = r.overlayPaletteRowsVisible, this.#a = new R1(r.isOverlayVisibleAtStart === !0, r.isOverlayToggleEnabled !== !1), this.#d = r.isOverlayToggleHintVisible !== !1, this.#f = r.isOverlayToggleHitDebugVisible === !0;
   }
   get isBodyVisible() {
     return this.#a.isBodyVisible;
@@ -5816,9 +5816,9 @@ var Xd = class {
     }
     e?.setIsScrollCaptureForced(a), this.#a.handleInput(e, t, this.#e.toggleRect, s);
   }
-  updateAndRender(e, t, i, r, n, s, a, o, l = Vd, h, c = !1) {
-    this.#c.resetDrawnRows(), c ? (this.#s.reset(), this.#o.reset(), this.#o.sample($d), this.#i.clear(n)) : (this.#G(a), this.#s.sample()), this.#z(c && h ? {
-      ...Hd,
+  updateAndRender(e, t, i, r, n, s, a, o, l = $d, h, c = !1) {
+    this.#c.resetDrawnRows(), c ? (this.#s.reset(), this.#o.reset(), this.#o.sample(Hd), this.#i.clear(n)) : (this.#G(a), this.#s.sample()), this.#z(c && h ? {
+      ...Yd,
       totalVoices: h.totalVoices
     } : h);
     const u = this.#a.isBodyVisible;
@@ -5843,9 +5843,9 @@ var Xd = class {
     e && this.#p.sample(e);
   }
   #V(e, t) {
-    const i = this.#y.isEnabled, r = t?.size ?? 256, n = i ? h1(this.#e.displayWidth, void 0, r, void 0, this.#T, this.#P) : void 0;
+    const i = this.#y.isEnabled, r = t?.size ?? 256, n = i ? c1(this.#e.displayWidth, void 0, r, void 0, this.#T, this.#P) : void 0;
     return {
-      ...F1(this.#e.displayWidth, this.#e.displayHeight, this.#e.lineHeight, e),
+      ...L1(this.#e.displayWidth, this.#e.displayHeight, this.#e.lineHeight, e),
       isOverlayPaletteEnabled: i,
       isOverlayTimingChartEnabled: this.#i.isEnabled,
       timingChartHeight: this.#u,
@@ -5885,15 +5885,15 @@ var Xd = class {
       this.#O = `Present ${a} FPS|Target ${this.#l} FPS|Draw Calls ${t}`;
     }
     const i = this.#o.frameMs.toFixed(1), r = this.#o.updateMs.toFixed(1), n = this.#o.renderMs.toFixed(1), s = this.#o.updateSteps;
-    if (i !== this.#D || r !== this.#_ || n !== this.#k || s !== this.#F) {
-      this.#D = i, this.#_ = r, this.#k = n, this.#F = s;
+    if (i !== this.#D || r !== this.#_ || n !== this.#F || s !== this.#k) {
+      this.#D = i, this.#_ = r, this.#F = n, this.#k = s;
       const a = ce(i, 4), o = ce(r, 4), l = ce(n, 4), h = ce(s > 1 ? `x${s}` : "", 2);
       this.#L = `Frame ${a}ms|update() ${o}ms${h}|render() ${l}ms`;
     }
   }
   #X(e, t, i, r, n, s, a, o, l, h) {
     this.#E.barIndex = this.#b, this.#E.textIndex = this.#x;
-    const c = r.paletteGrid ?? s1;
+    const c = r.paletteGrid ?? a1;
     if (n) {
       this.#Y();
       const u = this.#h ? this.#o.formatRendererDiagnosticsLabel() : "";
@@ -5904,30 +5904,30 @@ var Xd = class {
     this.#W(e, i, n), n && (this.#g.drawTooltipChrome(e, i, c, this.#e.displayWidth, this.#e.displayHeight, this.#b, this.#x), this.#g.drawTooltipLabel(e, t, i, c, this.#e.displayWidth, this.#e.displayHeight, this.#x));
   }
   #W(e, t, i) {
-    (i || this.#d) && rd(e, t.hintBar.y, this.#x, i), this.#f && Na(e, this.#e.toggleRect, this.#x);
+    (i || this.#d) && nd(e, t.hintBar.y, this.#x, i), this.#f && Na(e, this.#e.toggleRect, this.#x);
   }
-}, Wd = [
+}, qd = [
   "overlayTimingChartHeight",
   "overlayAudioMeterHeight",
   "overlayPaletteColumns"
-], qd = [
+], Kd = [
   "overlayStyle",
   "overlayTimingChartStyle",
   "overlayAudioMeterStyle"
 ];
-function Kd(e) {
+function jd(e) {
   if (e.isOverlayEnabled === !1) return null;
-  for (const t of Wd) {
+  for (const t of qd) {
     const i = e[t];
     if (i != null && !(Number.isInteger(i) && i >= 1)) return dn(t, i, "a whole number of at least 1");
   }
-  for (const t of qd) {
+  for (const t of Kd) {
     const i = e[t];
     for (const [r, n] of Object.entries(i ?? {})) if (n != null && !(Number.isInteger(n) && n >= 0 && n < 256)) return dn(`${t}.${r}`, n, "a palette index from 0 to 255");
   }
   return null;
 }
-var jd = class {
+var Qd = class {
   engine;
   pendingOverlayTogglePress = !1;
   constructor(e) {
@@ -5969,7 +5969,7 @@ var jd = class {
   }
   getDemoOverlayRows = () => this.engine.demo?.overlayRows?.();
   beginRenderFrame() {
-    this.engine.isDevGuardActive = Ve(), this.engine.overlay && this.engine.overlay.handleFrameInput(this.engine.pointer, this.pendingOverlayTogglePress, this.engine.loop?.getTicks() ?? 0, this.getDemoOverlayRows, this.engine.palette), this.pendingOverlayTogglePress = !1, this.engine.draw.isTrackingFramePaletteUsage() && lc(this.engine.draw.framePaletteUsageMask);
+    this.engine.isDevGuardActive = Ve(), this.engine.overlay && this.engine.overlay.handleFrameInput(this.engine.pointer, this.pendingOverlayTogglePress, this.engine.loop?.getTicks() ?? 0, this.getDemoOverlayRows, this.engine.palette), this.pendingOverlayTogglePress = !1, this.engine.draw.isTrackingFramePaletteUsage() && hc(this.engine.draw.framePaletteUsageMask);
   }
 }, mr = [
   0,
@@ -8279,27 +8279,27 @@ var $a = [
   57347,
   57348,
   57349
-], ni = 95 + $a.length, Ne = 16, Qd = Math.ceil(ni / Ne), $r = Ne * 6, Ha = Qd * 14;
-function Zd(e, t, i, r) {
+], ni = 95 + $a.length, Ne = 16, Zd = Math.ceil(ni / Ne), $r = Ne * 6, Ha = Zd * 14;
+function Jd(e, t, i, r) {
   for (let s = 0; s < 84; s++) {
     const a = Math.floor(s / 6), o = s % 6, l = mr[e + a];
     r[(i + a) * $r + (t + o)] = l >> 7 - o & 1;
   }
 }
-function Jd() {
+function ef() {
   const e = ni * 14;
   if (mr.length < e) throw new Error(`[SystemFont] SYSTEM_FONT_BITMAPS has ${mr.length} entries, expected at least ${e}.`);
   const t = new Uint8Array($r * Ha);
   for (let i = 0; i < ni; i++) {
     const r = i % Ne, n = Math.floor(i / Ne);
-    Zd(i * 14, r * 6, n * 14, t);
+    Jd(i * 14, r * 6, n * 14, t);
   }
   return t;
 }
-function ef(e) {
+function tf(e) {
   return e < 95 ? 32 + e : $a[e - 95];
 }
-function tf() {
+function rf() {
   return new Map(Array.from({ length: ni }, (e, t) => {
     const i = t % Ne, r = Math.floor(t / Ne), n = {
       rect: new w(i * 6, r * 14, 6, 14),
@@ -8307,14 +8307,14 @@ function tf() {
       offsetY: 0,
       advance: 6
     };
-    return [String.fromCharCode(ef(t)), n];
+    return [String.fromCharCode(tf(t)), n];
   }));
 }
-function rf() {
-  const e = Jd(), t = li.fromIndexedPixels($r, Ha, e), i = tf();
-  return co.createFromGlyphs(t, i, "System", 14, 14, 14);
+function nf() {
+  const e = ef(), t = li.fromIndexedPixels($r, Ha, e), i = rf();
+  return uo.createFromGlyphs(t, i, "System", 14, 14, 14);
 }
-var nf = class K {
+var sf = class K {
   static MAX_STEPS = 8;
   static DROP_THRESHOLD_MULTIPLIER = 1.5;
   static BASELINE_WINDOW = 60;
@@ -8487,22 +8487,22 @@ var nf = class K {
       } catch {
       }
   }
-}, sf = "seed", af = /^-?\d+$/u;
-function of(e) {
+}, af = "seed", of = /^-?\d+$/u;
+function lf(e) {
   if (e === null) return null;
-  const t = e.trim(), i = af.test(t) ? Number(t) : NaN;
+  const t = e.trim(), i = of.test(t) ? Number(t) : NaN;
   return Number.isSafeInteger(i) ? i : (console.warn(`[BT] Ignoring ?seed=${e}: it must be a whole number.`), null);
 }
-function lf() {
+function hf() {
   const e = typeof globalThis.location?.search == "string" ? globalThis.location.search : "";
   if (!e) return null;
   try {
-    return of(new URLSearchParams(e).get(sf));
+    return lf(new URLSearchParams(e).get(af));
   } catch (t) {
     return console.warn("[BT] Failed to parse ?seed URL parameter:", t), null;
   }
 }
-var hf = class Xa {
+var cf = class Xa {
   sentinel = null;
   isRequesting = !1;
   attached = !1;
@@ -8547,7 +8547,20 @@ var hf = class Xa {
       }
     }
   }
-};
+}, uf = "nooverlay";
+function df(e) {
+  return e.configureFlag ?? !e.urlForceOff;
+}
+function ff() {
+  const e = typeof globalThis.location?.search == "string" ? globalThis.location.search : "";
+  return e !== "" && new URLSearchParams(e).has(uf);
+}
+function Wa(e, t) {
+  e.isOverlayEnabled = df({
+    configureFlag: t?.isOverlayEnabled ?? t?.overlayEnabled,
+    urlForceOff: ff()
+  });
+}
 function Hr(e, t, i, r, n, s, a, o, l) {
   if (Math.abs(i - e) >= Math.abs(r - t)) return ts(e, t, i, r, n, a, s, o, l);
   if (!ts(t, e, r, i, s, o, n, a, l)) return !1;
@@ -8564,7 +8577,7 @@ function ts(e, t, i, r, n, s, a, o, l) {
     x > 0 && (m = Math.max(m, Hi(2 * h, x, 2 * c - h, 2 * c))), Number.isFinite(b) && (v = Math.min(v, Hi(2 * h, b + 1, -h, 2 * c)));
   if (m > v) return !1;
   const E = c === 0 ? 0 : Hi(2 * c, m, h - 1, 2 * h);
-  return l.x = e + u * m, l.y = t + d * E, l.err = cf(h, c, m, E), l.steps = v - m + 1, !0;
+  return l.x = e + u * m, l.y = t + d * E, l.err = pf(h, c, m, E), l.steps = v - m + 1, !0;
 }
 function Hi(e, t, i, r) {
   const n = e * t + i;
@@ -8572,15 +8585,15 @@ function Hi(e, t, i, r) {
   const s = BigInt(e) * BigInt(t) + BigInt(i), a = BigInt(r), o = s / a;
   return Number(s < 0n && s % a !== 0n ? o - 1n : o);
 }
-function cf(e, t, i, r) {
+function pf(e, t, i, r) {
   const n = e - t - i * t + r * e;
   return Math.abs(n) <= Number.MAX_SAFE_INTEGER && Math.max(i * t, r * e) <= Number.MAX_SAFE_INTEGER ? n : Number(BigInt(e) - BigInt(t) - BigInt(i) * BigInt(t) + BigInt(r) * BigInt(e));
 }
-var Yi = 0, is = 1, Xi = 2, uf = [
+var Yi = 0, is = 1, Xi = 2, gf = [
   "captureFrame",
   "captureFrameAtDisplaySize",
   "captureFrameForShortcut"
-], Wa = "Can't save this frame - the renderer hasn't finished initializing yet.", df = class {
+], qa = "Can't save this frame - the renderer hasn't finished initializing yet.", mf = class {
   slots = [
     null,
     null,
@@ -8599,7 +8612,7 @@ var Yi = 0, is = 1, Xi = 2, uf = [
     for (let t = Yi; t <= Xi; t++) this.take(t)?.reject(new Error(e));
   }
   rejectUninitialized() {
-    this.rejectAll(Wa);
+    this.rejectAll(qa);
   }
   settle(e, t) {
     const i = this.take(Yi);
@@ -8611,7 +8624,7 @@ var Yi = 0, is = 1, Xi = 2, uf = [
     }
   }
   request(e) {
-    const t = uf[e];
+    const t = gf[e];
     return this.take(e)?.reject(/* @__PURE__ */ new Error(`A capture is already in progress. Wait for the first ${t}() to finish before requesting another.`)), new Promise((i, r) => {
       this.slots[e] = {
         resolve: i,
@@ -8625,7 +8638,7 @@ var Yi = 0, is = 1, Xi = 2, uf = [
   }
 };
 function rs(e) {
-  if (!e) return Promise.reject(/* @__PURE__ */ new Error(Wa));
+  if (!e) return Promise.reject(/* @__PURE__ */ new Error(qa));
   if (typeof OffscreenCanvas < "u" && e instanceof OffscreenCanvas) return e.convertToBlob({ type: "image/png" }).catch((i) => {
     throw i instanceof Error ? i : new Error(String(i));
   });
@@ -8636,7 +8649,7 @@ function rs(e) {
     }, "image/png");
   });
 }
-var ff = class {
+var yf = class {
   displaySize;
   palette = null;
   clipScratch = new w();
@@ -8780,7 +8793,7 @@ var ff = class {
   resolveTexel(e, t) {
     return e === 0 ? null : this.resolveColor(e + t >>> 0);
   }
-}, pf = class U {
+}, vf = class U {
   static EFFECTS_UNSUPPORTED_MESSAGE = "The software renderer doesn't support fullscreen effects. To use post-process effects, set backend to 'webgpu' in configure().";
   static QUAD_VERTEX_COUNT = 6;
   canvas;
@@ -8800,7 +8813,7 @@ var ff = class {
   };
   commands = [];
   imageData = null;
-  captures = new df();
+  captures = new mf();
   raster;
   primitiveSubmittedVertices = 0;
   spriteSubmittedVertices = 0;
@@ -8811,7 +8824,7 @@ var ff = class {
     spriteSubmittedVertices: 0
   };
   constructor(t, i, r) {
-    this.canvas = t, this.displaySize = i.clone(), this.outputSize = (r ?? i).clone(), this.raster = new ff(this.displaySize);
+    this.canvas = t, this.displaySize = i.clone(), this.outputSize = (r ?? i).clone(), this.raster = new yf(this.displaySize);
   }
   static estimateRectOutlineVertexCount(t) {
     if (t.width <= 0 || t.height <= 0) return 0;
@@ -8820,13 +8833,13 @@ var ff = class {
     return r - i > 1 && (n += U.QUAD_VERTEX_COUNT * 2), n;
   }
   async init() {
-    return this.destroy(), this.canvas.width = this.outputSize.x, this.canvas.height = this.outputSize.y, this.outputCtx = this.canvas.getContext("2d"), this.outputCtx ? (this.outputCtx.imageSmoothingEnabled = !1, this.logicalCanvas = this.createLogicalCanvas(), this.logicalCtx = this.logicalCanvas.getContext("2d"), this.logicalCtx ? (this.logicalCtx.imageSmoothingEnabled = !1, this.attachFrameBuffer(this.logicalCtx), !0) : !1) : (console.error(`[BT] ${Sl}`), !1);
+    return this.destroy(), this.canvas.width = this.outputSize.x, this.canvas.height = this.outputSize.y, this.outputCtx = this.canvas.getContext("2d"), this.outputCtx ? (this.outputCtx.imageSmoothingEnabled = !1, this.logicalCanvas = this.createLogicalCanvas(), this.logicalCtx = this.logicalCanvas.getContext("2d"), this.logicalCtx ? (this.logicalCtx.imageSmoothingEnabled = !1, this.attachFrameBuffer(this.logicalCtx), !0) : !1) : (console.error(`[BT] ${bl}`), !1);
   }
   resize(t) {
     this.displaySize.copyFrom(t), this.outputSize.copyFrom(t), this.canvas.width = this.outputSize.x, this.canvas.height = this.outputSize.y, this.outputCtx && (this.outputCtx.imageSmoothingEnabled = !1), !(!this.logicalCanvas || !this.logicalCtx) && (this.logicalCanvas.width = this.displaySize.x, this.logicalCanvas.height = this.displaySize.y, this.logicalCtx.imageSmoothingEnabled = !1, this.attachFrameBuffer(this.logicalCtx));
   }
   destroy() {
-    this.captures.rejectAll(ks);
+    this.captures.rejectAll(Fs);
   }
   setPalette(t) {
     this.palette = t, this.raster.palette = t, this.clearPaletteIndex >= this.palette.size && (this.clearPaletteIndex = 0);
@@ -9020,7 +9033,7 @@ var ff = class {
   presentFrame() {
     !this.logicalCtx || !this.outputCtx || !this.imageData || !this.logicalCanvas || (this.logicalCtx.putImageData(this.imageData, 0, 0), this.outputCtx.clearRect(0, 0, this.outputSize.x, this.outputSize.y), this.outputCtx.drawImage(this.logicalCanvas, 0, 0, this.outputSize.x, this.outputSize.y));
   }
-}, gf = 5e4, ns = 3, Wi = 12, si = class {
+}, wf = 5e4, ns = 3, Wi = 12, si = class {
   device = null;
   pipeline = null;
   uniformBuffer = null;
@@ -9042,7 +9055,7 @@ var ff = class {
   overflowCount = 0;
   tempRect = new w(0, 0, 0, 0);
   constructor() {
-    this.vertexArrayBuffer = new ArrayBuffer(gf * Wi), this.vertexFloats = new Float32Array(this.vertexArrayBuffer), this.vertexIndices = new Uint32Array(this.vertexArrayBuffer);
+    this.vertexArrayBuffer = new ArrayBuffer(wf * Wi), this.vertexFloats = new Float32Array(this.vertexArrayBuffer), this.vertexIndices = new Uint32Array(this.vertexArrayBuffer);
   }
   async init(e, t, i, r) {
     this.device = e, this.viewportWidth = t.x, this.viewportHeight = t.y, await this.createPipeline(t, i, r);
@@ -9219,7 +9232,7 @@ var ff = class {
     const r = this.vertexCount * ns;
     this.vertexFloats[r] = e - this.cameraOffset.x, this.vertexFloats[r + 1] = t - this.cameraOffset.y, this.vertexIndices[r + 2] = i, this.vertexCount++;
   }
-}, mf = 5e4, ss = 5, qi = 20, yr = class {
+}, xf = 5e4, ss = 5, qi = 20, yr = class {
   device = null;
   pipeline = null;
   uniformBuffer = null;
@@ -9249,7 +9262,7 @@ var ff = class {
   tempPos = new y(0, 0);
   stretchUV = /* @__PURE__ */ new Float64Array(8);
   constructor() {
-    this.vertexArrayBuffer = new ArrayBuffer(mf * qi), this.vertexFloats = new Float32Array(this.vertexArrayBuffer), this.vertexUints = new Uint32Array(this.vertexArrayBuffer);
+    this.vertexArrayBuffer = new ArrayBuffer(xf * qi), this.vertexFloats = new Float32Array(this.vertexArrayBuffer), this.vertexUints = new Uint32Array(this.vertexArrayBuffer);
   }
   async init(e, t, i, r) {
     this.device = e, this.paletteBuffer = i, await this.createPipeline(t, r);
@@ -9267,7 +9280,7 @@ var ff = class {
   drawSpriteOriented(e, t, i, r, n) {
     const s = e.getTexture(this.device), a = e.getUVsTo(t, this.tempUV), o = ee[n].swap;
     this.tempSize.set(o ? t.height : t.width, o ? t.width : t.height);
-    const l = n * 4, h = Ft[l], c = Ft[l + 1], u = Ft[l + 2], d = Ft[l + 3];
+    const l = n * 4, h = kt[l], c = kt[l + 1], u = kt[l + 2], d = kt[l + 3];
     this.drawTexturedQuad(s, i, this.tempSize, h & 1 ? a.u1 : a.u0, h & 2 ? a.v1 : a.v0, c & 1 ? a.u1 : a.u0, c & 2 ? a.v1 : a.v0, u & 1 ? a.u1 : a.u0, u & 2 ? a.v1 : a.v0, d & 1 ? a.u1 : a.u0, d & 2 ? a.v1 : a.v0, r);
   }
   drawSpriteStretched(e, t, i, r, n, s, a, o) {
@@ -9481,7 +9494,7 @@ var ff = class {
     });
     return this.textureBindGroups.set(e, i), i;
   }
-}, as = 0, yf = 1, vf = 2, os = 3, wf = [
+}, as = 0, Sf = 1, bf = 2, os = 3, Tf = [
   "overlayPrimitives",
   "overlaySprites",
   "overlayTopPrimitives",
@@ -9491,7 +9504,7 @@ var ff = class {
   yr,
   si,
   yr
-], xf = class {
+], Ef = class {
   device;
   displaySize;
   targetFormat;
@@ -9521,10 +9534,10 @@ var ff = class {
     return this.lazy(as);
   }
   labels() {
-    return this.lazy(yf);
+    return this.lazy(Sf);
   }
   topBars() {
-    return this.lazy(vf);
+    return this.lazy(bf);
   }
   topLabels() {
     return this.lazy(os);
@@ -9548,10 +9561,10 @@ var ff = class {
     if (!this.paletteBuffer) throw new Error("[WebGPURenderer] Overlay drawn before init() finished");
     const i = new ls[e]();
     return this.tiers[e] = i, i.init(this.device, this.displaySize, this.paletteBuffer, this.targetFormat).catch((r) => {
-      console.error(`[WebGPURenderer] Failed to initialize ${wf[e]} pipeline:`, r), this.tiers[e] === i && (this.tiers[e] = null);
+      console.error(`[WebGPURenderer] Failed to initialize ${Tf[e]} pipeline:`, r), this.tiers[e] === i && (this.tiers[e] = null);
     }), i.setCameraOffset(this.cameraOffset), i;
   }
-}, Ki = -1, Qe = 0, Nt = 1, Sf = class {
+}, Ki = -1, Qe = 0, Nt = 1, Pf = class {
   primitives = new si();
   sprites = new yr();
   active = Ki;
@@ -9586,7 +9599,7 @@ var ff = class {
   closeSegment() {
     this.active === Qe ? (this.kinds.push(Qe), this.ends.push(this.primitives.getFrameSubmittedVertices())) : this.active === Nt && (this.kinds.push(Nt), this.ends.push(this.sprites.endBatch()));
   }
-}, bf = class {
+}, Cf = class {
   device;
   displaySize;
   output = new Ui();
@@ -9674,7 +9687,7 @@ fn vs_main(@builtin(vertex_index) vid: u32) -> VsOut {
 
     return out;
 }
-`, Tf = class {
+`, Rf = class {
   device = null;
   pipeline = null;
   paletteBuffer = null;
@@ -9689,7 +9702,7 @@ fn vs_main(@builtin(vertex_index) vid: u32) -> VsOut {
     this.uniformBuffer?.destroy(), this.uniformBuffer = null, this.bindGroups = /* @__PURE__ */ new WeakMap(), this.device = e, this.filterMode = i, this.paletteBuffer = r, this.lastLogicalSizeX = -1, this.lastLogicalSizeY = -1, this.lastFilterLinear = -1;
     const n = e.createShaderModule({
       label: "PaletteResolveUpscalePass Shader",
-      code: Yr + Ef
+      code: Yr + Bf
     });
     this.pipeline = e.createRenderPipeline({
       label: "PaletteResolveUpscalePass Pipeline",
@@ -9760,7 +9773,7 @@ fn vs_main(@builtin(vertex_index) vid: u32) -> VsOut {
     });
     return this.bindGroups.set(e, i), i;
   }
-}, Ef = `
+}, Bf = `
 struct Params {
     logicalSize: vec2<f32>,
     filterLinear: f32,
@@ -9902,7 +9915,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   releaseTextures() {
     this.texA?.destroy(), this.texB?.destroy(), this.texA = null, this.texB = null, this.texAView = null, this.texBView = null;
   }
-}, yt = "r8uint", Pf = class {
+}, yt = "r8uint", Af = class {
   device;
   displaySize;
   outputSize;
@@ -9918,7 +9931,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     this.device = e, this.displaySize = t, this.outputSize = i, this.upscaleFilter = r, this.isDisplayTierEnabled = n;
   }
   init(e) {
-    this.swapFormat = navigator.gpu.getPreferredCanvasFormat(), this.pixelChain = new hs(this.device, yt, this.displaySize, "pixel"), this.displayChain = new hs(this.device, this.swapFormat, this.outputSize, "display"), this.resolvePass = new Tf(), this.resolvePass.init(this.device, this.swapFormat, this.upscaleFilter, e);
+    this.swapFormat = navigator.gpu.getPreferredCanvasFormat(), this.pixelChain = new hs(this.device, yt, this.displaySize, "pixel"), this.displayChain = new hs(this.device, this.swapFormat, this.outputSize, "display"), this.resolvePass = new Rf(), this.resolvePass.init(this.device, this.swapFormat, this.upscaleFilter, e);
   }
   destroy() {
     this.pixelChain?.dispose(), this.pixelChain = null, this.displayChain?.dispose(), this.displayChain = null, this.resolvePass?.dispose(), this.resolvePass = null, this.sceneTex?.destroy(), this.sceneTex = null, this.sceneTexView = null;
@@ -9967,7 +9980,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING
     }), this.sceneTexView = this.sceneTex.createView()), this.sceneTexView;
   }
-}, Cf = 256 * 4 * 4, Rf = class {
+}, If = 256 * 4 * 4, Mf = class {
   device;
   context;
   displaySize;
@@ -9984,17 +9997,17 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     spriteSubmittedVertices: 0
   };
   isPaletteDirty = !1;
-  scene = new Sf();
+  scene = new Pf();
   overlay;
   post;
   constructor(e, t, i, r, n = "nearest", s = !0) {
-    this.device = e, this.context = t, this.displaySize = i.clone(), this.captures = new bf(e, this.displaySize), this.overlay = new xf(e, this.displaySize, yt, s), this.post = new Pf(e, this.displaySize, (r ?? i).clone(), n, r !== void 0);
+    this.device = e, this.context = t, this.displaySize = i.clone(), this.captures = new Cf(e, this.displaySize), this.overlay = new Ef(e, this.displaySize, yt, s), this.post = new Af(e, this.displaySize, (r ?? i).clone(), n, r !== void 0);
   }
   async init() {
     try {
       return this.destroy(), this.paletteBuffer = this.device.createBuffer({
         label: "Palette Uniform Buffer",
-        size: Cf,
+        size: If,
         usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
       }), this.isPaletteDirty = !0, await this.scene.init(this.device, this.displaySize, this.paletteBuffer, yt), await this.overlay.init(this.paletteBuffer), this.post.init(this.paletteBuffer), !0;
     } catch (e) {
@@ -10007,7 +10020,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     t.width = this.displaySize.x, t.height = this.displaySize.y;
   }
   destroy() {
-    this.captures.destroy(ks), this.paletteBuffer?.destroy(), this.paletteBuffer = null, this.post.destroy();
+    this.captures.destroy(Fs), this.paletteBuffer?.destroy(), this.paletteBuffer = null, this.post.destroy();
   }
   setPalette(e) {
     this.palette = e, this.isPaletteDirty = !0, this.clearPaletteIndex >= this.palette.size && (this.clearPaletteIndex = 0);
@@ -10138,12 +10151,12 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     return this.palette ? this.clearPaletteIndex < 0 || this.clearPaletteIndex >= this.palette.size ? (console.warn("[WebGPURenderer] resolveClearPaletteIndex: clearPaletteIndex out of range, falling back to 0."), 0) : this.clearPaletteIndex : 0;
   }
 };
-async function Bf(e, t, i) {
+async function Of(e, t, i) {
   if (!navigator.gpu)
-    return console.error("[BT] WebGPU isn't supported in this browser."), console.error("[BT] Please use Chrome/Edge 113+ or Firefox Nightly with WebGPU enabled."), console.error("[BT] See: https://caniuse.com/webgpu"), null;
+    return console.warn("[BT] WebGPU isn't supported in this browser."), console.warn("[BT] Please use Chrome/Edge 113+ or Firefox Nightly with WebGPU enabled."), console.warn("[BT] See: https://caniuse.com/webgpu"), null;
   const r = await navigator.gpu.requestAdapter();
   if (!r)
-    throw console.error("[BT] Failed to get WebGPU adapter."), console.error("[BT] This could mean:"), console.error("[BT]   1. The GPU/drivers are too old"), console.error("[BT]   2. WebGPU is disabled in browser settings"), console.error("[BT]   3. Running in an incompatible environment (VM, remote desktop, etc.)"), console.error("[BT] Browser:", navigator.userAgent), new Error(vl);
+    throw console.warn("[BT] Failed to get WebGPU adapter."), console.warn("[BT] This could mean:"), console.warn("[BT]   1. The GPU/drivers are too old"), console.warn("[BT]   2. WebGPU is disabled in browser settings"), console.warn("[BT]   3. Running in an incompatible environment (VM, remote desktop, etc.)"), console.warn("[BT] Browser:", navigator.userAgent), new Error(wl);
   const n = i ?? t, s = r.limits?.maxTextureDimension2D, a = Ct("displaySize", t, s), o = i === void 0 ? null : Ct("drawingBufferSize", n, s), l = a ?? o;
   if (l)
     throw console.error(`[BT] ${l}`), new ir(l);
@@ -10151,24 +10164,24 @@ async function Bf(e, t, i) {
   try {
     h = await r.requestDevice();
   } catch (m) {
-    throw console.error("[BT] Failed to get WebGPU device:", m), new Error(wl, { cause: m });
+    throw console.warn("[BT] Failed to get WebGPU device:", m), new Error(xl, { cause: m });
   }
-  h.lost.then(Af);
+  h.lost.then(Df);
   const c = h.limits?.maxTextureDimension2D, u = Ct("displaySize", t, c), d = i === void 0 ? null : Ct("drawingBufferSize", n, c), p = u ?? d;
   if (p)
     throw console.error(`[BT] ${p}`), h.destroy(), new ir(p);
   e.width = n.x, e.height = n.y, i && console.log(`[BT] Canvas drawing buffer: ${n.x}x${n.y} (logical render: ${t.x}x${t.y})`);
   const g = e.getContext("webgpu");
-  return g ? (If(g, h), console.log("[BT] WebGPU initialized successfully"), {
+  return g ? (_f(g, h), console.log("[BT] WebGPU initialized successfully"), {
     device: h,
     context: g,
     drawingBufferSize: n.clone()
-  }) : (console.error("[BT] Failed to get WebGPU context"), h.destroy(), null);
+  }) : (console.warn("[BT] Failed to get WebGPU context"), h.destroy(), null);
 }
-function Af(e) {
-  e.reason !== "destroyed" && console.error(`[BT] ${xl(e.message)}`);
+function Df(e) {
+  e.reason !== "destroyed" && console.error(`[BT] ${Sl(e.message)}`);
 }
-function If(e, t) {
+function _f(e, t) {
   try {
     const i = navigator.gpu.getPreferredCanvasFormat();
     e.configure({
@@ -10181,7 +10194,7 @@ function If(e, t) {
     throw t.destroy(), i;
   }
 }
-var Mf = [
+var Ff = [
   "displaySize",
   "drawingBufferSize",
   "maxCanvasSize"
@@ -10196,27 +10209,27 @@ function cs(e, t, i) {
     cssHeight: Math.max(1, Math.floor(h * c))
   };
 }
-function Of(e) {
+function kf(e) {
   const t = e?.responsiveDisplay;
   if (e === void 0 || t === void 0 || t === null) return null;
-  for (const s of Mf) if (e[s] !== void 0) return Rl(s);
+  for (const s of Ff) if (e[s] !== void 0) return Bl(s);
   const i = [
     ["responsiveDisplay.height", t.height],
     ["responsiveDisplay.minWidth", t.minWidth],
     ["responsiveDisplay.maxWidth", t.maxWidth]
   ];
-  for (const [s, a] of i) if ((s === "responsiveDisplay.height" || a !== void 0) && !kf(a)) return Bl(s, a, ut);
+  for (const [s, a] of i) if ((s === "responsiveDisplay.height" || a !== void 0) && !Nf(a)) return Al(s, a, ut);
   const { minWidth: r, maxWidth: n } = t;
-  return r !== void 0 && n !== void 0 && r > n ? Al(r, n) : null;
+  return r !== void 0 && n !== void 0 && r > n ? Il(r, n) : null;
 }
-function Df(e) {
+function Lf(e) {
   const t = getComputedStyle(e), i = e.clientWidth - parseFloat(t.paddingLeft) - parseFloat(t.paddingRight), r = e.clientHeight - parseFloat(t.paddingTop) - parseFloat(t.paddingBottom);
   return {
     width: Math.max(0, Math.floor(i || 0)),
     height: Math.max(0, Math.floor(r || 0))
   };
 }
-var _f = class {
+var Uf = class {
   engine;
   observer = null;
   settleTimer = null;
@@ -10228,10 +10241,10 @@ var _f = class {
   sizeAtInit(e, t) {
     const i = e.parentElement;
     if (!i)
-      return console.error(`[BT] ${Ol}`), !1;
+      return console.error(`[BT] ${Dl}`), !1;
     const r = us(e, i);
     if (r.width <= 0 || r.height <= 0)
-      return console.error(`[BT] ${Il}`), !1;
+      return console.error(`[BT] ${Ml}`), !1;
     const n = cs(r.width, r.height, t);
     return this.engine.hwSettings?.displaySize.set(n.width, n.height), Kn(e, n.cssWidth, n.cssHeight), !0;
   }
@@ -10281,15 +10294,15 @@ function us(e, t) {
   const { style: i } = e, r = i.getPropertyValue("display"), n = i.getPropertyPriority("display");
   i.setProperty("display", "none", "important");
   try {
-    return Df(t);
+    return Lf(t);
   } finally {
     i.setProperty("display", r, n);
   }
 }
-function kf(e) {
+function Nf(e) {
   return typeof e == "number" && Number.isInteger(e) && e >= 1 && e <= 8192;
 }
-var Ff = class {
+var Gf = class {
   engine;
   constructor(e) {
     this.engine = e;
@@ -10297,15 +10310,15 @@ var Ff = class {
   loadHardwareSettings(e) {
     let t;
     try {
-      t = e.configure?.(), this.engine.hwSettings = Fa(t);
+      t = e.configure?.(), this.engine.hwSettings = ka(t);
     } catch (o) {
       console.error("[BT] demo.configure() threw; falling back to defaultConfig()", o), t = void 0, this.engine.hwSettings = di();
     }
-    this.applyBackendQueryOverride();
-    const i = Of(t);
+    this.applyBackendQueryOverride(), Wa(this.engine.hwSettings, t);
+    const i = kf(t);
     if (i)
       return console.error(`[BT] ${i}`), !1;
-    const r = ih(this.engine.hwSettings);
+    const r = rh(this.engine.hwSettings);
     if (r)
       return console.error(`[BT] ${r}`), !1;
     const { targetFPS: n } = this.engine.hwSettings;
@@ -10313,14 +10326,14 @@ var Ff = class {
       return console.error(`[BT] Invalid targetFPS: ${n}. Must be a finite number > 0.`), !1;
     const { audioVoices: s } = this.engine.hwSettings;
     if (s !== void 0 && (!Number.isInteger(s) || s < 1 || s > 64))
-      return console.error(`[BT] ${_o(s, 64)}`), !1;
-    const a = Kd(this.engine.hwSettings);
+      return console.error(`[BT] ${Fo(s, 64)}`), !1;
+    const a = jd(this.engine.hwSettings);
     return a ? (console.error(`[BT] ${a}`), !1) : !0;
   }
   async initRenderer(e, t) {
     if (t.responsiveDisplay) {
       if (!this.engine.responsive.sizeAtInit(e, t.responsiveDisplay)) return !1;
-    } else $1(e, {
+    } else H1(e, {
       displaySize: t.displaySize,
       maxCanvasSize: t.maxCanvasSize ?? new y(ii.x, ii.y),
       ...t.drawingBufferSize === void 0 ? {} : { drawingBufferSize: t.drawingBufferSize }
@@ -10328,23 +10341,23 @@ var Ff = class {
     if ((t.backend ?? "webgpu") !== "software") {
       let i = null;
       try {
-        i = await Bf(e, t.displaySize, t.drawingBufferSize);
+        i = await Of(e, t.displaySize, t.drawingBufferSize);
       } catch (r) {
         if (r instanceof ir) return !1;
       }
       if (i)
-        return this.engine.device = i.device, this.engine.context = i.context, console.log("[BT] Initializing renderer (backend: webgpu)"), this.engine.renderer = new Rf(i.device, i.context, t.displaySize, t.drawingBufferSize === void 0 ? void 0 : i.drawingBufferSize, t.outputUpscaleFilter ?? "nearest", t.isOverlayEnabled !== !1), await this.engine.renderer.init() ? (this.engine.activeBackend = "webgpu", console.log("[BT] Renderer initialized"), !0) : (console.error("[BT] Failed to initialize renderer"), !1);
+        return this.engine.device = i.device, this.engine.context = i.context, console.log("[BT] Initializing renderer (backend: webgpu)"), this.engine.renderer = new Mf(i.device, i.context, t.displaySize, t.drawingBufferSize === void 0 ? void 0 : i.drawingBufferSize, t.outputUpscaleFilter ?? "nearest", t.isOverlayEnabled !== !1), await this.engine.renderer.init() ? (this.engine.activeBackend = "webgpu", console.log("[BT] Renderer initialized"), !0) : (console.error("[BT] Failed to initialize renderer"), !1);
       console.warn("[BT] WebGPU unavailable, falling back to software renderer");
     }
-    return this.engine.device = null, this.engine.context = null, console.log("[BT] Initializing renderer (backend: software)"), this.engine.renderer = new pf(e, t.displaySize, t.drawingBufferSize), await this.engine.renderer.init() ? (this.engine.activeBackend = "software", console.log("[BT] Renderer initialized"), !0) : (console.error("[BT] Failed to initialize renderer"), !1);
+    return this.engine.device = null, this.engine.context = null, console.log("[BT] Initializing renderer (backend: software)"), this.engine.renderer = new vf(e, t.displaySize, t.drawingBufferSize), await this.engine.renderer.init() ? (this.engine.activeBackend = "software", console.log("[BT] Renderer initialized"), !0) : (console.error("[BT] Failed to initialize renderer"), !1);
   }
   applyBackendQueryOverride() {
     if (!this.engine.hwSettings) return;
-    const e = qa();
+    const e = Ka();
     e && (this.engine.hwSettings.backend = e, console.info(`[BT] URL override selected backend: ${e}`));
   }
 };
-function qa() {
+function Ka() {
   const e = typeof globalThis.location?.search == "string" ? globalThis.location.search : "";
   if (!e) return null;
   try {
@@ -10354,11 +10367,11 @@ function qa() {
   }
   return null;
 }
-var ds = 0.6, Lf = "splash", Uf = "nosplash";
-function Nf(e) {
+var ds = 0.6, zf = "splash", Vf = "nosplash";
+function $f(e) {
   return e.configureFlag !== void 0 ? e.configureFlag : e.urlForceOff ? !1 : e.urlForceOn ? !0 : !e.devMode;
 }
-function Gf() {
+function Hf() {
   const e = typeof globalThis.location?.search == "string" ? globalThis.location.search : "";
   if (!e) return {
     forceOn: !1,
@@ -10366,20 +10379,20 @@ function Gf() {
   };
   const t = new URLSearchParams(e);
   return {
-    forceOn: t.has(Lf),
-    forceOff: t.has(Uf)
+    forceOn: t.has(zf),
+    forceOff: t.has(Vf)
   };
 }
-function zf(e) {
-  const t = Gf();
-  return Nf({
+function Yf(e) {
+  const t = Hf();
+  return $f({
     configureFlag: e,
     urlForceOn: t.forceOn,
     urlForceOff: t.forceOff,
     devMode: Ve()
   });
 }
-function Vf(e = R.black, t = R.white) {
+function Xf(e = R.black, t = R.white) {
   const i = new pt(32), r = 15;
   for (let n = 0; n < 16; n++) {
     const s = n / r;
@@ -10395,7 +10408,7 @@ function ht(e) {
 function ji(e, t, i) {
   return Math.round(e + (t - e) * i);
 }
-var Ka = class {
+var ja = class {
   tier = "pixel";
   device = null;
   pipeline = null;
@@ -10476,18 +10489,18 @@ var Ka = class {
     });
     return this.bindGroups.set(e, i), i;
   }
-}, $f = class extends Ka {
+}, Wf = class extends ja {
   intensity = 0;
   bandHeight = 4;
   seed = 0;
   label = "PixelGlitch";
   uniformBytes = 32;
-  fragmentShaderUint = Hf;
+  fragmentShaderUint = qf;
   writeUniforms(e, t) {
     const i = this.uniformData;
     i && (i[0] = t.x, i[1] = t.y, i[2] = this.intensity, i[3] = this.bandHeight, i[4] = this.seed);
   }
-}, Hf = `
+}, qf = `
 struct Params {
     resolution: vec2<f32>,
     intensity: f32,
@@ -10534,7 +10547,7 @@ fn fs_main(in: VsOut) -> @location(0) u32 {
     let idx = textureLoad(src, vec2<i32>(sx, iy), 0).r;
     return idx;
 }
-`, Yf = [
+`, Kf = [
   1,
   1,
   1,
@@ -15975,7 +15988,7 @@ fn fs_main(in: VsOut) -> @location(0) u32 {
   1,
   1,
   1
-], Xf = class {
+], jf = class {
   currentState = "disabled";
   stateEnteredAt = 0;
   isInitSettled = !1;
@@ -15994,8 +16007,8 @@ fn fs_main(in: VsOut) -> @location(0) u32 {
   skipTarget = null;
   onSkipEvent;
   constructor(e = {}, t = () => performance.now()) {
-    this.timeProvider = t, this.ramp = Vf(e.colorDark, e.colorLight), this.live = ht(this.ramp), this.effects = new oa(t), this.logo = li.fromIndexedPixels(80, 68, Uint8Array.from(Yf)), this.logoSrc = new w(0, 0, 80, 68), this.onSkipEvent = (i) => {
-      i.cancelable && !Wf(i) && i.preventDefault(), this.skip();
+    this.timeProvider = t, this.ramp = Xf(e.colorDark, e.colorLight), this.live = ht(this.ramp), this.effects = new oa(t), this.logo = li.fromIndexedPixels(80, 68, Uint8Array.from(Kf)), this.logoSrc = new w(0, 0, 80, 68), this.onSkipEvent = (i) => {
+      i.cancelable && !Qf(i) && i.preventDefault(), this.skip();
     };
   }
   get state() {
@@ -16014,7 +16027,7 @@ fn fs_main(in: VsOut) -> @location(0) u32 {
     this.currentState === "disabled" && (this.isReducedMotion = e, this.enter("fadingIn", this.timeProvider()), e ? (this.live.copyFrom(this.ramp), this.isSkipped = !0) : this.effects.add(new ot(this.live, this.ramp, 250)));
   }
   enableDissolve() {
-    this.glitch || (this.glitch = new $f(), this.glitch.bandHeight = 3, this.glitch.intensity = 0);
+    this.glitch || (this.glitch = new Wf(), this.glitch.bandHeight = 3, this.glitch.intensity = 0);
   }
   advance() {
     if (!(this.currentState === "disabled" || this.currentState === "done")) {
@@ -16074,10 +16087,10 @@ fn fs_main(in: VsOut) -> @location(0) u32 {
     this.currentState = e, this.stateEnteredAt = t;
   }
 };
-function Wf(e) {
+function Qf(e) {
   return e instanceof KeyboardEvent ? e.ctrlKey || e.metaKey || e.altKey || /^F([1-9]|1[0-2])$/.test(e.key) : !1;
 }
-var qf = "reducedmotion", Kf = "noreducedmotion", ja = "(prefers-reduced-motion: reduce)";
+var Zf = "reducedmotion", Jf = "noreducedmotion", Qa = "(prefers-reduced-motion: reduce)";
 function fs(e) {
   return e.urlForceOff ? !1 : e.urlForceOn ? !0 : e.platformPrefersReduced;
 }
@@ -16090,8 +16103,8 @@ function ps() {
   try {
     const t = new URLSearchParams(e);
     return {
-      forceOn: t.has(qf),
-      forceOff: t.has(Kf)
+      forceOn: t.has(Zf),
+      forceOff: t.has(Jf)
     };
   } catch (t) {
     return console.warn("[BT] Failed to parse reduced-motion URL flags:", t), {
@@ -16100,15 +16113,15 @@ function ps() {
     };
   }
 }
-function jf() {
+function e0() {
   if (typeof globalThis.matchMedia != "function") return !1;
   try {
-    return globalThis.matchMedia(ja).matches;
+    return globalThis.matchMedia(Qa).matches;
   } catch {
     return !1;
   }
 }
-var Xr = class Qa {
+var Xr = class Za {
   onChange = null;
   handleChange;
   mediaQueryList = null;
@@ -16128,14 +16141,14 @@ var Xr = class Qa {
     return fs({
       urlForceOn: t.forceOn,
       urlForceOff: t.forceOff,
-      platformPrefersReduced: jf()
+      platformPrefersReduced: e0()
     });
   }
   attach(t) {
     if (typeof globalThis.matchMedia == "function") {
-      this.onChange = t, this.lastNotified = Qa.isPreferred;
+      this.onChange = t, this.lastNotified = Za.isPreferred;
       try {
-        const i = globalThis.matchMedia(ja);
+        const i = globalThis.matchMedia(Qa);
         i.addEventListener("change", this.handleChange), this.mediaQueryList = i;
       } catch (i) {
         console.warn("[BT] matchMedia failed:", i);
@@ -16145,7 +16158,7 @@ var Xr = class Qa {
   detach() {
     this.mediaQueryList?.removeEventListener("change", this.handleChange), this.mediaQueryList = null, this.onChange = null;
   }
-}, Qf = class {
+}, t0 = class {
   engine;
   constructor(e) {
     this.engine = e;
@@ -16192,16 +16205,16 @@ var Xr = class Qa {
     }
   }
 };
-function Zf(e) {
-  return zf(e.isSplashEnabled) ? new Xf({
+function i0(e) {
+  return Yf(e.isSplashEnabled) ? new jf({
     colorDark: e.splashColorDark,
     colorLight: e.splashColorLight
   }) : null;
 }
-function Jf(e) {
+function r0(e) {
   return e === null || e.state === "done";
 }
-var e0 = class {
+var n0 = class {
   engine;
   isInitInProgress = !1;
   isSplashResolved = !1;
@@ -16210,7 +16223,7 @@ var e0 = class {
   rendererSetup;
   splashBoot;
   constructor(e) {
-    this.engine = e, this.rendererSetup = new Ff(e), this.splashBoot = new Qf(e);
+    this.engine = e, this.rendererSetup = new Gf(e), this.splashBoot = new t0(e);
   }
   async init(e, t) {
     if (this.isInitInProgress)
@@ -16261,11 +16274,11 @@ var e0 = class {
       displaySize: `${i.displaySize.x}x${i.displaySize.y}`,
       targetFPS: i.targetFPS
     }), !await this.rendererSetup.initRenderer(t, i)) return !1;
-    this.engine.systemFont = rf(), this.engine.subsystems.setupOverlay(), this.engine.subsystems.attachInputSubsystems(t), this.engine.subsystems.attachAudioSubsystem(t), this.engine.isRestartAfterSplash = this.isSplashResolved && Jf(this.engine.splash), this.engine.isRestartAfterSplash || (this.engine.splash = Zf(i), this.isSplashResolved = !0);
-    const n = lf();
+    this.engine.systemFont = nf(), this.engine.subsystems.setupOverlay(), this.engine.subsystems.attachInputSubsystems(t), this.engine.subsystems.attachAudioSubsystem(t), this.engine.isRestartAfterSplash = this.isSplashResolved && r0(this.engine.splash), this.engine.isRestartAfterSplash || (this.engine.splash = i0(i), this.isSplashResolved = !0);
+    const n = hf();
     if (n !== null && (this.engine.random.seed(n), console.log(`[BT] Seeded BT.random from ?seed=${n}`)), console.log("[BT] Initializing demo"), this.engine.bootRandomState = this.engine.random.getState(), this.engine.bootRandomSeed = this.engine.random.seedValue, this.engine.isSeekParked = !1, !await this.splashBoot.runDemoInitWithSplash(e, i)) return !1;
     const s = i.isDetectingDroppedFrames === !0 || i.isOverlayTimingChartEnabled === !0 ? (a) => this.engine.diagnostics.handleFrameDrop(a, i.isDetectingDroppedFrames === !0) : void 0;
-    return this.engine.diagnostics.isCollectRendererDiagnosticsEnabled = ed(i), this.engine.pendingUpdateMs = 0, this.engine.lastRenderClockMs = 0, this.engine.pendingUpdateSteps = 0, this.engine.pendingDrawCalls = 0, this.engine.lastCameraOffset = y.zero(), this.engine.diagnostics.reset(), this.engine.loop = new nf(r, () => this.engine.frameLoop.update(), () => this.engine.frameLoop.render(), s), this.wakeLock?.detach(), this.wakeLock = null, i.isWakeLockEnabled === !0 && (this.wakeLock = new hf(), this.wakeLock.attach()), this.orientation?.detach(), this.orientation = new Ya(), this.orientation.attach(i.preferredOrientation ?? "any", (a) => this.engine.demo?.onOrientationChange?.(a)), this.engine.subsystems.attachReducedMotion(), this.engine.responsive.attach(t), this.engine.loop.start(), console.log("[BT] Initialization complete"), !0;
+    return this.engine.diagnostics.isCollectRendererDiagnosticsEnabled = td(i), this.engine.pendingUpdateMs = 0, this.engine.lastRenderClockMs = 0, this.engine.pendingUpdateSteps = 0, this.engine.pendingDrawCalls = 0, this.engine.lastCameraOffset = y.zero(), this.engine.diagnostics.reset(), this.engine.loop = new sf(r, () => this.engine.frameLoop.update(), () => this.engine.frameLoop.render(), s), this.wakeLock?.detach(), this.wakeLock = null, i.isWakeLockEnabled === !0 && (this.wakeLock = new cf(), this.wakeLock.attach()), this.orientation?.detach(), this.orientation = new Ya(), this.orientation.attach(i.preferredOrientation ?? "any", (a) => this.engine.demo?.onOrientationChange?.(a)), this.engine.subsystems.attachReducedMotion(), this.engine.responsive.attach(t), this.engine.loop.start(), console.log("[BT] Initialization complete"), !0;
   }
   releaseRenderer() {
     this.engine.activeBackend === "webgpu" && this.engine.renderer?.clearEffects(), this.engine.renderer?.destroy(), this.engine.device?.destroy(), this.engine.device = null, this.engine.context = null, this.engine.renderer = null, this.engine.activeBackend = null;
@@ -16292,7 +16305,7 @@ var e0 = class {
   voiceStealCount: 0,
   voiceDropCount: 0,
   preUnlockDropCount: 0
-}), t0 = class {
+}), s0 = class {
   engine;
   overlayTiming = { ...gs };
   audioSnapshot = { ...ms };
@@ -16327,7 +16340,7 @@ var e0 = class {
   resetPendingRendererDiagnostics() {
     this.pendingRendererDiagnostics.primitiveOverflowCount = 0, this.pendingRendererDiagnostics.spriteOverflowCount = 0, this.pendingRendererDiagnostics.primitiveSubmittedVertices = 0, this.pendingRendererDiagnostics.spriteSubmittedVertices = 0;
   }
-}, i0 = class {
+}, a0 = class {
   engine;
   isCapturingPalette = !1;
   pendingPalette = null;
@@ -16366,7 +16379,7 @@ var e0 = class {
     const e = this.getPalette();
     if (!e) throw new Error(j);
     let t = 0;
-    for (const i of fc()) try {
+    for (const i of pc()) try {
       i.reindexize(e), t++;
     } catch (r) {
       console.error("[BT] spritesRefresh: failed to reindexize sheet, keeping its old palette indices:", r);
@@ -16378,12 +16391,12 @@ var e0 = class {
     if (!r) throw new Error(j);
     if (!Number.isFinite(i)) throw new Error(`paletteCycle: 'speed' should be a number (got ${i}).`);
     if (!Number.isInteger(e) || !Number.isInteger(t) || e >= t) throw new Error(`paletteCycle: start must be an integer less than end, got [${e}, ${t}].`);
-    this.assertEffectRange(e, t, r.size), this.engine.paletteEffects.add(new Sc(e, t, i));
+    this.assertEffectRange(e, t, r.size), this.engine.paletteEffects.add(new bc(e, t, i));
   }
   paletteFade(e, t, i) {
     const r = this.getPalette();
     if (!r) throw new Error(j);
-    this.assertFiniteDuration("paletteFade", t), this.engine.paletteEffects.add(new Bc(r, e, t, i));
+    this.assertFiniteDuration("paletteFade", t), this.engine.paletteEffects.add(new Ac(r, e, t, i));
   }
   paletteFadeExposure(e, t, i) {
     const r = this.getPalette();
@@ -16393,18 +16406,18 @@ var e0 = class {
   paletteFadeRange(e, t, i, r, n) {
     const s = this.getPalette();
     if (!s) throw new Error(j);
-    if (!Number.isInteger(e) || !Number.isInteger(t) || e > t) throw new Error(nl(e, t));
-    this.assertEffectRange(e, t, s.size), this.assertFiniteDuration("paletteFadeRange", r), this.engine.paletteEffects.add(new Ac(e, t, s, i, r, n));
+    if (!Number.isInteger(e) || !Number.isInteger(t) || e > t) throw new Error(sl(e, t));
+    this.assertEffectRange(e, t, s.size), this.assertFiniteDuration("paletteFadeRange", r), this.engine.paletteEffects.add(new Ic(e, t, s, i, r, n));
   }
   paletteFlash(e, t) {
     if (!this.getPalette()) throw new Error(j);
-    if (!(e instanceof R)) throw new Error(sl(e));
-    this.assertFiniteDuration("paletteFlash", t), this.engine.paletteEffects.add(new Oc(e, t));
+    if (!(e instanceof R)) throw new Error(al(e));
+    this.assertFiniteDuration("paletteFlash", t), this.engine.paletteEffects.add(new Dc(e, t));
   }
   paletteSwap(e, t) {
     const i = this.getPalette();
     if (!i) throw new Error(j);
-    Dc(i, e, t);
+    _c(i, e, t);
   }
   paletteClearEffects() {
     this.engine.paletteEffects.clear();
@@ -16414,12 +16427,12 @@ var e0 = class {
   }
   assertEffectRange(e, t, i) {
     if (e <= 0) throw new Error(_s);
-    if (t >= i) throw new Error(rl(t, i));
+    if (t >= i) throw new Error(nl(t, i));
   }
   assertFiniteDuration(e, t) {
     if (!Number.isFinite(t) || t < 0) throw new Error(`${e}: the time should be a non-negative number of milliseconds (got ${t}).`);
   }
-}, r0 = class {
+}, o0 = class {
   engine;
   constructor(e) {
     this.engine = e;
@@ -16437,11 +16450,11 @@ var e0 = class {
   }
   async seek(e, t) {
     const i = this.engine.loop, r = this.engine.demo, n = this.engine.hwSettings;
-    if (!i || !r || !n) throw new Error(Dl);
+    if (!i || !r || !n) throw new Error(_l);
     const s = Math.round(e * n.targetFPS);
-    if (!Number.isFinite(e) || e < 0 || !Number.isSafeInteger(s)) throw new Error(Fl(e));
-    if (t !== "start" && t !== "current") throw new Error(Ul(t));
-    if (t === "current" && s < i.getTicks()) throw new Error(Nl(s, i.getTicks()));
+    if (!Number.isFinite(e) || e < 0 || !Number.isSafeInteger(s)) throw new Error(Ll(e));
+    if (t !== "start" && t !== "current") throw new Error(Nl(t));
+    if (t === "current" && s < i.getTicks()) throw new Error(Gl(s, i.getTicks()));
     i.stop(), this.engine.isSeekParked = !0, await this.engine.audio?.park(), this.engine.isSeeking = !0;
     try {
       t === "start" && await this.resetForSeek(r, i), i.step(s - i.getTicks());
@@ -16459,7 +16472,7 @@ var e0 = class {
       console.error("[BT] renderAt: init() threw while replaying from the start:", u);
     }
     if (!c)
-      throw this.engine.lifecycle.installDemo(e), this.engine.paletteEffects.clear(), t.setTicks(r), this.restoreRandom(n, s), this.engine.setCameraOffset(a), this.engine.lastCameraOffset = o, this.engine.pendingCameraReset = l, this.engine.lastRenderClockMs = h, new Error(_l);
+      throw this.engine.lifecycle.installDemo(e), this.engine.paletteEffects.clear(), t.setTicks(r), this.restoreRandom(n, s), this.engine.setCameraOffset(a), this.engine.lastCameraOffset = o, this.engine.pendingCameraReset = l, this.engine.lastRenderClockMs = h, new Error(Fl);
     this.engine.splash && !this.engine.isRestartAfterSplash && this.engine.paletteEffects.clear();
   }
   restoreRandom(e, t) {
@@ -16474,7 +16487,7 @@ var e0 = class {
       throw console.error("[BT] renderAt: the game constructor threw while replaying from the start:", i), new Error(kl, { cause: i });
     }
   }
-}, n0 = /* @__PURE__ */ new Set([
+}, l0 = /* @__PURE__ */ new Set([
   "ArrowUp",
   "ArrowDown",
   "ArrowLeft",
@@ -16484,7 +16497,7 @@ var e0 = class {
   "PageDown",
   "Home",
   "End"
-]), s0 = 32, a0 = 126, o0 = class {
+]), h0 = 32, c0 = 126, u0 = class {
   held = /* @__PURE__ */ new Set();
   prevHeld = /* @__PURE__ */ new Set();
   pendingPress = /* @__PURE__ */ new Set();
@@ -16586,7 +16599,7 @@ var e0 = class {
   }
   handleKeyDown(e) {
     const t = e.code;
-    if (this.isCapturingScroll && n0.has(t) && e.preventDefault(), e.metaKey && !t.startsWith("Meta") || (this.appendText(e), this.held.has(t))) return;
+    if (this.isCapturingScroll && l0.has(t) && e.preventDefault(), e.metaKey && !t.startsWith("Meta") || (this.appendText(e), this.held.has(t))) return;
     this.held.add(t), this.pendingPress.add(t);
     const i = this.getTicks?.() ?? 0;
     this.firstPressTick.set(t, i), t === "Tab" ? this.inputBuffer += "	" : t === "Escape" && (this.inputBuffer += "\x1B");
@@ -16601,13 +16614,13 @@ var e0 = class {
       if (t === "Backspace") this.inputBuffer += "\b";
       else if (t === "Enter")
         e.repeat || (this.inputBuffer += "\r");
-      else if (t.length === 1 && !l0(e, t)) {
+      else if (t.length === 1 && !d0(e, t)) {
         const i = t.charCodeAt(0);
-        i >= s0 && i <= a0 && (this.inputBuffer += t);
+        i >= h0 && i <= c0 && (this.inputBuffer += t);
       }
     }
   }
-}, l0 = (e, t) => e.ctrlKey ? !e.altKey : e.altKey ? e.code === `Key${t.toUpperCase()}` || e.code === `Digit${t}` : !1, Wr = {
+}, d0 = (e, t) => e.ctrlKey ? !e.altKey : e.altKey ? e.code === `Key${t.toUpperCase()}` || e.code === `Digit${t}` : !1, Wr = {
   1: ["KeyW"],
   2: ["KeyS"],
   4: ["KeyA"],
@@ -16633,13 +16646,13 @@ var e0 = class {
   512: [],
   [bt]: ["Backspace", "NumpadDivide"],
   [Tt]: []
-}, Za = {
+}, Ja = {
   ...Wr,
   1: ["KeyW", "ArrowUp"],
   2: ["KeyS", "ArrowDown"],
   4: ["KeyA", "ArrowLeft"],
   8: ["KeyD", "ArrowRight"]
-}, Ja = {
+}, eo = {
   ...qr,
   1: ["KeyI"],
   2: ["KeyK"],
@@ -16651,22 +16664,22 @@ function Gt(e) {
   for (const i of fe) t.set(i, [...e[i] ?? []]);
   return t;
 }
-function h0(e = "versus") {
-  return e === "single" ? [Gt(Za), Gt(Ja)] : [Gt(Wr), Gt(qr)];
+function f0(e = "versus") {
+  return e === "single" ? [Gt(Ja), Gt(eo)] : [Gt(Wr), Gt(qr)];
 }
-var eo = "versus", Kr, jr, vr = !1, Qr = [];
+var to = "versus", Kr, jr, vr = !1, Qr = [];
 function Zr() {
-  [Kr, jr] = h0(eo), Qr.length = 0;
+  [Kr, jr] = f0(to), Qr.length = 0;
 }
-function c0(e) {
+function p0(e) {
   const t = vr ? [] : [...Qr];
-  eo = e, vr = !0, Zr();
-  for (const [i, r, n] of t) to(i, r, n);
+  to = e, vr = !0, Zr();
+  for (const [i, r, n] of t) io(i, r, n);
 }
-function u0(e, t) {
+function g0(e, t) {
   return e === 0 ? Kr.get(t) ?? null : e === 1 ? jr.get(t) ?? null : null;
 }
-function to(e, t, i) {
+function io(e, t, i) {
   if (e === 0) Kr.set(t, i);
   else if (e === 1) jr.set(t, i);
   else return;
@@ -16677,7 +16690,7 @@ function to(e, t, i) {
   ]);
 }
 Zr();
-var d0 = class {
+var m0 = class {
   engine;
   constructor(e) {
     this.engine = e;
@@ -16687,16 +16700,16 @@ var d0 = class {
     const e = this.engine.hwSettings;
     if (!e || e.isOverlayEnabled === !1 || !this.engine.systemFont) return;
     const t = this.engine.systemFont.measureTextSize("A").height, i = Pa(e.displaySize.x, e.displaySize.y, t), r = typeof globalThis.document > "u" ? void 0 : globalThis.document.title;
-    if (!this.engine.activeBackend) throw new Error(bl);
-    this.engine.overlay = new Xd(i, Ju(r), this.engine.activeBackend, e);
+    if (!this.engine.activeBackend) throw new Error(Tl);
+    this.engine.overlay = new Wd(i, e1(r), this.engine.activeBackend, e);
   }
   attachInputSubsystems(e) {
     const t = this.engine.hwSettings;
-    t && (this.engine.pointer?.detach(), this.engine.pointer = new lu(), this.engine.pointer.attach(e, t.displaySize), this.engine.pointer.setIsCapturingScroll(t.isCapturingPointerScroll === !0), this.engine.keyboard?.detach(), this.engine.keyboard = new o0(), this.engine.keyboard.attach(e, { getTicks: () => this.engine.loop?.getTicks() ?? 0 }), this.engine.keyboard.setIsCapturingScroll(t.isCapturingKeyboardScroll === !0), c0(t.keyboardLayout ?? "versus"), e.removeEventListener("keydown", this.engine.capture.handleClipboardShortcutKeydown), e.addEventListener("keydown", this.engine.capture.handleClipboardShortcutKeydown), this.engine.gamepad?.detach(), this.engine.gamepad = new jc(), this.engine.gamepad.attach());
+    t && (this.engine.pointer?.detach(), this.engine.pointer = new hu(), this.engine.pointer.attach(e, t.displaySize), this.engine.pointer.setIsCapturingScroll(t.isCapturingPointerScroll === !0), this.engine.keyboard?.detach(), this.engine.keyboard = new u0(), this.engine.keyboard.attach(e, { getTicks: () => this.engine.loop?.getTicks() ?? 0 }), this.engine.keyboard.setIsCapturingScroll(t.isCapturingKeyboardScroll === !0), p0(t.keyboardLayout ?? "versus"), e.removeEventListener("keydown", this.engine.capture.handleClipboardShortcutKeydown), e.addEventListener("keydown", this.engine.capture.handleClipboardShortcutKeydown), this.engine.gamepad?.detach(), this.engine.gamepad = new Qc(), this.engine.gamepad.attach());
   }
   attachAudioSubsystem(e) {
     const t = this.engine.hwSettings;
-    t && (this.engine.audio?.detach(), this.engine.audio = new Bu(), this.engine.audio.attach(e, t.audioVoices ?? 16), this.engine.diagnostics.isCollectAudioMetersEnabled && this.engine.audio.enableBusMetering());
+    t && (this.engine.audio?.detach(), this.engine.audio = new Au(), this.engine.audio.attach(e, t.audioVoices ?? 16), this.engine.diagnostics.isCollectAudioMetersEnabled && this.engine.audio.enableBusMetering());
   }
   attachReducedMotion() {
     this.engine.reducedMotion?.detach(), this.engine.reducedMotion = new Xr(), this.engine.reducedMotion.attach((e) => this.engine.demo?.onReducedMotionChange?.(e));
@@ -16709,8 +16722,8 @@ var d0 = class {
   static VERSION_MINOR = 9;
   static VERSION_PATCH = 2;
   static _instance = null;
-  audioCommands = new Iu(this);
-  inputTrace = new hu();
+  audioCommands = new Mu(this);
+  inputTrace = new cu();
   hwSettings = null;
   device = null;
   context = null;
@@ -16726,7 +16739,7 @@ var d0 = class {
   isSeekParked = !1;
   seekChain = Promise.resolve();
   keyboard = null;
-  capture = new qu(this);
+  capture = new Ku(this);
   demo = null;
   lastCameraOffset = y.zero();
   pendingCameraReset = !1;
@@ -16736,24 +16749,24 @@ var d0 = class {
   isSeeking = !1;
   paletteEffects = new oa(() => this.frameLoop.getTickClockMs());
   random = new Rr();
-  seek = new r0(this);
+  seek = new o0(this);
   palette = null;
-  palettes = new i0(this);
+  palettes = new a0(this);
   overlay = null;
   systemFont = null;
   isDevGuardActive = !1;
-  draw = new Uu(this);
+  draw = new Nu(this);
   updateIntervalMs = 0;
   updating = !1;
   pointer = null;
   gamepad = null;
-  diagnostics = new t0(this);
+  diagnostics = new s0(this);
   canvas = null;
   reducedMotion = null;
-  subsystems = new d0(this);
-  frameLoop = new jd(this);
-  lifecycle = new e0(this);
-  responsive = new _f(this);
+  subsystems = new m0(this);
+  frameLoop = new Qd(this);
+  lifecycle = new n0(this);
+  responsive = new Uf(this);
   constructor() {
   }
   static get instance() {
@@ -16817,7 +16830,7 @@ var d0 = class {
     return this.splash?.isVisible ?? !1;
   }
   getLoadingAssetsCount() {
-    return dt.loadingCount + Xs.loadingCount + co.loadingCount;
+    return dt.loadingCount + Xs.loadingCount + uo.loadingCount;
   }
   getRenderer() {
     return this.renderer;
@@ -16863,7 +16876,7 @@ var d0 = class {
   }
   effectAdd(t) {
     if (!this.renderer) throw new Error("Cannot add effect: renderer not initialized.");
-    if (t.tier === "display" && this.hwSettings?.responsiveDisplay) throw new Error(Ml);
+    if (t.tier === "display" && this.hwSettings?.responsiveDisplay) throw new Error(Ol);
     this.renderer.addEffect(t);
   }
   effectRemove(t) {
@@ -16874,23 +16887,23 @@ var d0 = class {
     if (!this.renderer) throw new Error("Cannot clear effects: renderer not initialized.");
     this.renderer.clearEffects();
   }
-}, f0 = [
+}, y0 = [
   "image",
   "audio",
   "font",
   "other"
-], p0 = "blit386:asset-changed", g0 = "blit386:hot-reload", vt = null, ys = 0, m0 = new Set(f0), zt = /* @__PURE__ */ new Map(), y0 = {
+], v0 = "blit386:asset-changed", w0 = "blit386:hot-reload", vt = null, ys = 0, x0 = new Set(y0), zt = /* @__PURE__ */ new Map(), S0 = {
   image: "sprite sheet",
   audio: "sound",
   font: "font"
 };
-function v0(e) {
+function b0(e) {
   if (typeof e != "object" || e === null) return !1;
   const t = e;
-  return typeof t.url == "string" && typeof t.type == "string" && m0.has(t.type) && typeof t.timestamp == "number";
+  return typeof t.url == "string" && typeof t.type == "string" && x0.has(t.type) && typeof t.timestamp == "number";
 }
-async function w0(e) {
-  const t = xc(e);
+async function T0(e) {
+  const t = Sc(e);
   if (t) for (const n of t) n.beginHotReplace();
   let i;
   try {
@@ -16909,8 +16922,8 @@ async function w0(e) {
   }
   return "sheet";
 }
-async function x0(e) {
-  const t = I0(e);
+async function E0(e) {
+  const t = _0(e);
   if (!t || t.size === 0) return !1;
   const i = f.instance.palettes.getPalette();
   return await Promise.all([...t].map((r) => r.hotReload(e, i))), !0;
@@ -16920,7 +16933,7 @@ async function vs(e) {
     let t;
     switch (e.type) {
       case "image": {
-        const i = await w0(e.url);
+        const i = await T0(e.url);
         i === "cache" && console.info(`[BT] Refreshed the cached image '${e.url}'; no sprite sheet uses it, so nothing else to replace`), t = i !== "none";
         break;
       }
@@ -16928,19 +16941,19 @@ async function vs(e) {
         t = await Xs.hotReload(e.url);
         break;
       case "font":
-        t = await x0(e.url);
+        t = await E0(e.url);
         break;
       default:
-        ro(`Unrecognized asset type '${e.type}' for '${e.url}'`);
+        no(`Unrecognized asset type '${e.type}' for '${e.url}'`);
         return;
     }
-    t || console.info(`[BT] No loaded ${y0[e.type]} uses '${e.url}'; nothing to replace`);
+    t || console.info(`[BT] No loaded ${S0[e.type]} uses '${e.url}'; nothing to replace`);
   } catch (t) {
     console.error(`[BT] Asset hot reload failed for '${e.url}':`, t);
   }
 }
-function S0(e) {
-  if (!v0(e)) {
+function P0(e) {
+  if (!b0(e)) {
     console.error("[BT] Ignoring a malformed asset-changed event:", e);
     return;
   }
@@ -16949,9 +16962,9 @@ function S0(e) {
     zt.get(t) === r && zt.delete(t);
   });
 }
-function Up(e) {
+function Hp(e) {
   try {
-    e !== vt && e.on(p0, S0), vt = e;
+    e !== vt && e.on(v0, P0), vt = e;
   } catch (t) {
     console.error("[BT] Failed to register the hot-reload context:", t);
   }
@@ -16959,18 +16972,18 @@ function Up(e) {
 function pi() {
   return vt !== null;
 }
-function io() {
+function ro() {
   return ys += 1, ys;
 }
-function ro(e) {
+function no(e) {
   if (vt) {
     vt.invalidate(e);
     return;
   }
   globalThis.location.reload();
 }
-function no(e, t, i) {
-  console.log(`[BT] Hot reload #${t} (${e}) in ${i.toFixed(1)}ms`), (f.instance.getCanvas() ?? globalThis.window).dispatchEvent(new CustomEvent(g0, {
+function so(e, t, i) {
+  console.log(`[BT] Hot reload #${t} (${e}) in ${i.toFixed(1)}ms`), (f.instance.getCanvas() ?? globalThis.window).dispatchEvent(new CustomEvent(w0, {
     detail: {
       reason: e,
       generation: t
@@ -16982,10 +16995,10 @@ function no(e, t, i) {
 function wr(e) {
   return e !== null && typeof e == "object" && !Array.isArray(e);
 }
-function so() {
+function ao() {
   return new Array(128).fill(null);
 }
-function ao(e, t, i) {
+function oo(e, t, i) {
   if (t.length === 1) {
     const r = t.charCodeAt(0);
     r < 128 && (e[r] = i);
@@ -17006,17 +17019,17 @@ async function ws(e, t) {
   });
   return new TextDecoder().decode(n);
 }
-function b0(e) {
+function C0(e) {
   return typeof e == "string" && e.length > 0 ? e : "Unknown";
 }
-function oo(e, t) {
-  const i = T0(e);
+function lo(e, t) {
+  const i = R0(e);
   return Number.isFinite(i) && i > 0 ? i : t;
 }
 function xs(e, t) {
-  return Math.max(1, Math.trunc(oo(e, t)));
+  return Math.max(1, Math.trunc(lo(e, t)));
 }
-function T0(e) {
+function R0(e) {
   return typeof e == "number" || typeof e == "string" ? Number(e) : NaN;
 }
 function Ss(e, t) {
@@ -17026,10 +17039,10 @@ function Ss(e, t) {
   } catch {
     throw bs(e);
   }
-  if (!E0(i)) throw bs(e);
-  const r = i, n = Object.entries(r.glyphs), s = oh(n.length);
+  if (!B0(i)) throw bs(e);
+  const r = i, n = Object.entries(r.glyphs), s = lh(n.length);
   if (s) throw new W(s);
-  const a = lh(r.texture);
+  const a = hh(r.texture);
   if (a) throw new W(a);
   return {
     data: r,
@@ -17037,25 +17050,25 @@ function Ss(e, t) {
   };
 }
 function bs(e) {
-  return /* @__PURE__ */ new Error(`The font file '${e}' is broken or not a valid .btfont file. Check that it's the right file.` + lo(e, ".btfont"));
+  return /* @__PURE__ */ new Error(`The font file '${e}' is broken or not a valid .btfont file. Check that it's the right file.` + ho(e, ".btfont"));
 }
-function E0(e) {
+function B0(e) {
   return wr(e) && typeof e.texture == "string" && e.texture.length > 0 && wr(e.glyphs);
 }
-function P0(e) {
+function A0(e) {
   return wr(e);
 }
 function Ts(e) {
   for (const [t, i] of e) {
-    if (!P0(i)) throw new W(qo(xr(t)));
-    const r = uh(i, xr(t));
+    if (!A0(i)) throw new W(Ko(xr(t)));
+    const r = dh(i, xr(t));
     if (r) throw new W(r);
   }
 }
 function Es(e, t, i) {
-  const r = /* @__PURE__ */ new Map(), n = so();
+  const r = /* @__PURE__ */ new Map(), n = ao();
   for (const [s, a] of e) {
-    const o = dh(a, t, i, xr(s));
+    const o = fh(a, t, i, xr(s));
     if (o) throw new W(o);
     const l = {
       rect: new w(a.x, a.y, a.w, a.h),
@@ -17063,7 +17076,7 @@ function Es(e, t, i) {
       offsetY: a.oy,
       advance: a.adv
     };
-    r.set(s, l), ao(n, s, l);
+    r.set(s, l), oo(n, s, l);
   }
   return {
     glyphs: r,
@@ -17072,20 +17085,20 @@ function Es(e, t, i) {
 }
 function Ps(e, t) {
   if (e.toLowerCase().startsWith("data:image/png;base64,")) return Rs(e);
-  const i = new URL(e, ke(t)).href, r = hh(i, t);
+  const i = new URL(e, Fe(t)).href, r = ch(i, t);
   return r ? Promise.reject(new W(r)) : Rs(i);
 }
-function C0(e) {
+function I0(e) {
   return e.toLowerCase().startsWith("data:image/png;base64,") ? e : oi(e);
 }
-function R0(e) {
+function M0(e) {
   return `The font file '${e}' stopped loading - no data arrived for ${Pr / 1e3} seconds. Check your connection and try refreshing the page.`;
 }
 function Cs(e, t) {
-  const i = t === 404 ? `Can't find the font file '${e}'. Check that the file exists and the path is spelled correctly.` : `The server had a problem loading the font file '${e}'. Try refreshing the page.`, r = [], n = Sr(e, "fonts"), s = lo(e, ".btfont");
+  const i = t === 404 ? `Can't find the font file '${e}'. Check that the file exists and the path is spelled correctly.` : `The server had a problem loading the font file '${e}'. Try refreshing the page.`, r = [], n = Sr(e, "fonts"), s = ho(e, ".btfont");
   return n && r.push(n), s && r.push(s), r.length > 0 ? `${i} ${r.join(" ")}` : i;
 }
-function lo(e, t) {
+function ho(e, t) {
   const i = br(e);
   return i !== "" && i !== t ? `The extension '${i}' looks wrong for this file. Did you mean '${t}'?` : "";
 }
@@ -17114,15 +17127,15 @@ function Rs(e) {
     }, r.crossOrigin = "anonymous", r.src = e;
   });
 }
-var Vt = 128, Qi = 0, B0 = 1114111, A0 = "�";
+var Vt = 128, Qi = 0, O0 = 1114111, D0 = "�";
 function Bs(e) {
-  return e.get(A0) ?? null;
+  return e.get(D0) ?? null;
 }
-var ho = new qs();
-function I0(e) {
-  return ho.get(e);
+var co = new qs();
+function _0(e) {
+  return co.get(e);
 }
-var co = class Qt {
+var uo = class Qt {
   name;
   size;
   lineHeight;
@@ -17145,8 +17158,8 @@ var co = class Qt {
     return Array.from(this.glyphs.keys()).filter((t) => [...t].length === 1).map((t) => t.codePointAt(0)).filter((t) => t !== void 0).sort((t, i) => t - i);
   }
   static createFromGlyphs(t, i, r, n, s, a) {
-    const o = new Map(i), l = so();
-    for (const [h, c] of o) ao(l, h, c);
+    const o = new Map(i), l = ao();
+    for (const [h, c] of o) oo(l, h, c);
     return new Qt(t, o, l, r, n, s, a);
   }
   static async load(t) {
@@ -17166,12 +17179,12 @@ var co = class Qt {
         return g(), Ss(t, await ws(m, g));
       });
     } catch (p) {
-      throw p instanceof Cr ? new Error(R0(t), { cause: p }) : p;
+      throw p instanceof Cr ? new Error(M0(t), { cause: p }) : p;
     }
     const { data: r, glyphEntries: n } = i;
     Ts(n);
-    const s = await Ps(r.texture, t), a = new li(s), { glyphs: o, asciiGlyphs: l } = Es(n, a.width, a.height), h = oo(r.size, 12), c = xs(r.lineHeight, h), u = xs(r.baseline, h), d = new Qt(a, o, l, b0(r.name), h, c, u);
-    return pi() && ho.add(t, d), d;
+    const s = await Ps(r.texture, t), a = new li(s), { glyphs: o, asciiGlyphs: l } = Es(n, a.width, a.height), h = lo(r.size, 12), c = xs(r.lineHeight, h), u = xs(r.baseline, h), d = new Qt(a, o, l, C0(r.name), h, c, u);
+    return pi() && co.add(t, d), d;
   }
   getGlyph(t) {
     let i = null;
@@ -17183,7 +17196,7 @@ var co = class Qt {
   }
   getGlyphByCode(t) {
     let i;
-    return t < Vt ? i = this.asciiGlyphs[t] ?? this.fallbackGlyph : Number.isInteger(t) && t <= B0 ? i = this.glyphs.get(String.fromCodePoint(t)) ?? this.fallbackGlyph : i = this.fallbackGlyph, i;
+    return t < Vt ? i = this.asciiGlyphs[t] ?? this.fallbackGlyph : Number.isInteger(t) && t <= O0 ? i = this.glyphs.get(String.fromCodePoint(t)) ?? this.fallbackGlyph : i = this.fallbackGlyph, i;
   }
   getSpriteSheet() {
     return this.spriteSheet;
@@ -17229,14 +17242,14 @@ var co = class Qt {
     if (!r.ok) throw new Error(Cs(t, r.status));
     const { data: n, glyphEntries: s } = Ss(t, await ws(r));
     Ts(s);
-    const a = await Ps(C0(n.texture), t), o = at(a), { glyphs: l, asciiGlyphs: h } = Es(s, o.width, o.height);
+    const a = await Ps(I0(n.texture), t), o = at(a), { glyphs: l, asciiGlyphs: h } = Es(s, o.width, o.height);
     if (this.spriteSheet.hotReplaceImage(a, i), this.spriteSheet.status === "ready") {
       this.glyphs = l, this.fallbackGlyph = Bs(l);
       for (let c = 0; c < this.asciiGlyphs.length; c++) this.asciiGlyphs[c] = h[c] ?? null;
       this.clearMeasureCache();
     }
   }
-}, $e = 0, Et = 0.08, gi = 0.12, uo = 0.1;
+}, $e = 0, Et = 0.08, gi = 0.12, fo = 0.1;
 function He(e, t) {
   if (!Number.isFinite(t)) throw new RangeError(Zt(`BT.synthPreset.${e}()`, t));
   return new Rr(t);
@@ -17244,7 +17257,7 @@ function He(e, t) {
 function H(e, t) {
   return 1 + e.float(-t, t);
 }
-function M0(e = $e) {
+function F0(e = $e) {
   const t = He("jump", e), i = 300 * H(t, Et);
   return {
     waveform: "square",
@@ -17261,7 +17274,7 @@ function M0(e = $e) {
     seed: e
   };
 }
-function O0(e = $e) {
+function k0(e = $e) {
   const t = He("pickup", e), i = 880 * H(t, Et);
   return {
     waveform: "square",
@@ -17277,13 +17290,13 @@ function O0(e = $e) {
     seed: e
   };
 }
-function D0(e = $e) {
+function L0(e = $e) {
   const t = He("explosion", e);
   return {
     waveform: "sawtooth",
     frequency: 90 * H(t, Et),
     duration: 0.6 * H(t, gi),
-    noiseMix: Fe(0.85 * H(t, uo)),
+    noiseMix: ke(0.85 * H(t, fo)),
     envelope: {
       attack: 0,
       decay: 0.1,
@@ -17293,7 +17306,7 @@ function D0(e = $e) {
     seed: e
   };
 }
-function _0(e = $e) {
+function U0(e = $e) {
   const t = He("laser", e), i = 1200 * H(t, Et);
   return {
     waveform: "sawtooth",
@@ -17309,13 +17322,13 @@ function _0(e = $e) {
     seed: e
   };
 }
-function k0(e = $e) {
+function N0(e = $e) {
   const t = He("hit", e);
   return {
     waveform: "square",
     frequency: 150 * H(t, Et),
     duration: 0.12,
-    noiseMix: Fe(0.5 * H(t, uo)),
+    noiseMix: ke(0.5 * H(t, fo)),
     envelope: {
       attack: 0,
       decay: 0.03,
@@ -17325,7 +17338,7 @@ function k0(e = $e) {
     seed: e
   };
 }
-function F0(e = $e) {
+function G0(e = $e) {
   return {
     waveform: "sine",
     frequency: 660 * H(He("blip", e), 0.03),
@@ -17339,7 +17352,7 @@ function F0(e = $e) {
     seed: e
   };
 }
-var L0 = {
+var z0 = {
   get isAudioUnlocked() {
     return f.instance.audioCommands.isAudioUnlocked();
   },
@@ -17382,18 +17395,18 @@ var L0 = {
   },
   musicVolumeGet: () => f.instance.audioCommands.musicVolumeGet(),
   synthPreset: {
-    jump: M0,
-    pickup: O0,
-    explosion: D0,
-    laser: _0,
-    hit: k0,
-    blip: F0
+    jump: F0,
+    pickup: k0,
+    explosion: L0,
+    laser: U0,
+    hit: N0,
+    blip: G0
   }
 };
 function xe(e, t = "Demo Error") {
-  f.instance.isDevMode() ? Da(t, e, N1()) : Oa(t, e);
+  f.instance.isDevMode() ? Da(t, e, G1()) : Oa(t, e);
 }
-function F(e) {
+function k(e) {
   e instanceof Error ? xe(e.message) : xe(String(e));
 }
 function ct() {
@@ -17403,7 +17416,7 @@ function st() {
   return f.instance.getHardwareSettings() ?? di();
 }
 function Zi(e, t) {
-  return fe.includes(e) ? u0(t, e) : null;
+  return fe.includes(e) ? g0(t, e) : null;
 }
 var re = {
   isDown: (e, t = 0) => {
@@ -17468,7 +17481,7 @@ var re = {
   },
   buttonReleased: (e, t = 0) => re.isReleased(e, t),
   inputMap: (e, t, ...i) => {
-    e !== 0 && e !== 1 || fe.includes(t) && to(e, t, [...i]);
+    e !== 0 && e !== 1 || fe.includes(t) && io(e, t, [...i]);
   },
   inputMapReset: () => {
     Zr();
@@ -17504,22 +17517,22 @@ var re = {
   },
   isAnyButtonReleased: (e = 0) => f.instance.getGamepad()?.isAnyButtonReleased(e) ?? !1
 };
-function U0(e, t, i) {
+function V0(e, t, i) {
   const r = Math.max(0, t.x - i.x), n = Math.max(0, t.y - i.y);
   return y.fromXYUnchecked(Math.max(0, Math.min(r, e.x)), Math.max(0, Math.min(n, e.y)));
 }
-var N0 = {
+var $0 = {
   cameraSet: (e) => {
     f.instance.setCameraOffset(e);
   },
   get camera() {
     return f.instance.getCameraOffset();
   },
-  cameraClamp: (e, t, i) => U0(e, t, i ?? st().displaySize.clone()),
+  cameraClamp: (e, t, i) => V0(e, t, i ?? st().displaySize.clone()),
   cameraReset: () => {
     f.instance.resetCamera();
   }
-}, G0 = {
+}, H0 = {
   FLIP_H: 1,
   FLIP_V: 2,
   ROT_90_CW: 4,
@@ -17555,12 +17568,12 @@ var N0 = {
   BTN_SHOULDER: 768,
   BTN_L2: hi,
   BTN_R2: ci,
-  BTN_TRIGGER: _c,
+  BTN_TRIGGER: Fc,
   BTN_POINTER_ANY: Yt,
   DEFAULT_KEYBOARD_PLAYER1: Wr,
   DEFAULT_KEYBOARD_PLAYER2: qr,
-  DEFAULT_KEYBOARD_SINGLE_PLAYER1: Za,
-  DEFAULT_KEYBOARD_SINGLE_PLAYER2: Ja
+  DEFAULT_KEYBOARD_SINGLE_PLAYER1: Ja,
+  DEFAULT_KEYBOARD_SINGLE_PLAYER2: eo
 };
 function L(e) {
   return f.instance.getRenderer() !== null ? !0 : (xe(`Can't use BT.${e}() yet because the engine is still starting.
@@ -17585,13 +17598,13 @@ function Je(e) {
 function Ji(e) {
   xe(`Did you forget to use 'await' before ${e}?`, "Missing await");
 }
-var z0 = {
+var Y0 = {
   clear: (e) => {
     if (L("clear"))
       try {
         f.instance.draw.setClearColor(e);
       } catch (t) {
-        F(t);
+        k(t);
       }
   },
   clearRect: (e, t) => {
@@ -17599,7 +17612,7 @@ var z0 = {
       try {
         f.instance.draw.clearRect(e, t);
       } catch (i) {
-        F(i);
+        k(i);
       }
   },
   drawPixel: (e, t, i) => {
@@ -17620,7 +17633,7 @@ var z0 = {
         ].filter((n) => n !== "undefined").join(", ");
         xe(`drawPixel expects (x, y, paletteIndex) or (Vector2i, paletteIndex). Got: [${r}]`, "Wrong drawPixel Arguments");
       } catch (r) {
-        F(r);
+        k(r);
       }
   },
   drawLine: (e, t, i) => {
@@ -17628,7 +17641,7 @@ var z0 = {
       try {
         f.instance.draw.drawLine(e, t, i);
       } catch (r) {
-        F(r);
+        k(r);
       }
   },
   drawRect: (e, t) => {
@@ -17636,7 +17649,7 @@ var z0 = {
       try {
         f.instance.draw.drawRect(e, t);
       } catch (i) {
-        F(i);
+        k(i);
       }
   },
   drawRectFill: (e, t) => {
@@ -17644,12 +17657,12 @@ var z0 = {
       try {
         f.instance.draw.drawRectFill(e, t);
       } catch (i) {
-        F(i);
+        k(i);
       }
   },
   get systemFont() {
     const e = f.instance.getSystemFont();
-    if (!e) throw new Error(il);
+    if (!e) throw new Error(rl);
     return e;
   },
   systemPrint: (e, t, i) => {
@@ -17657,7 +17670,7 @@ var z0 = {
       try {
         f.instance.draw.drawSystemText(e, t, i);
       } catch (r) {
-        F(r);
+        k(r);
       }
   },
   systemPrintMeasure: (e) => {
@@ -17675,7 +17688,7 @@ var z0 = {
         }
         f.instance.draw.drawBitmapText(e, t, i, r);
       } catch (n) {
-        F(n);
+        k(n);
       }
   },
   drawSprite: ((e, t, i, r) => {
@@ -17692,7 +17705,7 @@ var z0 = {
         const n = typeof t;
         throw new Error(n === "string" ? "drawSprite does not accept a frame name yet; pass a Rect2i source rectangle" : n === "number" ? "drawSprite does not accept raw source numbers yet; pass a Rect2i source rectangle" : `drawSprite expects a Rect2i source rectangle, got ${Je(t)}`);
       } catch (n) {
-        F(n);
+        k(n);
       }
   }),
   drawTile: ((e, t, i, r, n, s) => {
@@ -17725,7 +17738,7 @@ var z0 = {
         ].map(Je).filter((o) => o !== "undefined").join(", ");
         xe(`drawTile expects (sheet, index, destPos), (sheet, col, row, destPos), or (sheet, col, row, tileSize, destPos), each with an optional paletteOffset. Got: [sheet, ${a}]`, "Wrong drawTile Arguments");
       } catch (a) {
-        F(a);
+        k(a);
       }
   }),
   drawNineSlice: (e, t, i = 0) => {
@@ -17733,7 +17746,7 @@ var z0 = {
       try {
         f.instance.draw.drawNineSlice(e, t, i);
       } catch (r) {
-        F(r);
+        k(r);
       }
   }
 }, Q = class {
@@ -17833,12 +17846,12 @@ var z0 = {
   curvature = 0.05;
   label = "BarrelDistortion";
   uniformBytes = 16;
-  fragmentShader = V0;
+  fragmentShader = X0;
   writeUniforms(e, t) {
     const i = this.uniformData;
     i && (i[0] = t.x, i[1] = t.y, i[2] = this.curvature, i[3] = 0);
   }
-}, V0 = `
+}, X0 = `
 struct Params {
     resolution: vec2<f32>,
     curvature: f32,
@@ -17874,12 +17887,12 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   glow = 0.18;
   label = "Bloom";
   uniformBytes = 16;
-  fragmentShader = $0;
+  fragmentShader = W0;
   writeUniforms(e, t) {
     const i = this.uniformData;
     i && (i[0] = t.x, i[1] = t.y, i[2] = this.spread, i[3] = this.glow);
   }
-}, $0 = `
+}, W0 = `
 struct Params {
     resolution: vec2<f32>,
     spread: f32,
@@ -17912,12 +17925,12 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   amount = 1;
   label = "Flicker";
   uniformBytes = 16;
-  fragmentShader = H0;
+  fragmentShader = q0;
   writeUniforms(e, t) {
     const i = this.uniformData;
     i && (i[0] = t.x, i[1] = t.y, i[2] = this.amount, i[3] = 0);
   }
-}, H0 = `
+}, q0 = `
 struct Params {
     resolution: vec2<f32>,
     amount: f32,
@@ -17939,12 +17952,12 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   time = 0;
   label = "Noise";
   uniformBytes = 16;
-  fragmentShader = Y0;
+  fragmentShader = K0;
   writeUniforms(e, t) {
     const i = this.uniformData;
     i && (i[0] = t.x, i[1] = t.y, i[2] = this.amount, i[3] = this.time);
   }
-}, Y0 = `
+}, K0 = `
 struct Params {
     resolution: vec2<f32>,
     amount: f32,
@@ -17977,12 +17990,12 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   density = 240;
   label = "Scanlines";
   uniformBytes = 16;
-  fragmentShader = X0;
+  fragmentShader = j0;
   writeUniforms(e, t) {
     const i = this.uniformData;
     i && (i[0] = this.amount, i[1] = this.strength, i[2] = this.density, i[3] = 0);
   }
-}, X0 = `
+}, j0 = `
 struct Params {
     amount: f32,
     strength: f32,
@@ -18009,17 +18022,17 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
 
     return vec4<f32>(color.rgb * scaled, color.a);
 }
-`, fo = class extends Q {
+`, po = class extends Q {
   tier = "display";
   amount = 0.35;
   label = "Vignette";
   uniformBytes = 16;
-  fragmentShader = W0;
+  fragmentShader = Q0;
   writeUniforms(e, t) {
     const i = this.uniformData;
     i && (i[0] = t.x, i[1] = t.y, i[2] = this.amount, i[3] = 0);
   }
-}, W0 = `
+}, Q0 = `
 struct Params {
     resolution: vec2<f32>,
     amount: f32,
@@ -18046,12 +18059,12 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     return vec4<f32>(color.rgb * weight, color.a);
 }
 `;
-function q0() {
+function Z0() {
   const e = new Jr();
   e.curvature = 0.04;
   const t = new nn();
   t.amount = 0.5, t.strength = -7;
-  const i = new fo();
+  const i = new po();
   i.amount = 0.4;
   const r = new rn();
   r.amount = 0.012;
@@ -18067,17 +18080,17 @@ function q0() {
     s
   ];
 }
-var K0 = class extends Q {
+var J0 = class extends Q {
   tier = "display";
   aberration = 1;
   label = "ChromaticAberration";
   uniformBytes = 16;
-  fragmentShader = j0;
+  fragmentShader = ep;
   writeUniforms(e, t) {
     const i = this.uniformData;
     i && (i[0] = t.x, i[1] = t.y, i[2] = this.aberration, i[3] = 0);
   }
-}, j0 = `
+}, ep = `
 struct Params {
     resolution: vec2<f32>,
     aberration: f32,
@@ -18096,18 +18109,18 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     let b = textureSample(src, samp, in.uv + off).b;
     return vec4<f32>(r, center.g, b, center.a);
 }
-`, Q0 = class extends Q {
+`, tp = class extends Q {
   tier = "display";
   amount = 0.06;
   time = 0;
   label = "Interference";
   uniformBytes = 16;
-  fragmentShader = Z0;
+  fragmentShader = ip;
   writeUniforms(e, t) {
     const i = this.uniformData;
     i && (i[0] = t.x, i[1] = t.y, i[2] = this.amount, i[3] = this.time);
   }
-}, Z0 = `
+}, ip = `
 struct Params {
     resolution: vec2<f32>,
     amount: f32,
@@ -18134,19 +18147,19 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
 
     return textureSample(src, samp, in.uv + off);
 }
-`, J0 = class extends Q {
+`, rp = class extends Q {
   tier = "display";
   intensity = 0.18;
   size = 6;
   border = 0.5;
   label = "RGBMask";
   uniformBytes = 32;
-  fragmentShader = ep;
+  fragmentShader = np;
   writeUniforms(e, t) {
     const i = this.uniformData;
     i && (i[0] = t.x, i[1] = t.y, i[2] = this.intensity, i[3] = Math.max(this.size, 1e-3), i[4] = this.border);
   }
-}, ep = `
+}, np = `
 struct Params {
     resolution: vec2<f32>,
     intensity: f32,
@@ -18189,19 +18202,19 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     let modulated = color.rgb * (1.0 + (maskColor - vec3<f32>(1.0)) * params.intensity);
     return vec4<f32>(modulated, color.a);
 }
-`, tp = class extends Q {
+`, sp = class extends Q {
   tier = "display";
   amount = 0.1;
   speed = 1;
   time = 0;
   label = "RollLine";
   uniformBytes = 32;
-  fragmentShader = ip;
+  fragmentShader = ap;
   writeUniforms(e, t) {
     const i = this.uniformData;
     i && (i[0] = t.x, i[1] = t.y, i[2] = this.amount, i[3] = this.speed, i[4] = this.time);
   }
-}, ip = `
+}, ap = `
 struct Params {
     resolution: vec2<f32>,
     amount: f32,
@@ -18231,18 +18244,18 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     return vec4<f32>(color.rgb * (1.0 + line * 1.5), color.a);
 }
 `;
-function rp() {
+function op() {
   const e = new Jr();
   e.curvature = 0.05;
-  const t = new K0();
+  const t = new J0();
   t.aberration = 1;
-  const i = new Q0();
+  const i = new tp();
   i.amount = 0.06;
-  const r = new tp();
+  const r = new sp();
   r.amount = 0.1, r.speed = 1;
   const n = new nn();
   n.amount = 0.55, n.strength = -8;
-  const s = new J0();
+  const s = new rp();
   s.intensity = 0.18, s.size = 6, s.border = 0.5;
   const a = new rn();
   a.amount = 0.025;
@@ -18261,12 +18274,12 @@ function rp() {
     l
   ];
 }
-function np() {
+function lp() {
   const e = new Jr();
   e.curvature = 0.04;
   const t = new nn();
   t.amount = 0.55, t.strength = -7.5;
-  const i = new fo();
+  const i = new po();
   i.amount = 0.35;
   const r = new rn();
   r.amount = 0.018;
@@ -18282,13 +18295,13 @@ function np() {
     s
   ];
 }
-var sp = {
+var hp = {
   effectAdd: (e) => {
     if (L("effectAdd"))
       try {
         f.instance.effectAdd(e);
       } catch (t) {
-        F(t);
+        k(t);
       }
   },
   effectRemove: (e) => {
@@ -18296,7 +18309,7 @@ var sp = {
       try {
         f.instance.effectRemove(e);
       } catch (t) {
-        F(t);
+        k(t);
       }
   },
   effectClear: () => {
@@ -18304,16 +18317,16 @@ var sp = {
       try {
         f.instance.effectClear();
       } catch (e) {
-        F(e);
+        k(e);
       }
   },
   preset: {
-    crtPipBoy: rp,
-    amber: q0,
-    green: np
+    crtPipBoy: op,
+    amber: Z0,
+    green: lp
   }
-}, ap = "testState() threw a value with no readable message";
-function op(e) {
+}, cp = "testState() threw a value with no readable message";
+function up(e) {
   if (typeof e == "string") return e;
   try {
     if (e instanceof Error) {
@@ -18322,7 +18335,7 @@ function op(e) {
     }
   } catch {
   }
-  return ap;
+  return cp;
 }
 var Be = {
   init: async (e, t) => await f.instance.init(e, t),
@@ -18390,7 +18403,7 @@ var Be = {
         ticks: e,
         backend: t,
         state: null,
-        error: op(r)
+        error: up(r)
       };
     }
   },
@@ -18410,13 +18423,13 @@ var Be = {
     return f.instance.isReducedMotionPreferred();
   },
   captureFrame: async (e = {}) => await f.instance.capture.captureFrame(e.size),
-  renderAt: (e, t = {}) => typeof t != "object" || t === null || Array.isArray(t) ? Promise.reject(new Error(Ll(t))) : f.instance.seek.renderAt(e, t.from),
+  renderAt: (e, t = {}) => typeof t != "object" || t === null || Array.isArray(t) ? Promise.reject(new Error(Ul(t))) : f.instance.seek.renderAt(e, t.from),
   resume: () => f.instance.seek.resume(),
   downloadFrame: async (e = "blit386-capture.png", t = {}) => {
     const i = await f.instance.capture.captureFrame(t.size);
     Ta(i, e);
   }
-}, lp = {
+}, dp = {
   paletteCreate: (e = 256) => new pt(e),
   paletteSet: (e) => {
     if (!(e instanceof pt)) {
@@ -18460,7 +18473,7 @@ var Be = {
   spritesRefresh: () => {
     f.instance.palettes.spritesRefresh();
   }
-}, po = {
+}, go = {
   pointerPos: (e = 0) => f.instance.getPointer()?.getPos(e) ?? new y(),
   nativeScreenToDisplayPos: (e, t) => {
     const i = f.instance.getCanvas(), r = f.instance.getHardwareSettings()?.displaySize;
@@ -18476,7 +18489,7 @@ var Be = {
     return i ? i.getDeltaTo(t, e, ct()) : (e.x = 0, e.y = 0, e);
   },
   isPointerActive: (e = 0) => f.instance.getPointer()?.isActive(e) ?? !1,
-  pointerPosValid: (e = 0) => po.isPointerActive(e),
+  pointerPosValid: (e = 0) => go.isPointerActive(e),
   get pointerScrollDelta() {
     return f.instance.getPointer()?.getScrollDelta(ct()) ?? 0;
   },
@@ -18486,16 +18499,16 @@ var Be = {
   showCursor: () => {
     f.instance.getPointer()?.showCursor();
   }
-}, Np = class extends Ka {
+}, Yp = class extends ja {
   blockSize = 4;
   label = "PixelMosaic";
   uniformBytes = 16;
-  fragmentShaderUint = hp;
+  fragmentShaderUint = fp;
   writeUniforms(e, t) {
     const i = this.uniformData;
     i && (i[0] = t.x, i[1] = t.y, i[2] = this.blockSize, i[3] = 0);
   }
-}, hp = `
+}, fp = `
 struct Params {
     resolution: vec2<f32>,
     blockSize: f32,
@@ -18524,11 +18537,11 @@ fn fs_main(in: VsOut) -> @location(0) u32 {
     let idx = textureLoad(src, vec2<i32>(sx, sy), 0).r;
     return idx;
 }
-`, go = [
+`, mo = [
   "displaySize",
   "drawingBufferSize",
   "maxCanvasSize"
-], mo = [
+], yo = [
   "targetFPS",
   "backend",
   "audioVoices",
@@ -18540,7 +18553,7 @@ fn fs_main(in: VsOut) -> @location(0) u32 {
   "preferredOrientation",
   "isDetectingDroppedFrames",
   "isFrameCaptureShortcutEnabled"
-], yo = [
+], vo = [
   "isOverlayEnabled",
   "isOverlayVisibleAtStart",
   "isOverlayToggleHintVisible",
@@ -18555,36 +18568,36 @@ fn fs_main(in: VsOut) -> @location(0) u32 {
   "isOverlayRendererDiagnosticsBarEnabled",
   "isOverlayAudioMetersEnabled",
   "overlayAudioMeterHeight"
-], vo = [
+], wo = [
   "overlayStyle",
   "overlayTimingChartStyle",
   "overlayAudioMeterStyle",
   "responsiveDisplay"
-], Gp = [
-  ...go,
+], Xp = [
   ...mo,
   ...yo,
-  ...vo
-], cp = /^class\s+[$A-Za-z_][$\w]*/;
-function up(e, t) {
+  ...vo,
+  ...wo
+], pp = /^class\s+[$A-Za-z_][$\w]*/;
+function gp(e, t) {
   return e === void 0 || t === void 0 ? e === t : e.isEqual(t);
 }
-function dp(e, t) {
+function mp(e, t) {
   const i = e.responsiveDisplay !== void 0 && t.responsiveDisplay !== void 0 ? La(t.responsiveDisplay) : null;
-  for (const r of go) {
+  for (const r of mo) {
     if (i && r === "displaySize") {
       if (!t.displaySize.isEqual(i)) return !0;
       continue;
     }
-    if (!up(e[r], t[r])) return !0;
+    if (!gp(e[r], t[r])) return !0;
   }
-  for (const r of [...mo, ...yo]) if (e[r] !== t[r]) return !0;
-  for (const r of vo) if (JSON.stringify(e[r]) !== JSON.stringify(t[r])) return !0;
+  for (const r of [...yo, ...vo]) if (e[r] !== t[r]) return !0;
+  for (const r of wo) if (JSON.stringify(e[r]) !== JSON.stringify(t[r])) return !0;
   return !1;
 }
 function As(e) {
   const t = e.prototype, i = typeof t.init == "function" ? t.init.toString() : "";
-  let r = e.toString().replace(cp, "class");
+  let r = e.toString().replace(pp, "class");
   for (const n of Object.getOwnPropertyNames(e.prototype)) {
     if (n === "constructor") continue;
     const s = Object.getOwnPropertyDescriptor(e.prototype, n)?.value;
@@ -18592,30 +18605,30 @@ function As(e) {
   }
   return i + r;
 }
-function fp(e) {
+function yp(e) {
   try {
     return new e();
   } catch (t) {
     return console.error("[BT] Hot reload failed; keeping the previous version running:", t), null;
   }
 }
-var wo = "aborted", pp = "no-diff", xo = "reload";
-function gp(e) {
-  let t;
+var xo = "aborted", vp = "no-diff", So = "reload";
+function wp(e) {
+  let t, i;
   try {
-    t = Fa(e.configure?.());
-  } catch (n) {
-    return console.error("[BT] Hot reload failed; keeping the previous version running:", n), wo;
+    t = e.configure?.(), i = ka(t);
+  } catch (s) {
+    return console.error("[BT] Hot reload failed; keeping the previous version running:", s), xo;
   }
-  const i = qa();
-  i && (t.backend = i);
-  const r = f.instance.getHardwareSettings();
-  return r && dp(r, t) ? (ro("Hardware settings changed"), xo) : pp;
+  const r = Ka();
+  r && (i.backend = r), Wa(i, t);
+  const n = f.instance.getHardwareSettings();
+  return n && mp(n, i) ? (no("Hardware settings changed"), So) : vp;
 }
-async function mp(e, t, i) {
+async function xp(e, t, i) {
   const r = Object.fromEntries(Object.entries(e));
   if (!await f.instance.hotReplaceDemo(t)) return !1;
-  const n = io();
+  const n = ro();
   try {
     t.onHotReload?.({
       reason: "reinit",
@@ -18625,11 +18638,11 @@ async function mp(e, t, i) {
   } catch (s) {
     console.error("[BT] onHotReload threw:", s);
   }
-  return f.instance.resumeHaltedLoop(), no("reinit", n, performance.now() - i), !0;
+  return f.instance.resumeHaltedLoop(), so("reinit", n, performance.now() - i), !0;
 }
-function yp(e, t, i) {
+function Sp(e, t, i) {
   Object.setPrototypeOf(e, t.prototype);
-  const r = io();
+  const r = ro();
   try {
     e.onHotReload?.({
       reason: "methods",
@@ -18638,27 +18651,43 @@ function yp(e, t, i) {
   } catch (n) {
     console.error("[BT] onHotReload threw:", n);
   }
-  f.instance.resumeHaltedLoop(), no("methods", r, performance.now() - i);
+  f.instance.resumeHaltedLoop(), so("methods", r, performance.now() - i);
 }
-async function vp(e) {
+async function bp(e) {
   const t = performance.now(), i = f.instance.getDemo();
   if (!i)
     return console.error("[BT] Hot reload failed; keeping the previous version running: no active demo instance"), !1;
-  const r = fp(e);
+  const r = yp(e);
   if (!r) return !1;
-  const n = gp(r);
-  return n === xo ? !0 : n === wo ? !1 : As(i.constructor) !== As(e) ? mp(i, r, t) : (yp(i, e, t), !0);
+  const n = wp(r);
+  return n === So ? !0 : n === xo ? !1 : As(i.constructor) !== As(e) ? xp(i, r, t) : (Sp(i, e, t), !0);
 }
 var Is = Promise.resolve();
-function wp(e) {
-  const t = Is.then(() => vp(e));
+function Tp(e) {
+  const t = Is.then(() => bp(e));
   return Is = t.catch(() => {
   }), t;
 }
-async function xp() {
+async function Ep() {
   document.readyState === "loading" && await new Promise((e) => {
     document.addEventListener("DOMContentLoaded", () => e(), { once: !0 });
   });
+}
+function Pp() {
+  if (window.self === window.top || navigator.userActivation?.hasBeenActive) return !0;
+  try {
+    return window.top?.document !== void 0;
+  } catch {
+    return !1;
+  }
+}
+function Cp(e) {
+  if (Pp())
+    try {
+      e.focus({ preventScroll: !0 });
+    } catch {
+      e.focus();
+    }
 }
 function ai(e, t, i, r, n) {
   return Da(e, t, r), n?.(i), {
@@ -18666,15 +18695,15 @@ function ai(e, t, i, r, n) {
     error: i
   };
 }
-function Sp(e, t, i) {
-  const r = z1(e);
+function Rp(e, t, i) {
+  const r = V1(e);
   let n;
-  return r ? n = { success: !0 } : n = ai("Canvas Error", zo(e), /* @__PURE__ */ new Error(`Canvas element '${e}' not found`), t, i), {
+  return r ? n = { success: !0 } : n = ai("Canvas Error", Vo(e), /* @__PURE__ */ new Error(`Canvas element '${e}' not found`), t, i), {
     canvas: r,
     result: n
   };
 }
-async function bp(e, t, i, r, n) {
+async function Bp(e, t, i, r, n) {
   const s = new e();
   if (typeof s.update != "function" || typeof s.render != "function") return ai("Demo Setup Error", "Your Demo class is missing update() or render(). Add both methods so the engine knows what to run each frame.", /* @__PURE__ */ new Error("Demo class is missing update() or render()"), i, n);
   let a, o;
@@ -18698,35 +18727,27 @@ async function bp(e, t, i, r, n) {
   } : hn, o ?? /* @__PURE__ */ new Error("Engine initialization failed"), i, n);
   return l;
 }
-async function Tp(e) {
+async function Ap(e) {
   if (f.instance.isInitializing())
     return console.error("[BT] bootstrap() was called while the engine is still initializing. Wait for the first call to settle."), !1;
   if (!f.instance.isInitialized()) return null;
   if (pi()) {
-    const t = await wp(e);
-    return t && G1(), t;
+    const t = await Tp(e);
+    return t && z1(), t;
   }
   return console.error("[BT] bootstrap() was called again while already initialized, with no hot-reload context registered. Reload the page instead of calling bootstrap() a second time."), !1;
 }
-async function Ep(e, t = {}) {
+async function Ip(e, t = {}) {
   await Promise.resolve();
-  const i = await Tp(e);
+  const i = await Ap(e);
   if (i !== null) return i;
   const { canvasID: r, canvasId: n, containerID: s, containerId: a, onSuccess: o, onError: l, isWaitingForDOMReady: h, waitForDOMReady: c } = t, u = r ?? n ?? "blit386-canvas", d = s ?? a ?? "canvas-container", p = h ?? c ?? !0;
-  U1(d);
+  N1(d);
   let g;
-  p && await xp();
+  p && await Ep();
   try {
-    const { canvas: m, result: v } = Sp(u, d, l);
-    if (g = v.success, g && m) {
-      m.tabIndex = 0;
-      try {
-        m.focus({ preventScroll: !0 });
-      } catch {
-        m.focus();
-      }
-      g = (await bp(e, m, d, o, l)).success;
-    }
+    const { canvas: m, result: v } = Rp(u, d, l);
+    g = v.success, g && m && (m.tabIndex = 0, Cp(m), g = (await Bp(e, m, d, o, l)).success);
   } catch (m) {
     const v = m instanceof Error ? m : new Error(String(m));
     console.error("[BT] Bootstrap error:", v), ai("Unexpected Error", {
@@ -18736,13 +18757,13 @@ async function Ep(e, t = {}) {
   }
   return g;
 }
-function Pp(e) {
+function Mp(e) {
   return e.override !== void 0 ? e.override : e.devMode;
 }
-function Cp(e, t) {
+function Op(e, t) {
   sn(t) && (globalThis.window.BT = e);
 }
-function Rp(e, t) {
+function Dp(e, t) {
   sn(t) && (globalThis.window.__btInputTrace = {
     start: (i) => {
       e.start(i);
@@ -18753,11 +18774,11 @@ function Rp(e, t) {
     }
   });
 }
-function Bp(e, t) {
+function _p(e, t) {
   sn(t) && (globalThis.window.__btOverlayRows = { read: e });
 }
 function sn(e) {
-  return Pp({
+  return Mp({
     override: e,
     devMode: Ve()
   }) && typeof globalThis.window < "u";
@@ -18780,16 +18801,16 @@ function A(e, t, i, r = 0) {
   let o = Math.imul(n, 668265261);
   return o = Math.imul(o ^ s, 374761393), o = Math.imul(o ^ a, 461845907), Ge(o ^ Ge(r));
 }
-function zp(e, t = 0) {
+function Wp(e, t = 0) {
   return wt(e, t) * St;
 }
-function Vp(e, t, i = 0) {
+function qp(e, t, i = 0) {
   return $(e, t, i) * St;
 }
-function $p(e, t, i, r = 0) {
+function Kp(e, t, i, r = 0) {
   return A(e, t, i, r) * St;
 }
-var So = class {
+var bo = class {
   worldSeed = 0;
   owner;
   constructor(e, t) {
@@ -18813,7 +18834,7 @@ var So = class {
       h += this.noise3D(e * l, t * l, i * l) * o, c += o, o *= n, l *= s;
     return c > 0 ? h / c : 0;
   }
-}, bo = class extends So {
+}, To = class extends bo {
   fbm1D(e, t = 4, i = sr, r = 2) {
     const n = Math.max(1, t | 0);
     let s = 1, a = 1, o = 0, l = 0;
@@ -18821,28 +18842,28 @@ var So = class {
       o += this.noise1D(e * a) * s, l += s, s *= i, a *= r;
     return l > 0 ? o / l : 0;
   }
-}, Ap = 2, Ip = 1, Mp = 0.982, Hp = class extends bo {
+}, Fp = 2, kp = 1, Lp = 0.982, jp = class extends To {
   constructor(e = 0) {
     super("PerlinNoise", e);
   }
   noise1D(e) {
     const t = Math.floor(e), i = t + 1, r = e - t, n = V(r), s = this.worldSeed, a = (wt(t, s) & 1) === 0 ? 1 : -1, o = (wt(i, s) & 1) === 0 ? 1 : -1, l = a * r, h = o * (r - 1);
-    return B(l, h, n) * Ap;
+    return B(l, h, n) * Fp;
   }
   noise2D(e, t) {
     const i = Math.floor(e), r = Math.floor(t), n = i + 1, s = r + 1, a = e - i, o = t - r, l = V(a), h = V(o), c = this.worldSeed, u = de($(i, r, c), a, o), d = de($(n, r, c), a - 1, o), p = de($(i, s, c), a, o - 1), g = de($(n, s, c), a - 1, o - 1);
-    return B(B(u, d, l), B(p, g, l), h) * Ip;
+    return B(B(u, d, l), B(p, g, l), h) * kp;
   }
   noise3D(e, t, i) {
     const r = Math.floor(e), n = Math.floor(t), s = Math.floor(i), a = r + 1, o = n + 1, l = s + 1, h = e - r, c = t - n, u = i - s, d = V(h), p = V(c), g = V(u), m = this.worldSeed, v = G(A(r, n, s, m), h, c, u), x = G(A(a, n, s, m), h - 1, c, u), b = G(A(r, o, s, m), h, c - 1, u), E = G(A(a, o, s, m), h - 1, c - 1, u), C = G(A(r, n, l, m), h, c, u - 1), I = G(A(a, n, l, m), h - 1, c, u - 1), _ = G(A(r, o, l, m), h, c - 1, u - 1), M = G(A(a, o, l, m), h - 1, c - 1, u - 1), O = B(v, x, d), se = B(b, E, d), ae = B(C, I, d), Se = B(_, M, d);
-    return B(B(O, se, p), B(ae, Se, p), g) * Mp;
+    return B(B(O, se, p), B(ae, Se, p), g) * Lp;
   }
-}, Op = 0.5 * (Math.sqrt(3) - 1), et = (3 - Math.sqrt(3)) / 6, Dp = 1 / 3, q = 1 / 6, _p = 70, kp = 32, Yp = class extends So {
+}, Up = 0.5 * (Math.sqrt(3) - 1), et = (3 - Math.sqrt(3)) / 6, Np = 1 / 3, q = 1 / 6, Gp = 70, zp = 32, Qp = class extends bo {
   constructor(e = 0) {
     super("SimplexNoise", e);
   }
   noise2D(e, t) {
-    const i = this.worldSeed, r = (e + t) * Op, n = Math.floor(e + r), s = Math.floor(t + r), a = (n + s) * et, o = e - (n - a), l = t - (s - a);
+    const i = this.worldSeed, r = (e + t) * Up, n = Math.floor(e + r), s = Math.floor(t + r), a = (n + s) * et, o = e - (n - a), l = t - (s - a);
     let h, c;
     o > l ? (h = 1, c = 0) : (h = 0, c = 1);
     const u = o - h + et, d = l - c + et, p = o - 1 + 2 * et, g = l - 1 + 2 * et;
@@ -18851,10 +18872,10 @@ var So = class {
     let E = 0.5 - u * u - d * d;
     E >= 0 && (E *= E, v = E * E * de($(n + h, s + c, i), u, d));
     let C = 0.5 - p * p - g * g;
-    return C >= 0 && (C *= C, x = C * C * de($(n + 1, s + 1, i), p, g)), (m + v + x) * _p;
+    return C >= 0 && (C *= C, x = C * C * de($(n + 1, s + 1, i), p, g)), (m + v + x) * Gp;
   }
   noise3D(e, t, i) {
-    const r = this.worldSeed, n = (e + t + i) * Dp, s = Math.floor(e + n), a = Math.floor(t + n), o = Math.floor(i + n), l = (s + a + o) * q, h = e - (s - l), c = t - (a - l), u = i - (o - l);
+    const r = this.worldSeed, n = (e + t + i) * Np, s = Math.floor(e + n), a = Math.floor(t + n), o = Math.floor(i + n), l = (s + a + o) * q, h = e - (s - l), c = t - (a - l), u = i - (o - l);
     let d, p, g, m, v, x;
     h >= c ? c >= u ? (d = 1, p = 0, g = 0, m = 1, v = 1, x = 0) : h >= u ? (d = 1, p = 0, g = 0, m = 1, v = 0, x = 1) : (d = 0, p = 0, g = 1, m = 1, v = 0, x = 1) : c < u ? (d = 0, p = 0, g = 1, m = 0, v = 1, x = 1) : h < u ? (d = 0, p = 1, g = 0, m = 0, v = 1, x = 1) : (d = 0, p = 1, g = 0, m = 1, v = 1, x = 0);
     const b = h - d + q, E = c - p + q, C = u - g + q, I = h - m + 2 * q, _ = c - v + 2 * q, M = u - x + 2 * q, O = h - 1 + 3 * q, se = c - 1 + 3 * q, ae = u - 1 + 3 * q;
@@ -18865,9 +18886,9 @@ var So = class {
     let We = 0.6 - I * I - _ * _ - M * M;
     We >= 0 && (We *= We, an = We * We * G(A(s + m, a + v, o + x, r), I, _, M));
     let qe = 0.6 - O * O - se * se - ae * ae;
-    return qe >= 0 && (qe *= qe, on = qe * qe * G(A(s + 1, a + 1, o + 1, r), O, se, ae)), (Se + Pt + an + on) * kp;
+    return qe >= 0 && (qe *= qe, on = qe * qe * G(A(s + 1, a + 1, o + 1, r), O, se, ae)), (Se + Pt + an + on) * zp;
   }
-}, Xp = class {
+}, Zp = class {
   intervalTicks;
   lastFiredTick;
   constructor(e) {
@@ -18889,83 +18910,83 @@ var So = class {
   remainingTicks(e = f.instance.getTicks()) {
     return Math.min(this.intervalTicks, Math.max(0, this.intervalTicks - this.elapsedTicks(e)));
   }
-}, Wp = class extends bo {
+}, Jp = class extends To {
   constructor(e = 0) {
     super("ValueNoise", e);
   }
   noise1D(e) {
-    const t = Math.floor(e), i = t + 1, r = V(e - t), n = k(wt(t, this.worldSeed)), s = k(wt(i, this.worldSeed));
+    const t = Math.floor(e), i = t + 1, r = V(e - t), n = F(wt(t, this.worldSeed)), s = F(wt(i, this.worldSeed));
     return B(n, s, r);
   }
   noise2D(e, t) {
-    const i = Math.floor(e), r = Math.floor(t), n = i + 1, s = r + 1, a = V(e - i), o = V(t - r), l = this.worldSeed, h = k($(i, r, l)), c = k($(n, r, l)), u = k($(i, s, l)), d = k($(n, s, l));
+    const i = Math.floor(e), r = Math.floor(t), n = i + 1, s = r + 1, a = V(e - i), o = V(t - r), l = this.worldSeed, h = F($(i, r, l)), c = F($(n, r, l)), u = F($(i, s, l)), d = F($(n, s, l));
     return B(B(h, c, a), B(u, d, a), o);
   }
   noise3D(e, t, i) {
-    const r = Math.floor(e), n = Math.floor(t), s = Math.floor(i), a = r + 1, o = n + 1, l = s + 1, h = V(e - r), c = V(t - n), u = V(i - s), d = this.worldSeed, p = k(A(r, n, s, d)), g = k(A(a, n, s, d)), m = k(A(r, o, s, d)), v = k(A(a, o, s, d)), x = k(A(r, n, l, d)), b = k(A(a, n, l, d)), E = k(A(r, o, l, d)), C = k(A(a, o, l, d)), I = B(p, g, h), _ = B(m, v, h), M = B(x, b, h), O = B(E, C, h);
+    const r = Math.floor(e), n = Math.floor(t), s = Math.floor(i), a = r + 1, o = n + 1, l = s + 1, h = V(e - r), c = V(t - n), u = V(i - s), d = this.worldSeed, p = F(A(r, n, s, d)), g = F(A(a, n, s, d)), m = F(A(r, o, s, d)), v = F(A(a, o, s, d)), x = F(A(r, n, l, d)), b = F(A(a, n, l, d)), E = F(A(r, o, l, d)), C = F(A(a, o, l, d)), I = B(p, g, h), _ = B(m, v, h), M = B(x, b, h), O = B(E, C, h);
     return B(B(I, _, c), B(M, O, c), u);
   }
-}, Fp = Object.defineProperties({}, {
-  ...Object.getOwnPropertyDescriptors(G0),
+}, Vp = Object.defineProperties({}, {
+  ...Object.getOwnPropertyDescriptors(H0),
   ...Object.getOwnPropertyDescriptors(Be),
-  ...Object.getOwnPropertyDescriptors(L0),
-  ...Object.getOwnPropertyDescriptors(lp),
-  ...Object.getOwnPropertyDescriptors(sp),
   ...Object.getOwnPropertyDescriptors(z0),
-  ...Object.getOwnPropertyDescriptors(N0),
-  ...Object.getOwnPropertyDescriptors(po),
+  ...Object.getOwnPropertyDescriptors(dp),
+  ...Object.getOwnPropertyDescriptors(hp),
+  ...Object.getOwnPropertyDescriptors(Y0),
+  ...Object.getOwnPropertyDescriptors($0),
+  ...Object.getOwnPropertyDescriptors(go),
   ...Object.getOwnPropertyDescriptors(re)
 });
-async function qp(e, t = {}) {
-  const i = await Ep(e, t);
-  return Cp(Fp, t.exposeGlobal), Rp(f.instance.inputTrace, t.exposeGlobal), Bp(() => f.instance.overlay?.drawnCustomRows() ?? [], t.exposeGlobal), i;
+async function eg(e, t = {}) {
+  const i = await Ip(e, t);
+  return Op(Vp, t.exposeGlobal), Dp(f.instance.inputTrace, t.exposeGlobal), _p(() => f.instance.overlay?.drawnCustomRows() ?? [], t.exposeGlobal), i;
 }
 export {
   dt as AssetLoader,
   Xs as AudioClip,
-  Fp as BT,
+  Vp as BT,
   Jr as BarrelDistortion,
-  co as BitmapFont,
+  uo as BitmapFont,
   en as Bloom,
-  K0 as ChromaticAberration,
+  J0 as ChromaticAberration,
   R as Color32,
   tn as Flicker,
   Q as FullscreenEffect,
-  Ka as FullscreenPixelEffect,
-  Q0 as Interference,
-  Ou as NineSlice,
+  ja as FullscreenPixelEffect,
+  tp as Interference,
+  Du as NineSlice,
   rn as Noise,
   pt as Palette,
-  Hp as PerlinNoise,
-  $f as PixelGlitch,
-  Np as PixelMosaic,
-  J0 as RGBMask,
+  jp as PerlinNoise,
+  Wf as PixelGlitch,
+  Yp as PixelMosaic,
+  rp as RGBMask,
   Rr as Random,
   w as Rect2i,
-  tp as RollLine,
+  sp as RollLine,
   nn as Scanlines,
-  Yp as SimplexNoise,
+  Qp as SimplexNoise,
   li as SpriteSheet,
-  Xp as Timer,
-  Wp as ValueNoise,
+  Zp as Timer,
+  Jp as ValueNoise,
   y as Vector2i,
-  fo as Vignette,
-  q0 as amber,
+  po as Vignette,
+  Z0 as amber,
   Ar as applyEasing,
-  qp as bootstrap,
-  U0 as clampCameraToWorld,
-  rp as crtPipBoy,
+  eg as bootstrap,
+  V0 as clampCameraToWorld,
+  op as crtPipBoy,
   di as defaultConfig,
   Da as displayError,
-  z1 as getCanvas,
-  np as green,
-  zp as hash1,
+  V1 as getCanvas,
+  lp as green,
+  Wp as hash1,
   wt as hash1i,
-  Vp as hash2,
+  qp as hash2,
   $ as hash2i,
-  $p as hash3,
+  Kp as hash3,
   A as hash3i,
-  Lp as interpolate,
-  Fa as mergeHardwareSettings,
-  Up as registerHotReload
+  $p as interpolate,
+  ka as mergeHardwareSettings,
+  Hp as registerHotReload
 };
