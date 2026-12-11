@@ -1,0 +1,429 @@
+
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Neon Sky Patrol</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#wrap{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+#wrap canvas{image-rendering:pixelated;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}</style>
+<style>
+#wrap canvas{touch-action:none}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="blit386-canvas"></canvas></div>
+<script type="module">
+import { bootstrap, BT, Color32, Rect2i, Vector2i, AudioClip } from 'https://cdn.jsdelivr.net/npm/blit386@1.10.0/dist/blit386.js';
+
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const R = (x,y,w,h) => new Rect2i(
+  Math.floor(x),Math.floor(y),Math.floor(w),Math.floor(h)
+);
+const V = (x,y) => new Vector2i(Math.floor(x),Math.floor(y));
+const rect = (x,y,w,h,c) => BT.drawRectFill(R(x,y,w,h),c);
+const line = (x,y,a,b,c) => BT.drawLine(V(x,y),V(a,b),c);
+const pixel = (x,y,c) => BT.drawPixel(V(x,y),c);
+const print = (x,y,c,s) => BT.systemPrint(V(x,y),c,s);
+
+class Game {
+  configure() {
+    return {
+      responsiveDisplay:{height:240,minWidth:240,maxWidth:640},
+      targetFPS:60,
+      keyboardLayout:'single'
+    };
+  }
+
+  async init() {
+    const p = BT.paletteCreate(16);
+    const colors = [
+      [7,5,24],       // 1 night
+      [25,16,55],     // 2 distant buildings
+      [47,24,83],     // 3 buildings
+      [105,48,158],   // 4 violet
+      [255,42,145],   // 5 pink
+      [28,225,255],   // 6 cyan
+      [255,119,30],   // 7 orange
+      [255,222,91],   // 8 yellow
+      [255,245,233],  // 9 white
+      [89,255,140],   // 10 green
+      [243,55,72],    // 11 red
+      [70,98,220],    // 12 blue
+      [255,146,209],  // 13 light pink
+      [17,11,39],     // 14 foreground
+      [157,178,215]   // 15 silver
+    ];
+    colors.forEach((c,i)=>p.set(i+1,new Color32(...c)));
+    BT.paletteSet(p);
+
+    this.w = BT.displaySize.x;
+    this.best = 0;
+    this.reset(true);
+    return true;
+  }
+
+  reset(auto=false) {
+    this.auto = auto;
+    this.dead = false;
+    this.score = 0;
+    this.hp = 3;
+    this.t = 0;
+    this.cool = 0;
+    this.inv = 0;
+    this.x = 34;
+    this.y = 95;
+    this.vy = 0;
+    this.bullets = [];
+    this.enemies = [];
+    this.sparks = [];
+    this.stars = Array.from({length:80},()=>({
+      x:BT.random.float(0,this.w),
+      y:BT.random.int(20,178),
+      speed:BT.random.float(.15,.8),
+      c:BT.random.int(2) ? 4 : 15
+    }));
+    this.spawn();
+  }
+
+  onDisplayResize(size) {
+    this.w = size.x;
+    this.x = clamp(this.x,12,this.w-18);
+    for(const a of [
+      this.enemies,this.bullets,this.stars,this.sparks
+    ]) {
+      if(a) for(const o of a)
+        o.x = clamp(o.x,0,this.w-1);
+    }
+  }
+
+  spawn() {
+    const wave = 1+Math.floor(this.score/500);
+    const y = BT.random.int(36,164);
+    const count = Math.min(5,3+Math.floor(wave/3));
+    const colors = [5,6,10,12,13];
+    const c = colors[BT.random.int(colors.length)];
+
+    for(let i=0;i<count;i++) {
+      this.enemies.push({
+        x:this.w+12+i*30,
+        y:y,
+        base:y,
+        phase:i*.7,
+        speed:Math.min(3,1.1+wave*.12),
+        c:c,
+        age:0
+      });
+    }
+  }
+
+  fire() {
+    if(this.cool>0) return;
+    this.bullets.push({x:this.x+16,y:this.y});
+    this.cool=9;
+  }
+
+  burst(x,y,c,n=22) {
+    for(let i=0;i<n;i++) {
+      const a=BT.random.float(0,Math.PI*2);
+      const s=BT.random.float(.5,3.8);
+      this.sparks.push({
+        x,y,
+        vx:Math.cos(a)*s,
+        vy:Math.sin(a)*s,
+        life:BT.random.int(12,34),
+        c:i%3===0?8:i%4===0?9:c
+      });
+    }
+  }
+
+  update() {
+    let up=BT.isDown(BT.BTN_UP,0);
+    let down=BT.isDown(BT.BTN_DOWN,0);
+    let left=BT.isDown(BT.BTN_LEFT,0);
+    let right=BT.isDown(BT.BTN_RIGHT,0);
+    let shoot=BT.isDown(BT.BTN_A,0);
+    let action=up||down||left||right||shoot||
+      BT.isDown(BT.BTN_B,0);
+    let fresh=BT.isPressed(BT.BTN_A,0)||
+      BT.isPressed(BT.BTN_B,0);
+
+    for(let i=0;i<4;i++) {
+      if(BT.isDown(BT.BTN_POINTER_A,i)) {
+        const pos=BT.pointerPos(i);
+        action=true;
+        if(pos.y<this.y-5) up=true;
+        if(pos.y>this.y+5) down=true;
+        shoot=true;
+        if(BT.isPressed(BT.BTN_POINTER_A,i))
+          fresh=true;
+      }
+    }
+
+    if(this.dead) {
+      this.animateSparks();
+      if(fresh) this.reset(false);
+      return;
+    }
+
+    if(action) this.auto=false;
+
+    this.t++;
+    this.cool=Math.max(0,this.cool-1);
+    this.inv=Math.max(0,this.inv-1);
+
+    if(this.auto) {
+      const targets=this.enemies
+        .filter(e=>e.x>this.x+35)
+        .sort((a,b)=>a.x-b.x);
+      let target=targets.length
+        ?targets[0].y
+        :95+Math.sin(this.t*.025)*48;
+
+      for(const e of this.enemies) {
+        if(Math.abs(e.x-this.x)<55 &&
+           Math.abs(e.y-this.y)<25) {
+          target=e.y<95?e.y+45:e.y-45;
+          break;
+        }
+      }
+
+      this.vy=clamp((target-this.y)*.13,-2.8,2.8);
+      this.fire();
+    } else {
+      const desired=(Number(down)-Number(up))*3;
+      this.vy+=(desired-this.vy)*.38;
+      this.x+=(Number(right)-Number(left))*2.4;
+      if(shoot) this.fire();
+    }
+
+    this.x=clamp(this.x,12,this.w-18);
+    this.y=clamp(this.y+this.vy,30,184);
+
+    if(this.t%115===0) this.spawn();
+
+    for(const s of this.stars) {
+      s.x-=s.speed;
+      if(s.x<0) s.x=this.w-1;
+    }
+
+    for(const b of this.bullets) b.x+=6.5;
+
+    for(const e of this.enemies) {
+      e.age++;
+      e.x-=e.speed;
+      e.y=e.base+Math.sin(e.age*.035+e.phase)*13;
+
+      for(const b of this.bullets) {
+        if(!b.dead&&!e.dead&&
+           R(b.x,b.y-1,9,3).isIntersecting(
+             R(e.x-10,e.y-5,20,10))) {
+          b.dead=true;
+          e.dead=true;
+          this.score+=100;
+          this.best=Math.max(this.best,this.score);
+          this.burst(e.x,e.y,e.c);
+        }
+      }
+
+      if(!e.dead&&this.inv===0&&
+         R(this.x-10,this.y-5,24,10).isIntersecting(
+           R(e.x-10,e.y-5,20,10))) {
+        e.dead=true;
+        this.burst(e.x,e.y,e.c);
+        this.burst(this.x,this.y,7,30);
+
+        if(!this.auto) {
+          this.hp--;
+          this.inv=100;
+          if(this.hp<=0) {
+            this.dead=true;
+            this.burst(this.x,this.y,7,65);
+          }
+        }
+      }
+    }
+
+    this.bullets=this.bullets.filter(
+      b=>!b.dead&&b.x<this.w+12
+    );
+    this.enemies=this.enemies.filter(
+      e=>!e.dead&&e.x>-25
+    );
+    this.animateSparks();
+  }
+
+  animateSparks() {
+    for(const s of this.sparks) {
+      s.x+=s.vx;
+      s.y+=s.vy;
+      s.vx*=.97;
+      s.vy+=.025;
+      s.life--;
+    }
+    this.sparks=this.sparks.filter(s=>s.life>0);
+  }
+
+  skyline(step,speed,base,maxH,color,lights) {
+    const scroll=this.t*speed;
+    const start=Math.floor(scroll/step);
+    const offset=scroll%step;
+
+    for(let i=-1;i<this.w/step+2;i++) {
+      const id=start+i;
+      const hash=Math.abs(Math.sin(id*127.1+step)*43758.5453);
+      const h=12+Math.floor((hash%1)*maxH);
+      const x=Math.floor(i*step-offset);
+      const y=base-h;
+
+      rect(x,y,step-3,240-y,color);
+      line(x,y,x+step-4,y,lights);
+
+      if(id%4===0) {
+        line(x+step/2,y-9,x+step/2,y,lights);
+        pixel(x+step/2,y-10,5);
+      }
+
+      for(let wy=y+6;wy<base-4;wy+=7) {
+        for(let wx=4;wx<step-6;wx+=6) {
+          if((id+wx+wy)%5<3)
+            rect(x+wx,wy,2,3,
+              (id+wx)%3===0?5:lights);
+        }
+      }
+    }
+  }
+
+  drawCity() {
+    // Layered horizon and parallax skyline
+    rect(0,154,this.w,86,14);
+    rect(0,177,this.w,63,2);
+    rect(0,198,this.w,42,3);
+
+    this.skyline(25,.22,218,49,2,4);
+    this.skyline(36,.55,232,42,3,6);
+    this.skyline(45,1.05,240,25,14,5);
+
+    line(0,235,this.w-1,235,5);
+    line(0,238,this.w-1,238,4);
+  }
+
+  drawJet() {
+    const x=Math.floor(this.x);
+    const y=Math.floor(this.y);
+    const flame=5+this.t%7;
+
+    // Animated exhaust
+    rect(x-12-flame,y-1,flame+3,3,11);
+    rect(x-12-flame/2,y,flame/2+3,1,8);
+
+    // Wings and tail
+    line(x-8,y-2,x-13,y-8,7);
+    rect(x-13,y-8,4,7,7);
+    line(x-5,y+2,x-11,y+9,7);
+    rect(x-11,y+6,10,3,7);
+    line(x-3,y-2,x-8,y-7,8);
+
+    // Fuselage and pointed nose
+    rect(x-12,y-3,23,7,7);
+    rect(x-7,y-5,14,2,8);
+    rect(x+11,y-2,4,5,7);
+    rect(x+15,y,3,1,8);
+    rect(x+1,y-4,7,3,6);
+    rect(x+3,y-4,3,1,9);
+    rect(x-10,y+3,20,1,11);
+    pixel(x+13,y,9);
+  }
+
+  drawSaucer(e) {
+    const x=Math.floor(e.x);
+    const y=Math.floor(e.y);
+
+    rect(x-4,y-7,8,2,15);
+    rect(x-6,y-5,12,4,6);
+    rect(x-3,y-5,4,2,9);
+    rect(x-9,y-2,18,6,e.c);
+    rect(x-12,y,24,3,e.c);
+    rect(x-8,y+3,16,2,4);
+    rect(x-4,y+5,8,1,15);
+
+    for(let i=-8;i<=8;i+=4)
+      pixel(x+i,y+1,
+        (this.t+i)%12<6?8:9);
+
+    if(this.t%8<4)
+      rect(x-3,y+7,6,1,e.c);
+  }
+
+  center(y,c,s) {
+    const m=BT.systemPrintMeasure(s);
+    print((this.w-m.x)/2,y,c,s);
+  }
+
+  render() {
+    BT.clear(1);
+
+    for(const s of this.stars) {
+      pixel(s.x,s.y,s.c);
+      if(s.speed>.72)
+        pixel(s.x+1,s.y,4);
+    }
+
+    this.drawCity();
+
+    for(const e of this.enemies)
+      this.drawSaucer(e);
+
+    for(const b of this.bullets) {
+      rect(b.x-5,b.y,13,1,7);
+      rect(b.x,b.y-1,8,3,8);
+      rect(b.x+2,b.y,6,1,9);
+    }
+
+    for(const s of this.sparks) {
+      pixel(s.x,s.y,s.c);
+      if(s.life>16)
+        line(s.x,s.y,s.x-s.vx,s.y-s.vy,s.c);
+    }
+
+    if(!this.dead&&(this.inv===0||this.t%8<4))
+      this.drawJet();
+
+    // HUD
+    rect(0,0,this.w,19,14);
+    line(0,19,this.w-1,19,4);
+    print(7,6,9,'SCORE '+String(this.score).padStart(6,'0'));
+
+    const best='HI '+String(this.best).padStart(6,'0');
+    print(this.w-BT.systemPrintMeasure(best).x-7,6,6,best);
+
+    for(let i=0;i<3;i++) {
+      const x=this.w-12-i*10;
+      rect(x,25,7,4,i<this.hp?7:3);
+      pixel(x+3,24,i<this.hp?8:3);
+    }
+
+    print(7,25,15,'WAVE '+(1+Math.floor(this.score/500)));
+
+    if(this.auto) {
+      const msg='AUTOPILOT - TAP TO PLAY';
+      const w=BT.systemPrintMeasure(msg).x;
+      rect((this.w-w)/2-5,216,w+10,14,14);
+      this.center(220,this.t%60<45?6:15,msg);
+    }
+
+    if(this.dead) {
+      rect(this.w/2-91,77,182,83,14);
+      BT.drawRect(R(this.w/2-91,77,182,83),5);
+      this.center(89,5,'SIGNAL LOST');
+      this.center(108,9,'FINAL SCORE '+this.score);
+      this.center(129,6,'SPACE / TAP TO RETRY');
+    }
+  }
+}
+
+bootstrap(Game);
+</script>
+</body>
+</html>

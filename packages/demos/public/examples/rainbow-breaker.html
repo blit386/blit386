@@ -1,0 +1,311 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Rainbow Breaker</title>
+<meta name="claude:search" content="A retro brick breaker game with rows of rainbow bricks and a short silver paddle. An autopilot plays until you tap or press a key, then you take over by holding left or right of the paddle or using the arrow keys. When the wall is cleared a new one drops in. Also known as Breakout or Arkanoid.">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#wrap{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+#wrap canvas{image-rendering:pixelated;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}</style>
+</head><body><div id="wrap"><canvas id="blit386-canvas"></canvas></div>
+<script type="module">
+import { bootstrap, BT, Color32, Rect2i, Vector2i, AudioClip } from 'https://cdn.jsdelivr.net/npm/blit386@1.10.0/dist/blit386.js';
+
+const H = 240, S = 4;                       // screen height, ball size
+const ROWS = 7, ROW_H = 9, WALL_TOP = 22;   // brick wall
+const PAD_W = 30, PAD_H = 5, PAD_Y = H - 24, PAD_SPEED = 5;
+// palette slots
+const C_BG = 1, C_SILVER = 2, C_SHADE = 3, C_WHITE = 4, C_DIM = 5, C_PANEL = 6, C_BRICK = 7, C_SHINE = 14;
+const RAINBOW = [[240, 64, 72], [250, 140, 50], [250, 220, 70], [80, 210, 100], [60, 200, 230], [70, 110, 240], [170, 90, 230]];
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const colsFor = w => Math.max(8, Math.round(w / 22));
+
+class Game {
+  configure() { return { responsiveDisplay: { height: 240, minWidth: 240, maxWidth: 640 }, targetFPS: 60, keyboardLayout: 'single' }; }
+
+  async init() {
+    const p = BT.paletteCreate(16);
+    p.set(C_BG, new Color32(14, 16, 32));
+    p.set(C_SILVER, new Color32(190, 196, 206));
+    p.set(C_SHADE, new Color32(112, 120, 134));
+    p.set(C_WHITE, new Color32(255, 255, 255));
+    p.set(C_DIM, new Color32(140, 146, 170));
+    p.set(C_PANEL, new Color32(24, 26, 52));
+    RAINBOW.forEach(([r, g, b], i) => p.set(C_BRICK + i, new Color32(r, g, b)));
+    p.set(C_SHINE, new Color32(238, 242, 248));
+    BT.paletteSet(p);
+
+    this.snd = {};
+    try {
+      this.snd.brick = await AudioClip.synth(BT.synthPreset.blip());
+      this.snd.paddle = await AudioClip.synth(BT.synthPreset.hit());
+      this.snd.lose = await AudioClip.synth(BT.synthPreset.explosion());
+      this.snd.clear = await AudioClip.synth(BT.synthPreset.pickup());
+    } catch (e) { /* the game works without sound */ }
+
+    this.W = BT.displaySize.x;
+    this.ready = true;
+    this.newGame(false);
+    return true;
+  }
+
+  play(name) { const s = this.snd[name]; if (s) BT.soundPlay(s); }
+
+  newGame(player) {
+    this.score = 0; this.lives = 3; this.level = 0; this.speed = 2.6;
+    this.state = 'play'; this.overTimer = 0;
+    this.autopilot = !player;
+    this.px = (this.W - PAD_W) / 2;
+    this.apOffset = 0;
+    this.parts = [];
+    this.newWall();
+    this.startServe(30);
+  }
+
+  newWall() {
+    this.cols = colsFor(this.W);
+    this.alive = new Uint8Array(ROWS * this.cols).fill(1);
+    this.count = ROWS * this.cols;
+    this.dropY = -(WALL_TOP + ROWS * ROW_H + 4);   // wall starts above the screen and drops in
+  }
+
+  startServe(frames) { this.serve = frames; this.vx = 0; this.vy = 0; this.attachBall(); }
+  attachBall() { this.bx = this.px + PAD_W / 2 - S / 2; this.by = PAD_Y - S; }
+
+  launch() {
+    const ang = BT.random.float(0.15, 0.45) * (BT.random.int(2) ? 1 : -1);
+    this.vx = this.speed * Math.sin(ang);
+    this.vy = -this.speed * Math.cos(ang);
+    this.apOffset = BT.random.float(-11, 11);
+  }
+
+  onDisplayResize(size) {
+    if (!this.ready || size.x === this.W) return;
+    const nw = size.x, k = nw / this.W, oc = this.cols, nc = colsFor(nw);
+    const na = new Uint8Array(ROWS * nc);
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < nc; c++) {
+        na[r * nc + c] = this.alive[r * oc + Math.min(oc - 1, Math.floor((c + 0.5) / nc * oc))];
+      }
+      // keep every surviving old brick, so shrinking never loses the last ones
+      for (let c = 0; c < oc; c++) {
+        if (this.alive[r * oc + c]) na[r * nc + Math.min(nc - 1, Math.floor((c + 0.5) / oc * nc))] = 1;
+      }
+    }
+    this.alive = na; this.cols = nc;
+    this.count = na.reduce((a, v) => a + v, 0);
+    this.W = nw;
+    this.px = clamp(this.px * k, 0, nw - PAD_W);
+    this.bx = clamp(this.bx * k, 0, nw - S);
+    if (this.serve > 0) this.attachBall();
+  }
+
+  brickBox(r, c) {
+    const x0 = Math.floor(c * this.W / this.cols), x1 = Math.floor((c + 1) * this.W / this.cols);
+    return { x: x0, y: WALL_TOP + r * ROW_H + Math.floor(this.dropY), w: x1 - x0 - 1, h: ROW_H - 1 };
+  }
+
+  anyDown() {
+    for (const b of [BT.BTN_LEFT, BT.BTN_RIGHT, BT.BTN_UP, BT.BTN_DOWN, BT.BTN_A, BT.BTN_B]) if (BT.isDown(b, 0)) return true;
+    for (let s = 0; s < 4; s++) if (BT.isDown(BT.BTN_POINTER_A, s)) return true;
+    return false;
+  }
+
+  anyPressed() {
+    for (const b of [BT.BTN_LEFT, BT.BTN_RIGHT, BT.BTN_UP, BT.BTN_DOWN, BT.BTN_A, BT.BTN_B]) if (BT.isPressed(b, 0)) return true;
+    for (let s = 0; s < 4; s++) if (BT.isPressed(BT.BTN_POINTER_A, s)) return true;
+    return false;
+  }
+
+  // paddle movement this frame from keys and held fingers / mouse button
+  readMove() {
+    let m = 0;
+    if (BT.isDown(BT.BTN_LEFT, 0)) m -= PAD_SPEED;
+    if (BT.isDown(BT.BTN_RIGHT, 0)) m += PAD_SPEED;
+    const c = this.px + PAD_W / 2;
+    for (let s = 0; s < 4; s++) {
+      if (BT.isDown(BT.BTN_POINTER_A, s)) m += clamp(BT.pointerPos(s).x - c, -PAD_SPEED, PAD_SPEED);
+    }
+    return clamp(m, -PAD_SPEED, PAD_SPEED);
+  }
+
+  // where the paddle should be so the ball lands on it, with wall bounces unfolded
+  autoTarget() {
+    const R = this.W - S, landY = PAD_Y - S;
+    const t = Math.max(0, this.vy > 0 ? (landY - this.by) / this.vy : (this.by + landY) / -this.vy);
+    let xx = this.bx + this.vx * t;
+    const m2 = 2 * R;
+    xx = ((xx % m2) + m2) % m2;
+    if (xx > R) xx = m2 - xx;
+    return xx + S / 2 - PAD_W / 2 - this.apOffset;
+  }
+
+  update() {
+    this.updateParts();
+    if (this.state === 'over') {
+      this.overTimer++;
+      if (this.overTimer > 30 && this.anyPressed()) this.newGame(true);
+      return;
+    }
+    if (this.autopilot && this.anyDown()) this.autopilot = false;
+
+    if (this.autopilot) {
+      if (this.serve <= 0) this.px += clamp(this.autoTarget() - this.px, -6, 6);
+    } else {
+      this.px += this.readMove();
+    }
+    this.px = clamp(this.px, 0, this.W - PAD_W);
+
+    if (this.dropY < 0) this.dropY = Math.min(0, this.dropY + Math.max(2, -this.dropY * 0.12));
+
+    if (this.serve > 0) {
+      this.serve--;
+      this.attachBall();
+      if (this.serve === 0) this.launch();
+    } else {
+      this.stepBall();
+    }
+  }
+
+  stepBall() {
+    this.bx += this.vx;
+    if (this.bx < 0) { this.bx = 0; this.vx = Math.abs(this.vx); }
+    else if (this.bx > this.W - S) { this.bx = this.W - S; this.vx = -Math.abs(this.vx); }
+    if (this.hitBrick()) { this.bx -= this.vx; this.vx = -this.vx; }
+
+    this.by += this.vy;
+    if (this.by < 0) { this.by = 0; this.vy = Math.abs(this.vy); }
+    if (this.hitBrick()) { this.by -= this.vy; this.vy = -this.vy; }
+
+    if (this.vy > 0 && this.by + S - this.vy <= PAD_Y + 2) {
+      const ball = new Rect2i(Math.floor(this.bx), Math.floor(this.by), S, S);
+      const pad = new Rect2i(Math.floor(this.px) - 2, PAD_Y, PAD_W + 4, PAD_H);
+      if (ball.isIntersecting(pad)) {
+        const rel = clamp((this.bx + S / 2 - (this.px + PAD_W / 2)) / (PAD_W / 2), -1, 1);
+        let ang = rel * 1.05;   // up to about 60 degrees
+        if (Math.abs(ang) < 0.12) ang = (BT.random.int(2) ? 1 : -1) * 0.2;   // never bounce dead straight
+        this.vx = this.speed * Math.sin(ang);
+        this.vy = -this.speed * Math.cos(ang);
+        this.by = PAD_Y - S;
+        this.apOffset = BT.random.float(-11, 11);
+        this.play('paddle');
+      }
+    }
+    if (this.by > H) this.loseBall();
+  }
+
+  hitBrick() {
+    if (this.dropY < 0) return false;   // wall still dropping in
+    const by = Math.floor(this.by);
+    if (by + S <= WALL_TOP || by >= WALL_TOP + ROWS * ROW_H) return false;
+    const ball = new Rect2i(Math.floor(this.bx), by, S, S);
+    const r0 = Math.max(0, Math.floor((by - WALL_TOP) / ROW_H));
+    const r1 = Math.min(ROWS - 1, Math.floor((by + S - 1 - WALL_TOP) / ROW_H));
+    for (let r = r0; r <= r1; r++) {
+      for (let c = 0; c < this.cols; c++) {
+        if (!this.alive[r * this.cols + c]) continue;
+        const b = this.brickBox(r, c);
+        if (ball.isIntersecting(new Rect2i(b.x, b.y, b.w, b.h))) { this.breakBrick(r, c, b); return true; }
+      }
+    }
+    return false;
+  }
+
+  breakBrick(r, c, b) {
+    this.alive[r * this.cols + c] = 0;
+    this.count--;
+    this.score += (ROWS - r) * 10;
+    for (let i = 0; i < 8 && this.parts.length < 400; i++) {
+      this.parts.push({
+        x: b.x + BT.random.float(0, b.w), y: b.y + BT.random.float(0, b.h),
+        vx: BT.random.float(-1.6, 1.6), vy: BT.random.float(-2.4, 0.4),
+        life: BT.random.int(20, 36), slot: C_BRICK + r
+      });
+    }
+    this.play('brick');
+    if (this.count === 0) {
+      this.level++;
+      this.speed = Math.min(4.2, 2.6 + 0.2 * this.level);
+      this.newWall();
+      this.startServe(25);
+      this.play('clear');
+    }
+  }
+
+  loseBall() {
+    if (!this.autopilot) {
+      this.lives--;
+      this.play('lose');
+    }
+    if (this.lives <= 0) { this.state = 'over'; this.overTimer = 0; return; }
+    this.startServe(45);
+  }
+
+  updateParts() {
+    const a = this.parts;
+    for (let i = a.length - 1; i >= 0; i--) {
+      const p = a[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.12;
+      if (--p.life <= 0 || p.y > H) a.splice(i, 1);
+    }
+  }
+
+  fill(x, y, w, h, slot) {
+    if (y < 0) { h += y; y = 0; }
+    if (y + h > H) h = H - y;
+    if (x < 0) { w += x; x = 0; }
+    if (x + w > this.W) w = this.W - x;
+    if (w > 0 && h > 0) BT.drawRectFill(new Rect2i(x, y, w, h), slot);
+  }
+
+  text(msg, y, slot) {
+    const m = BT.systemPrintMeasure(msg);
+    BT.systemPrint(new Vector2i(Math.floor((this.W - m.x) / 2), y), slot, msg);
+  }
+
+  render() {
+    const W = this.W;
+    BT.clear(C_BG);
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < this.cols; c++) {
+        if (!this.alive[r * this.cols + c]) continue;
+        const b = this.brickBox(r, c);
+        this.fill(b.x, b.y, b.w, b.h, C_BRICK + r);
+      }
+    }
+
+    for (const p of this.parts) {
+      if (p.life < 10 && (p.life & 1)) continue;
+      this.fill(Math.floor(p.x), Math.floor(p.y), 2, 2, p.slot);
+    }
+
+    const px = Math.floor(this.px);
+    this.fill(px, PAD_Y, PAD_W, PAD_H, C_SILVER);
+    this.fill(px, PAD_Y, PAD_W, 1, C_SHINE);
+    this.fill(px, PAD_Y + PAD_H - 2, PAD_W, 2, C_SHADE);
+
+    if (this.state === 'play') this.fill(Math.floor(this.bx), Math.floor(this.by), S, S, C_WHITE);
+
+    BT.systemPrint(new Vector2i(4, 4), C_WHITE, 'SCORE ' + this.score);
+    for (let i = 0; i < this.lives; i++) this.fill(W - 10 - i * 8, 6, S, S, C_WHITE);
+
+    if (this.autopilot && BT.ticks % 60 < 40) {
+      let msg = 'TAP OR PRESS A KEY TO PLAY';
+      if (BT.systemPrintMeasure(msg).x > W - 8) msg = 'TAP TO PLAY';
+      this.text(msg, H - 12, C_DIM);
+    }
+
+    if (this.state === 'over') {
+      const lines = ['GAME OVER', 'SCORE ' + this.score, this.overTimer > 30 ? 'TAP OR PRESS A KEY' : ''];
+      const wide = Math.max(...lines.map(l => BT.systemPrintMeasure(l || ' ').x));
+      const pw = Math.min(W, wide + 24), ph = 52;
+      const x = Math.floor((W - pw) / 2), y = Math.floor((H - ph) / 2) - 20;
+      this.fill(x, y, pw, ph, C_PANEL);
+      BT.drawRect(new Rect2i(x, y, pw, ph), C_SHADE);
+      this.text(lines[0], y + 10, C_WHITE);
+      this.text(lines[1], y + 24, C_SHINE);
+      if (lines[2] && BT.ticks % 60 < 40) this.text(lines[2], y + 38, C_DIM);
+    }
+  }
+}
+bootstrap(Game);
+</script></body></html>

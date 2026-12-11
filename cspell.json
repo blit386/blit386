@@ -250,7 +250,6 @@
     "docs/homepage-research/**",
     "packages/demos/styles/twoslash-rich.css",
     "packages/demos/public/fonts/DepartureMono/README.md",
-    "packages/demos/public/examples/blit386.js",
     "packages/website/.source",
     "packages/website/src/pages.gen.ts",
     "packages/website/public/fonts"

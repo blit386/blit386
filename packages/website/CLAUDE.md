@@ -231,22 +231,18 @@ into the built HTML, so the live tab keeps it after hydration (BT-893).
   `(pointer: coarse)` device an example without `touch: true` shows "Best with a keyboard" in place of its caption.
 - **Example games are data.** Each is `packages/demos/public/examples/<slug>.html` (the chat app's file, unedited) plus
   `<slug>.json` (name, idea, app, plan, model, date, prompt blob, prompt commit, fill color, and an optional `touch`
-  flag, true only for a run made with the touch-aware prompt, BT-935). The `placeholder-*` examples exist only to test
-  the band on the next channel: the two production deploy jobs (`deploy.yml`) fail while one exists
-  (`pnpm run check:no-placeholders`, `scripts/check-no-placeholders.mjs`; not a module-level check: `home-examples.ts`
-  re-runs in the Worker on cold start), and `packages/demos/docs/placeholder-examples.md` says what to delete.
-  `src/data/home-examples.ts` globs the JSON at build time, validates it with zod (a bad file fails the build), and
-  builds the caption; a `promptBlob` other than the git blob SHA of today's `prompt.txt` (`gitBlobSha`, the same value
-  as `git hash-object`) adds "an earlier version of the prompt" and a link to `prompt.txt` at `promptCommit`, the full
-  SHA of a commit holding the exact text the run used (not a release tag: the 1.9.2 tag predates the file). Any edit to
-  the prompt counts, not only a pin bump. Record both with `git rev-parse HEAD` and
-  `git rev-parse HEAD:packages/website/public/prompt.txt` when the run is made; `home-examples.test.ts` checks every
-  committed example's blob against its commit. With no files the band and strip are not rendered; with one there is no
-  ring, arrows or dots. The game runs in a sandboxed iframe (the same sandbox as `DemoEmbed`), with the engine's
-  `?nosplash&nooverlay` URL flags so its 20 s show the game itself and its file stays unedited (an explicit
-  `isSplashEnabled` or `isOverlayEnabled` in the game's `configure()` beats them, and `?nooverlay` needs engine 1.10.0,
-  so check both when adding an example), from demos.blit386.dev (next.demos.blit386.dev on the next channel, so `main`
-  can be checked before a tag: `examplesOrigin`), whose `/examples/*` CSP allows jsDelivr
+  flag, true only for a run made with the touch-aware prompt, BT-935). `src/data/home-examples.ts` globs the JSON at
+  build time, validates it with zod (a bad file fails the build), and builds the caption; a `promptBlob` other than the
+  git blob SHA of today's `prompt.txt` (`gitBlobSha`, the same value as `git hash-object`) adds "an earlier version of
+  the prompt" and a link to `prompt.txt` at `promptCommit`, the full SHA of a commit holding the exact text the run used
+  (not a release tag: the 1.9.2 tag predates the file). Any edit to the prompt counts, not only a pin bump. Record both
+  with `git rev-parse HEAD` and `git rev-parse HEAD:packages/website/public/prompt.txt` when the run is made;
+  `home-examples.test.ts` checks every committed example's blob against its commit. With no files the band and strip are
+  not rendered; with one there is no ring, arrows or dots. The game runs in a sandboxed iframe (the same sandbox as
+  `DemoEmbed`), with the engine's `?nosplash&nooverlay` URL flags so its 20 s show the game itself and its file stays
+  unedited (an explicit `isSplashEnabled` or `isOverlayEnabled` in the game's `configure()` beats them, and `?nooverlay`
+  needs engine 1.10.0, so check both when adding an example), from demos.blit386.dev (next.demos.blit386.dev on the next
+  channel, so `main` can be checked before a tag: `examplesOrigin`), whose `/examples/*` CSP allows jsDelivr
   (`packages/demos/docs/SECURITY-HEADERS.md`); blit386.dev's own CSP frames only demos.blit386.dev, plus
   `NEXT_DEMOS_ORIGIN` on the next channel (`buildCsp(nonce, nextChannel)`, stamped per request from
   `c.env.BLIT386_CHANNEL` by `src/csp-nonce.ts`). Only runs from a chat app that passed BT-859 belong there, and a new

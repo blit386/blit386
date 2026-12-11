@@ -1,0 +1,580 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Retro Road Racer</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#wrap{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+#wrap canvas{image-rendering:pixelated;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}</style>
+</head><body><div id="wrap"><canvas id="blit386-canvas"></canvas></div>
+<script type="module">
+import { bootstrap, BT, Color32, Rect2i, Vector2i, AudioClip } from 'https://cdn.jsdelivr.net/npm/blit386@1.10.0/dist/blit386.js';
+
+class Game {
+  configure() {
+    return {
+      responsiveDisplay: { height: 240, minWidth: 240, maxWidth: 640 },
+      targetFPS: 60,
+      keyboardLayout: 'single'
+    };
+  }
+
+  async init() {
+    // Set up 16-color retro palette (slot 0 is always transparent, never set slot 0)
+    const p = BT.paletteCreate(16);
+    p.set(1, new Color32(46, 139, 54));    // Base meadow green
+    p.set(2, new Color32(34, 112, 42));    // Darker grass / tree foliage
+    p.set(3, new Color32(72, 174, 74));    // Light grass highlight
+    p.set(4, new Color32(56, 60, 70));     // Road asphalt
+    p.set(5, new Color32(236, 238, 242));  // White curbs & lane lines
+    p.set(6, new Color32(215, 42, 42));    // Red curb & player car primary
+    p.set(7, new Color32(150, 22, 28));    // Player car dark shading
+    p.set(8, new Color32(42, 118, 228));   // Traffic blue car
+    p.set(9, new Color32(24, 72, 165));    // Traffic blue dark shading
+    p.set(10, new Color32(244, 198, 44));  // Traffic yellow car
+    p.set(11, new Color32(184, 134, 20));  // Traffic yellow dark shading
+    p.set(12, new Color32(24, 26, 32));    // Tires & outlines
+    p.set(13, new Color32(156, 224, 248)); // Windshield glass
+    p.set(14, new Color32(255, 244, 168)); // Headlights & explosion spark
+    p.set(15, new Color32(255, 132, 36));  // Explosion orange
+    BT.paletteSet(p);
+
+    // Synthesize sound effects using valid BLIT386 presets
+    this.crashSound = await AudioClip.synth(BT.synthPreset.explosion());
+    this.takeoverSound = await AudioClip.synth(BT.synthPreset.blip(2));
+    this.passSound = await AudioClip.synth(BT.synthPreset.pickup(1));
+
+    // Persistent high score and screen dimensions
+    this.bestScore = 0;
+    this.screenW = BT.displaySize.x;
+    this.screenH = BT.displaySize.y;
+    this.roadHalfWidth = 56;
+    this.updateLayoutMetrics(this.screenW);
+
+    // Start immediately in active gameplay with autopilot engaged
+    this.resetRun();
+    return true;
+  }
+
+  updateLayoutMetrics(width) {
+    this.screenW = width;
+    // Scale road width nicely across narrow mobile (240px) to wide desktop (640px)
+    this.roadHalfWidth = Math.max(48, Math.min(82, Math.floor(width * 0.24)));
+  }
+
+  resetRun() {
+    this.playerY = 192;
+    this.playerW = 14;
+    this.playerH = 24;
+    this.scrollDist = 0;
+    this.distanceScore = 0;
+    this.speed = 3.2;
+    this.autopilot = true;
+    this.gameOver = false;
+    this.crashTimer = 0;
+    this.steerDir = 0; // -1 left, 0 straight, +1 right
+    this.offRoad = false;
+
+    // Place player on the initial road center
+    this.playerX = this.getRoadCenterX(this.playerY, 0);
+
+    // Populate roadside scenery (trees & wildflower tufts)
+    this.props = [];
+    for (let i = 0; i < 28; i++) {
+      this.props.push(this.createProp(BT.random.int(0, this.screenH)));
+    }
+
+    // Populate initial traffic cars well ahead of the player
+    this.traffic = [];
+    for (let i = 0; i < 4; i++) {
+      this.spawnTrafficCar(-40 - i * 68);
+    }
+  }
+
+  onDisplayResize(size) {
+    const oldW = this.screenW || size.x;
+    const relX = this.playerX / Math.max(1, oldW);
+    this.updateLayoutMetrics(size.x);
+
+    // Keep player proportionally placed and clamped inside the new screen width
+    this.playerX = Math.max(
+      this.playerW * 0.5 + 2,
+      Math.min(this.screenW - this.playerW * 0.5 - 2, relX * this.screenW)
+    );
+
+    // Re-distribute scenery across the new screen width
+    for (let i = 0; i < this.props.length; i++) {
+      this.props[i].normX = BT.random.float(0.03, 0.97);
+    }
+  }
+
+  // Smooth winding road center X at screen row y and current scroll distance
+  getRoadCenterX(y, scroll) {
+    const worldY = scroll + (this.screenH - y);
+    const maxSwing = Math.max(24, this.screenW * 0.5 - this.roadHalfWidth - 18);
+    const wave =
+      Math.sin(worldY * 0.0068) * 0.62 +
+      Math.sin(worldY * 0.0155 + 1.4) * 0.26 +
+      Math.cos(worldY * 0.0031) * 0.12;
+    return this.screenW * 0.5 + wave * maxSwing;
+  }
+
+  createProp(y) {
+    return {
+      normX: BT.random.float(0.02, 0.98),
+      y: y,
+      kind: BT.random.int(0, 3) // 0: pine/oak tree, 1: bush, 2: flower patch
+    };
+  }
+
+  spawnTrafficCar(yPos) {
+    // 3 lanes relative to road center: left, center, right
+    const laneSlots = [-0.56, 0.0, 0.56];
+    const laneOffset = laneSlots[BT.random.int(0, laneSlots.length)];
+    const isYellow = BT.random.int(0, 2) === 1;
+    this.traffic.push({
+      y: yPos,
+      laneOffset: laneOffset,
+      w: 14,
+      h: 23,
+      speed: isYellow ? BT.random.float(1.75, 2.25) : BT.random.float(1.25, 1.75),
+      isYellow: isYellow,
+      passed: false
+    });
+  }
+
+  checkPlayerManualInput() {
+    let manualSteer = 0;
+    let anyInputPressed = false;
+
+    // Keyboard directional input (arrows + WASD via 'single' layout)
+    const leftHeld = BT.isDown(BT.BTN_LEFT, 0);
+    const rightHeld = BT.isDown(BT.BTN_RIGHT, 0);
+    if (leftHeld && !rightHeld) manualSteer = -1;
+    if (rightHeld && !leftHeld) manualSteer = 1;
+
+    if (
+      BT.isPressed(BT.BTN_LEFT, 0) ||
+      BT.isPressed(BT.BTN_RIGHT, 0) ||
+      BT.isPressed(BT.BTN_UP, 0) ||
+      BT.isPressed(BT.BTN_DOWN, 0) ||
+      BT.isPressed(BT.BTN_A, 0) ||
+      BT.isPressed(BT.BTN_B, 0)
+    ) {
+      anyInputPressed = true;
+    }
+
+    // Touch / Mouse input across pointer slots 0..3
+    for (let slot = 0; slot <= 3; slot++) {
+      if (BT.isPressed(BT.BTN_POINTER_A, slot)) {
+        anyInputPressed = true;
+      }
+      if (BT.isDown(BT.BTN_POINTER_A, slot)) {
+        const pos = BT.pointerPos(slot);
+        // Hold left or right of the car to steer toward that side
+        if (pos.x < this.playerX - 3) {
+          manualSteer = -1;
+        } else if (pos.x > this.playerX + 3) {
+          manualSteer = 1;
+        }
+        anyInputPressed = true;
+      }
+    }
+
+    return { manualSteer, anyInputPressed };
+  }
+
+  computeAutopilotTargetX() {
+    // Aim for the road center slightly ahead of the player
+    const lookAheadY = this.playerY - 26;
+    const roadCenter = this.getRoadCenterX(lookAheadY, this.scrollDist);
+    const safeHalf = this.roadHalfWidth - 13;
+
+    // Evaluate 5 candidate lane positions across the road width and pick the safest
+    const candidates = [
+      roadCenter - safeHalf * 0.72,
+      roadCenter - safeHalf * 0.36,
+      roadCenter,
+      roadCenter + safeHalf * 0.36,
+      roadCenter + safeHalf * 0.72
+    ];
+
+    let bestX = roadCenter;
+    let bestScore = -1e9;
+
+    for (let i = 0; i < candidates.length; i++) {
+      const cx = candidates[i];
+      // Slight preference for staying near center unless traffic blocks it
+      let score = -Math.abs(cx - roadCenter) * 0.18;
+
+      for (let j = 0; j < this.traffic.length; j++) {
+        const car = this.traffic[j];
+        const carX = this.getRoadCenterX(car.y, this.scrollDist) + car.laneOffset * this.roadHalfWidth;
+        const dy = this.playerY - car.y;
+        // Consider cars ahead or right alongside
+        if (dy > -28 && dy < 145) {
+          const dx = Math.abs(cx - carX);
+          if (dx < 24) {
+            const urgency = (145 - Math.max(0, dy)) * 12;
+            score -= (24 - dx) * urgency;
+          }
+        }
+      }
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestX = cx;
+      }
+    }
+
+    return bestX;
+  }
+
+  update() {
+    // Handle Game Over state & instant restart
+    if (this.gameOver) {
+      this.crashTimer++;
+      if (this.crashTimer > 18) {
+        let restartTriggered =
+          BT.isPressed(BT.BTN_A, 0) ||
+          BT.isPressed(BT.BTN_B, 0) ||
+          BT.isPressed(BT.BTN_UP, 0) ||
+          BT.isPressed(BT.BTN_LEFT, 0) ||
+          BT.isPressed(BT.BTN_RIGHT, 0);
+
+        for (let slot = 0; slot <= 3; slot++) {
+          if (BT.isPressed(BT.BTN_POINTER_A, slot)) {
+            restartTriggered = true;
+          }
+        }
+
+        if (restartTriggered) {
+          this.resetRun();
+        }
+      }
+      return;
+    }
+
+    const { manualSteer, anyInputPressed } = this.checkPlayerManualInput();
+
+    // Seamless takeover from autopilot as soon as player presses a key or touches
+    if (this.autopilot && (anyInputPressed || manualSteer !== 0)) {
+      this.autopilot = false;
+      BT.soundPlay(this.takeoverSound);
+    }
+
+    // Determine steering direction
+    if (this.autopilot) {
+      const targetX = this.computeAutopilotTargetX();
+      const diff = targetX - this.playerX;
+      if (Math.abs(diff) > 1.5) {
+        const step = Math.max(-2.6, Math.min(2.6, diff * 0.18));
+        this.playerX += step;
+        this.steerDir = step < -0.4 ? -1 : step > 0.4 ? 1 : 0;
+      } else {
+        this.steerDir = 0;
+      }
+    } else {
+      this.steerDir = manualSteer;
+      const steerSpeed = this.offRoad ? 2.15 : 2.85;
+      this.playerX += this.steerDir * steerSpeed;
+    }
+
+    // Clamp player within the full screen width
+    const minX = this.playerW * 0.5 + 2;
+    const maxX = this.screenW - this.playerW * 0.5 - 2;
+    this.playerX = Math.max(minX, Math.min(maxX, this.playerX));
+
+    // Check if player has driven onto the green grass shoulder
+    const roadCenterAtPlayer = this.getRoadCenterX(this.playerY, this.scrollDist);
+    this.offRoad = Math.abs(this.playerX - roadCenterAtPlayer) > this.roadHalfWidth - 3;
+
+    // Gradually ramp up top speed as distance grows; slow down slightly on grass
+    const baseTargetSpeed = Math.min(5.4, 3.25 + this.distanceScore * 0.00055);
+    const targetSpeed = this.offRoad ? baseTargetSpeed * 0.65 : baseTargetSpeed;
+    this.speed += (targetSpeed - this.speed) * 0.08;
+
+    // Advance road scroll and distance score
+    this.scrollDist += this.speed;
+    this.distanceScore += this.speed * 0.25;
+    if (Math.floor(this.distanceScore) > this.bestScore) {
+      this.bestScore = Math.floor(this.distanceScore);
+    }
+
+    // Scroll roadside props downward
+    for (let i = 0; i < this.props.length; i++) {
+      const pr = this.props[i];
+      pr.y += this.speed;
+      if (pr.y > this.screenH + 14) {
+        pr.y = -14;
+        pr.normX = BT.random.float(0.02, 0.98);
+        pr.kind = BT.random.int(0, 3);
+      }
+    }
+
+    // Player collision hitbox (slightly forgiving inner box)
+    const playerBox = new Rect2i(
+      Math.floor(this.playerX - this.playerW * 0.5 + 2),
+      Math.floor(this.playerY - this.playerH * 0.5 + 2),
+      this.playerW - 4,
+      this.playerH - 4
+    );
+
+    // Update traffic cars, recycle offscreen ones, and check collisions
+    let highestY = this.screenH;
+    for (let i = 0; i < this.traffic.length; i++) {
+      const car = this.traffic[i];
+      // Traffic moves forward along the road, so relative screen downward speed is (playerSpeed - car.speed)
+      car.y += this.speed - car.speed;
+
+      const carCenterX = this.getRoadCenterX(car.y, this.scrollDist) + car.laneOffset * this.roadHalfWidth;
+      const carBox = new Rect2i(
+        Math.floor(carCenterX - car.w * 0.5 + 2),
+        Math.floor(car.y - car.h * 0.5 + 2),
+        car.w - 4,
+        car.h - 4
+      );
+
+      // Subtle overtake blip when passing a car cleanly
+      if (!car.passed && car.y > this.playerY + this.playerH) {
+        car.passed = true;
+        if (!this.autopilot) {
+          BT.soundPlay(this.passSound);
+        }
+      }
+
+      // Collision check (autopilot won't crash, manual player can)
+      if (!this.autopilot && playerBox.isIntersecting(carBox)) {
+        this.gameOver = true;
+        this.crashTimer = 0;
+        BT.soundPlay(this.crashSound);
+        return;
+      }
+
+      if (car.y < highestY) {
+        highestY = car.y;
+      }
+    }
+
+    // Recycle cars that scrolled off the bottom and maintain dynamic density
+    const desiredCount = Math.min(7, 4 + Math.floor(this.distanceScore / 450));
+    while (this.traffic.length < desiredCount) {
+      const spawnY = Math.min(-28, highestY - BT.random.int(58, 92));
+      this.spawnTrafficCar(spawnY);
+      highestY = spawnY;
+    }
+
+    for (let i = 0; i < this.traffic.length; i++) {
+      const car = this.traffic[i];
+      if (car.y > this.screenH + 30) {
+        const spawnY = Math.min(-28, highestY - BT.random.int(56, 94));
+        const laneSlots = [-0.56, 0.0, 0.56];
+        car.y = spawnY;
+        car.laneOffset = laneSlots[BT.random.int(0, laneSlots.length)];
+        car.isYellow = BT.random.int(0, 2) === 1;
+        car.speed = car.isYellow ? BT.random.float(1.85, 2.35) : BT.random.float(1.3, 1.8);
+        car.passed = false;
+        highestY = spawnY;
+      }
+    }
+  }
+
+  drawCar(cx, cy, mainSlot, darkSlot, isPlayer, steerDir) {
+    const x = Math.floor(cx - 7);
+    const y = Math.floor(cy - 12);
+
+    // Four black rubber tires
+    BT.drawRectFill(new Rect2i(x - 1, y + 3, 2, 5), 12);
+    BT.drawRectFill(new Rect2i(x + 13, y + 3, 2, 5), 12);
+    BT.drawRectFill(new Rect2i(x - 1, y + 16, 2, 5), 12);
+    BT.drawRectFill(new Rect2i(x + 13, y + 16, 2, 5), 12);
+
+    // Main chassis & lower shadow
+    BT.drawRectFill(new Rect2i(x + 1, y + 1, 12, 22), mainSlot);
+    BT.drawRectFill(new Rect2i(x + 2, y, 10, 24), mainSlot);
+    BT.drawRectFill(new Rect2i(x + 1, y + 18, 12, 4), darkSlot);
+
+    // Side contour accents
+    BT.drawLine(new Vector2i(x + 1, y + 4), new Vector2i(x + 1, y + 19), darkSlot);
+    BT.drawLine(new Vector2i(x + 12, y + 4), new Vector2i(x + 12, y + 19), darkSlot);
+
+    // Front windshield and rear window
+    BT.drawRectFill(new Rect2i(x + 3, y + 6, 8, 4), 13);
+    BT.drawRectFill(new Rect2i(x + 4, y + 15, 6, 3), 13);
+
+    // Roof highlight
+    BT.drawRectFill(new Rect2i(x + 3, y + 10, 8, 5), mainSlot);
+    if (isPlayer) {
+      // Racing stripe for player's red sports car
+      BT.drawLine(new Vector2i(x + 6, y + 1), new Vector2i(x + 6, y + 5), 5);
+      BT.drawLine(new Vector2i(x + 7, y + 1), new Vector2i(x + 7, y + 5), 5);
+      // Headlights & glowing red taillights
+      BT.drawRectFill(new Rect2i(x + 2, y, 2, 2), 14);
+      BT.drawRectFill(new Rect2i(x + 10, y, 2, 2), 14);
+      BT.drawRectFill(new Rect2i(x + 2, y + 22, 3, 2), 15);
+      BT.drawRectFill(new Rect2i(x + 9, y + 22, 3, 2), 15);
+    } else {
+      // Traffic headlights & taillights
+      BT.drawRectFill(new Rect2i(x + 3, y, 2, 1), 14);
+      BT.drawRectFill(new Rect2i(x + 9, y, 2, 1), 14);
+      BT.drawRectFill(new Rect2i(x + 3, y + 23, 2, 1), 6);
+      BT.drawRectFill(new Rect2i(x + 9, y + 23, 2, 1), 6);
+    }
+
+    // Subtle steering tilt highlight on front wheels
+    if (steerDir < 0) {
+      BT.drawPixel(new Vector2i(x - 2, y + 4), 12);
+    } else if (steerDir > 0) {
+      BT.drawPixel(new Vector2i(x + 15, y + 4), 12);
+    }
+  }
+
+  drawRoadsideProp(px, py, kind) {
+    const x = Math.floor(px);
+    const y = Math.floor(py);
+    if (kind === 0) {
+      // Retro pixel tree with shadow and canopy
+      BT.drawRectFill(new Rect2i(x - 1, y + 4, 3, 5), 12);
+      BT.drawRectFill(new Rect2i(x - 5, y - 3, 11, 7), 2);
+      BT.drawRectFill(new Rect2i(x - 3, y - 6, 7, 4), 2);
+      BT.drawRectFill(new Rect2i(x - 3, y - 4, 4, 3), 3);
+    } else if (kind === 1) {
+      // Grassy shrub
+      BT.drawRectFill(new Rect2i(x - 4, y - 1, 8, 4), 2);
+      BT.drawRectFill(new Rect2i(x - 2, y - 3, 5, 2), 3);
+    } else {
+      // Tiny meadow flowers
+      BT.drawPixel(new Vector2i(x, y), 10);
+      BT.drawPixel(new Vector2i(x + 3, y + 2), 5);
+      BT.drawPixel(new Vector2i(x - 2, y + 3), 14);
+    }
+  }
+
+  render() {
+    // 1. Fill green meadow background
+    BT.clear(1);
+
+    const w = this.screenW;
+    const h = this.screenH;
+    const halfW = this.roadHalfWidth;
+    const stripePeriod = 24;
+
+    // 2. Render winding road scanline-by-scanline from top to bottom
+    for (let y = 0; y < h; y++) {
+      const worldY = Math.floor(this.scrollDist + (h - y));
+      const cx = Math.floor(this.getRoadCenterX(y, this.scrollDist));
+      const leftEdge = cx - halfW;
+      const rightEdge = cx + halfW;
+
+      // Subtle horizontal grass band texture
+      if (Math.floor(worldY / 16) % 2 === 0) {
+        BT.drawLine(new Vector2i(0, y), new Vector2i(w - 1, y), 3);
+      }
+
+      // Alternating red & white road curbs
+      const curbSlot = Math.floor(worldY / 12) % 2 === 0 ? 6 : 5;
+      BT.drawRectFill(new Rect2i(leftEdge - 4, y, 4, 1), curbSlot);
+      BT.drawRectFill(new Rect2i(rightEdge, y, 4, 1), curbSlot);
+
+      // Asphalt surface
+      BT.drawRectFill(new Rect2i(leftEdge, y, halfW * 2, 1), 4);
+
+      // Dashed white lane dividers (3-lane highway look)
+      if (worldY % stripePeriod < 12) {
+        const lane1X = Math.floor(cx - halfW * 0.33);
+        const lane2X = Math.floor(cx + halfW * 0.33);
+        BT.drawRectFill(new Rect2i(lane1X, y, 2, 1), 5);
+        BT.drawRectFill(new Rect2i(lane2X, y, 2, 1), 5);
+      }
+    }
+
+    // 3. Draw roadside trees & bushes outside the road edges
+    for (let i = 0; i < this.props.length; i++) {
+      const pr = this.props[i];
+      const px = pr.normX * w;
+      const roadCx = this.getRoadCenterX(pr.y, this.scrollDist);
+      if (Math.abs(px - roadCx) > halfW + 14) {
+        this.drawRoadsideProp(px, pr.y, pr.kind);
+      }
+    }
+
+    // 4. Draw traffic cars (blue and yellow)
+    for (let i = 0; i < this.traffic.length; i++) {
+      const car = this.traffic[i];
+      if (car.y > -26 && car.y < h + 26) {
+        const carX = this.getRoadCenterX(car.y, this.scrollDist) + car.laneOffset * halfW;
+        if (car.isYellow) {
+          this.drawCar(carX, car.y, 10, 11, false, 0);
+        } else {
+          this.drawCar(carX, car.y, 8, 9, false, 0);
+        }
+      }
+    }
+
+    // 5. Draw player's red car (with subtle grass rumble offset if off-road)
+    const rumbleX = this.offRoad && !this.gameOver ? (BT.ticks % 4 < 2 ? -1 : 1) : 0;
+    this.drawCar(this.playerX + rumbleX, this.playerY, 6, 7, true, this.steerDir);
+
+    // Off-road grass dust particles behind tires
+    if (this.offRoad && !this.gameOver) {
+      const px = Math.floor(this.playerX);
+      const py = Math.floor(this.playerY + 12);
+      BT.drawRectFill(new Rect2i(px - 7, py + (BT.ticks % 4), 2, 2), 3);
+      BT.drawRectFill(new Rect2i(px + 5, py + ((BT.ticks + 2) % 4), 2, 2), 3);
+    }
+
+    // 6. Crash explosion burst on Game Over
+    if (this.gameOver) {
+      const ex = Math.floor(this.playerX);
+      const ey = Math.floor(this.playerY);
+      const r = Math.min(18, 6 + Math.floor(this.crashTimer * 0.6));
+      BT.drawRectFill(new Rect2i(ex - r, ey - Math.floor(r * 0.6), r * 2, Math.floor(r * 1.2)), 15);
+      BT.drawRectFill(new Rect2i(ex - Math.floor(r * 0.6), ey - r, Math.floor(r * 1.2), r * 2), 14);
+    }
+
+    // 7. HUD: Distance score & high score (always anchored cleanly to BT.displaySize.x)
+    const distText = `${Math.floor(this.distanceScore)}M`;
+    BT.systemPrint(new Vector2i(7, 7), 12, distText);
+    BT.systemPrint(new Vector2i(6, 6), 5, distText);
+
+    const bestText = `HI ${this.bestScore}M`;
+    const bestSize = BT.systemPrintMeasure(bestText);
+    BT.systemPrint(new Vector2i(w - bestSize.x - 5, 7), 12, bestText);
+    BT.systemPrint(new Vector2i(w - bestSize.x - 6, 6), 10, bestText);
+
+    // Subtle autopilot indicator until player takes over
+    if (this.autopilot && !this.gameOver) {
+      const autoText = 'AUTO - TAP OR STEER';
+      const autoSize = BT.systemPrintMeasure(autoText);
+      const ax = Math.floor((w - autoSize.x) * 0.5);
+      if (Math.floor(BT.ticks / 24) % 2 === 0) {
+        BT.systemPrint(new Vector2i(ax + 1, h - 15), 12, autoText);
+        BT.systemPrint(new Vector2i(ax, h - 16), 14, autoText);
+      }
+    }
+
+    // 8. Game Over overlay box centered on screen
+    if (this.gameOver) {
+      const boxW = Math.min(w - 24, 176);
+      const boxH = 66;
+      const bx = Math.floor((w - boxW) * 0.5);
+      const by = Math.floor((h - boxH) * 0.5) - 6;
+
+      BT.drawRectFill(new Rect2i(bx, by, boxW, boxH), 12);
+      BT.drawRect(new Rect2i(bx, by, boxW, boxH), 5);
+      BT.drawRect(new Rect2i(bx + 2, by + 2, boxW - 4, boxH - 4), 6);
+
+      const title = 'CRASHED!';
+      const tSize = BT.systemPrintMeasure(title);
+      BT.systemPrint(new Vector2i(Math.floor((w - tSize.x) * 0.5), by + 10), 14, title);
+
+      const finalScore = `DISTANCE: ${Math.floor(this.distanceScore)}M`;
+      const fSize = BT.systemPrintMeasure(finalScore);
+      BT.systemPrint(new Vector2i(Math.floor((w - fSize.x) * 0.5), by + 28), 5, finalScore);
+
+      const retry = 'TAP OR PRESS TO RESTART';
+      const rSize = BT.systemPrintMeasure(retry);
+      BT.systemPrint(new Vector2i(Math.floor((w - rSize.x) * 0.5), by + 46), 10, retry);
+    }
+  }
+}
+
+bootstrap(Game);
+</script></body></html>

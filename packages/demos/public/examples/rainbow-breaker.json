@@ -1,0 +1,12 @@
+{
+  "name": "Rainbow Breaker",
+  "idea": "Brick breaker with rows of rainbow bricks across the top of the screen. The player is a short silver paddle at the bottom: until the player taps or presses a key, an autopilot moves the paddle under the ball, so bricks shatter and the score goes up. Then the player takes over seamlessly: hold left or right of the paddle or hold an arrow key to move it. When all bricks are gone, a new wall drops in. Use the whole width of the screen. No intro or title screen.",
+  "app": "Claude.ai",
+  "plan": "paid plan",
+  "model": "Claude Sonnet 5.5 medium",
+  "date": "2026-12-11",
+  "promptBlob": "1f414236ab8f34cea0c1e4101a875856f13289ad",
+  "promptCommit": "0e14b2acc7bd02cef2aa5a203de895070c48259e",
+  "fill": "#000000",
+  "touch": true
+}

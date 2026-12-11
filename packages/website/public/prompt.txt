@@ -7,7 +7,7 @@ Rules for you:
 - Load the engine with exactly this line inside <script type="module">:
   import { bootstrap, BT, Color32, Rect2i, Vector2i, AudioClip } from 'https://cdn.jsdelivr.net/npm/blit386@1.10.0/dist/blit386.js';
 - Use only the API listed below. Do not invent other BLIT386 functions. If you need something that is not listed, build it from these pieces in plain JavaScript.
-- Keep it small: a 320x240 pixel screen, simple shapes, a score, and a way to restart.
+- Keep it small: a screen 240 pixels tall whose width follows the window (see Screen size below), simple shapes, a score, and a way to restart.
 - Show the game as a live, playable preview in this chat (a Claude artifact, a ChatGPT code preview, or Gemini Canvas), not just as code. Only if your app has no way to run HTML, tell me to save it as game.html and open it in Chrome, Edge or Safari.
 - After the code, tell me in two or three lines how to play, with keys and by touch. Then, in this first reply only, give me three short ideas I could ask you to add or change next, as three bullet points. In later replies, do not suggest next steps unless I ask.
 
@@ -16,13 +16,14 @@ Page skeleton (keep the canvas id and the CSS):
 <html><head><meta charset="utf-8"><title>My game</title>
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}
 #wrap{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
-#wrap canvas{image-rendering:pixelated;width:min(100vw,calc(100vh*4/3));height:min(100vh,calc(100vw*3/4));-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}</style>
+#wrap canvas{image-rendering:pixelated;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}</style>
 </head><body><div id="wrap"><canvas id="blit386-canvas"></canvas></div>
 <script type="module">
 import { bootstrap, BT, Color32, Rect2i, Vector2i, AudioClip } from 'https://cdn.jsdelivr.net/npm/blit386@1.10.0/dist/blit386.js';
 class Game {
-  configure() { return { displaySize: new Vector2i(320, 240), targetFPS: 60, keyboardLayout: 'single' }; }
+  configure() { return { responsiveDisplay: { height: 240, minWidth: 240, maxWidth: 640 }, targetFPS: 60, keyboardLayout: 'single' }; }
   async init() { /* set up colors, sounds, starting state */ return true; }
+  onDisplayResize(size) { /* the screen width changed: move everything you placed from BT.displaySize.x */ }
   update() { /* runs 60 times a second: read input, move things, check hits */ }
   render() { /* runs 60 times a second: draw everything, starting with BT.clear() */ }
 }
@@ -35,6 +36,10 @@ How BLIT386 works:
   Then draw with the slot number, for example BT.clear(1).
 - Positions are new Vector2i(x, y) and boxes are new Rect2i(x, y, width, height). (0,0) is the top-left; y grows downward. They hold whole numbers: keep speeds and positions as plain numbers in your own fields and pass Math.floor(...) values when drawing.
 - Read input in update(), draw in render().
+
+Screen size:
+- The screen is always 240 pixels tall, but its width is anywhere from 240 to 640 pixels and changes when the window is resized. Never assume a width: read BT.displaySize.x, and place, center and limit everything from it (walls, spawn points, how far the player can move, centered text).
+- The width is already final in init(), so read BT.displaySize there. When it changes later, the engine calls onDisplayResize(size) with the new size before the next update(): recompute everything you placed from the width there, and move the player and anything else back inside the new edges.
 
 Drawing (only inside render()):
 - BT.clear(slot) - fill the screen. Call it first every frame.

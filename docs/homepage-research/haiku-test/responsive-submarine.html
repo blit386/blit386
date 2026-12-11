@@ -1,0 +1,272 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Pearl Diver</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#wrap{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+#wrap canvas{image-rendering:pixelated;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}</style>
+</head><body><div id="wrap"><canvas id="blit386-canvas"></canvas></div>
+<script type="module">
+import { bootstrap, BT, Color32, Rect2i, Vector2i, AudioClip } from 'https://cdn.jsdelivr.net/npm/blit386@1.10.0/dist/blit386.js';
+
+const SCREEN_H = 240;
+const FLOOR_Y = 222;
+const SUB_W = 16;
+const SUB_H = 8;
+const SUB_SPEED = 1.6;
+const SUB_MIN_Y = 8;
+const SUB_MAX_Y = FLOOR_Y - SUB_H;
+const JELLY_W = 8;
+const JELLY_H = 10;
+const PEARL_SIZE = 3;
+const MAX_PEARLS = 3;
+const DEAD_ZONE = 3;
+const RESTART_DELAY = 40;
+const PAD_SLOTS = 4; // slot 0 is the mouse, 1 to 3 are fingers
+const C = { water: 1, sub: 2, window: 3, jelly: 4, pearl: 5, sand: 6, text: 7, bubble: 8, alarm: 9 };
+const PALETTE = [
+  new Color32(10, 30, 60),    // 1 water
+  new Color32(240, 200, 80),  // 2 submarine
+  new Color32(130, 220, 255), // 3 porthole
+  new Color32(230, 110, 200), // 4 jellyfish
+  new Color32(250, 250, 240), // 5 pearl
+  new Color32(170, 130, 80),  // 6 sea floor
+  new Color32(255, 255, 255), // 7 text
+  new Color32(60, 110, 160),  // 8 bubbles and propeller
+  new Color32(240, 80, 70),   // 9 alarm
+];
+const POINTER_SLOTS = Array.from({ length: PAD_SLOTS }, (_, s) => s);
+
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+// Returns -1, 0 or 1 to step from one coordinate toward another, with a dead zone.
+const stepToward = (from, to) => {
+  const d = to - from;
+  if (Math.abs(d) <= DEAD_ZONE) return 0;
+  return d > 0 ? 1 : -1;
+};
+const jellyRect = (j) => new Rect2i(Math.floor(j.x), Math.floor(j.y), JELLY_W, JELLY_H);
+const pearlRect = (p) => new Rect2i(Math.floor(p.x), Math.floor(p.y), PEARL_SIZE, PEARL_SIZE);
+const moveJelly = (j, width) => {
+  const phase = j.phase + 0.05;
+  return { ...j, phase, y: j.y - j.speed, x: clamp(j.baseX + Math.sin(phase) * 5, 0, width - JELLY_W) };
+};
+const anyPressed = () =>
+  [BT.BTN_A, BT.BTN_B, BT.BTN_LEFT, BT.BTN_RIGHT, BT.BTN_UP, BT.BTN_DOWN].some((b) => BT.isPressed(b, 0)) ||
+  POINTER_SLOTS.some((s) => BT.isPressed(BT.BTN_POINTER_A, s));
+
+class Game {
+  configure() {
+    return { responsiveDisplay: { height: SCREEN_H, minWidth: 240, maxWidth: 640 }, targetFPS: 60, keyboardLayout: 'single' };
+  }
+
+  async init() {
+    const p = BT.paletteCreate(16);
+    PALETTE.forEach((color, i) => p.set(i + 1, color));
+    BT.paletteSet(p);
+    this.pickupSound = await AudioClip.synth(BT.synthPreset.pickup());
+    this.hitSound = await AudioClip.synth(BT.synthPreset.explosion());
+    this.width = BT.displaySize.x;
+    this.best = 0;
+    this.resetWorld();
+    this.state = 'attract'; // the submarine plays itself until a key or tap starts a run
+    return true;
+  }
+
+  onDisplayResize(size) {
+    this.width = size.x;
+    this.sub = { ...this.sub, x: clamp(this.sub.x, 0, this.width - SUB_W) };
+    this.pearls = this.pearls.map((p) => ({ ...p, x: clamp(p.x, 0, this.width - PEARL_SIZE) }));
+    this.jellies = this.jellies.map((j) => ({
+      ...j,
+      baseX: clamp(j.baseX, 0, this.width - JELLY_W),
+      x: clamp(j.x, 0, this.width - JELLY_W),
+    }));
+  }
+
+  update() {
+    if (this.state === 'attract') {
+      if (anyPressed()) {
+        this.startPlay();
+        return;
+      }
+      const [dx, dy] = this.autoSteer();
+      this.moveSub(dx, dy);
+      this.updateWorld(true);
+      return;
+    }
+    if (this.state === 'play') {
+      const [dx, dy] = this.playerSteer();
+      this.moveSub(dx, dy);
+      this.updateWorld(false);
+      return;
+    }
+    this.overTimer += 1;
+    if (this.overTimer > RESTART_DELAY && anyPressed()) this.startPlay();
+  }
+
+  render() {
+    const w = this.width;
+    BT.clear(C.water);
+    BT.drawRectFill(new Rect2i(0, FLOOR_Y, w, SCREEN_H - FLOOR_Y), C.sand);
+    this.pearls.forEach((p) => BT.drawRectFill(pearlRect(p), C.pearl));
+    this.jellies.forEach((j) => this.drawJelly(j));
+    this.drawSub();
+
+    if (this.state === 'attract') {
+      this.centerText('PEARL DIVER', 50, C.sub);
+      if (Math.floor(BT.ticks / 30) % 2 === 0) this.centerText('PRESS A KEY OR TAP TO PLAY', 100, C.text);
+      return;
+    }
+    const scoreText = `PEARLS ${this.score}`;
+    BT.systemPrint(new Vector2i(4, 4), C.text, scoreText);
+    const bestText = `BEST ${this.best}`;
+    const bestWidth = BT.systemPrintMeasure(bestText).x;
+    BT.systemPrint(new Vector2i(w - bestWidth - 4, 4), C.text, bestText);
+
+    if (this.state === 'over') {
+      this.centerText('GAME OVER', 80, C.alarm);
+      this.centerText(scoreText, 96, C.text);
+      if (this.overTimer > RESTART_DELAY && Math.floor(BT.ticks / 30) % 2 === 0) {
+        this.centerText('PRESS A KEY OR TAP TO RESTART', 116, C.text);
+      }
+    }
+  }
+
+  // Reset the run's contents. The width is read from this.width, which init and onDisplayResize keep current.
+  resetWorld() {
+    this.sub = { x: Math.floor(this.width / 4), y: 100 };
+    this.jellies = [];
+    this.pearls = [];
+    this.score = 0;
+    this.jellyTimer = 60;
+    this.pearlTimer = 20;
+    this.overTimer = 0;
+  }
+
+  startPlay() {
+    this.resetWorld();
+    this.state = 'play';
+  }
+
+  die() {
+    this.state = 'over';
+    this.overTimer = 0;
+    this.best = Math.max(this.best, this.score);
+    BT.soundPlay(this.hitSound);
+  }
+
+  playerSteer() {
+    const down = POINTER_SLOTS.find((s) => BT.isDown(BT.BTN_POINTER_A, s));
+    if (down !== undefined) {
+      const target = BT.pointerPos(down);
+      return [
+        stepToward(this.sub.x + SUB_W / 2, target.x),
+        stepToward(this.sub.y + SUB_H / 2, target.y),
+      ];
+    }
+    const dx = (BT.isDown(BT.BTN_RIGHT, 0) ? 1 : 0) - (BT.isDown(BT.BTN_LEFT, 0) ? 1 : 0);
+    const dy = (BT.isDown(BT.BTN_DOWN, 0) ? 1 : 0) - (BT.isDown(BT.BTN_UP, 0) ? 1 : 0);
+    return [dx, dy];
+  }
+
+  // Attract mode: swim to the nearest pearl and sidestep jellyfish that rise toward the submarine.
+  autoSteer() {
+    const cx = this.sub.x + SUB_W / 2;
+    const cy = this.sub.y + SUB_H / 2;
+    const danger = this.jellies.find((j) => {
+      const jx = j.x + JELLY_W / 2;
+      return Math.abs(jx - cx) < 14 && j.y > cy - 6 && j.y < cy + 36;
+    });
+    if (danger) {
+      let dir = danger.x + JELLY_W / 2 < cx ? 1 : -1;
+      if (cx < 24) dir = 1;
+      if (cx > this.width - 24) dir = -1;
+      return [dir, 0];
+    }
+    const pearl = this.nearestPearl();
+    if (!pearl) return [stepToward(cx, this.width / 2), stepToward(cy, 120)];
+    return [stepToward(cx, pearl.x + PEARL_SIZE / 2), stepToward(cy, pearl.y - 3)];
+  }
+
+  nearestPearl() {
+    const cx = this.sub.x + SUB_W / 2;
+    return this.pearls.reduce(
+      (best, p) => (!best || Math.abs(p.x - cx) < Math.abs(best.x - cx) ? p : best),
+      null,
+    );
+  }
+
+  moveSub(dx, dy) {
+    this.sub = {
+      x: clamp(this.sub.x + dx * SUB_SPEED, 0, this.width - SUB_W),
+      y: clamp(this.sub.y + dy * SUB_SPEED, SUB_MIN_Y, SUB_MAX_Y),
+    };
+  }
+
+  updateWorld(demo) {
+    this.spawnJellies();
+    this.spawnPearls();
+    this.jellies = this.jellies.map((j) => moveJelly(j, this.width)).filter((j) => j.y > -JELLY_H);
+
+    const subRect = new Rect2i(Math.floor(this.sub.x), Math.floor(this.sub.y), SUB_W, SUB_H);
+    const caught = this.pearls.filter((p) => subRect.isIntersecting(pearlRect(p)));
+    if (caught.length > 0) {
+      this.pearls = this.pearls.filter((p) => !caught.includes(p));
+      this.score += caught.length;
+      if (!demo) BT.soundPlay(this.pickupSound);
+    }
+
+    const hits = this.jellies.filter((j) => subRect.isIntersecting(jellyRect(j)));
+    if (hits.length === 0) return;
+    if (demo) {
+      this.jellies = this.jellies.filter((j) => !hits.includes(j));
+      return;
+    }
+    this.die();
+  }
+
+  spawnJellies() {
+    this.jellyTimer -= 1;
+    if (this.jellyTimer > 0) return;
+    this.jellyTimer = Math.max(25, 70 - this.score * 2);
+    const baseX = BT.random.int(4, this.width - 12);
+    this.jellies = [
+      ...this.jellies,
+      { baseX, x: baseX, y: FLOOR_Y - JELLY_H, phase: BT.random.float(0, Math.PI * 2), speed: BT.random.float(0.25, 0.5) },
+    ];
+  }
+
+  spawnPearls() {
+    this.pearlTimer -= 1;
+    if (this.pearlTimer > 0) return;
+    this.pearlTimer = BT.random.int(40, 90);
+    if (this.pearls.length >= MAX_PEARLS) return;
+    this.pearls = [...this.pearls, { x: BT.random.int(4, this.width - 8), y: FLOOR_Y - PEARL_SIZE - 1 }];
+  }
+
+  drawSub() {
+    const x = Math.floor(this.sub.x);
+    const y = Math.floor(this.sub.y);
+    BT.drawRectFill(new Rect2i(x, y + 2, SUB_W, 6), C.sub); // hull
+    BT.drawRectFill(new Rect2i(x + 5, y, 5, 3), C.sub); // conning tower
+    BT.drawRectFill(new Rect2i(x + 11, y + 3, 3, 2), C.window); // porthole
+    BT.drawRectFill(new Rect2i(x - 2, y + 3, 2, 3), C.bubble); // propeller
+  }
+
+  drawJelly(j) {
+    const x = Math.floor(j.x);
+    const y = Math.floor(j.y);
+    BT.drawRectFill(new Rect2i(x, y, JELLY_W, 5), C.jelly); // dome
+    for (let k = 0; k < 3; k++) {
+      const tx = x + 1 + k * 3;
+      const wave = Math.round(Math.sin(BT.ticks * 0.1 + j.phase + k) * 1.5);
+      BT.drawLine(new Vector2i(tx, y + 5), new Vector2i(tx + wave, y + JELLY_H - 1), C.jelly);
+    }
+  }
+
+  centerText(text, y, slot) {
+    const measure = BT.systemPrintMeasure(text);
+    BT.systemPrint(new Vector2i(Math.floor((this.width - measure.x) / 2), y), slot, text);
+  }
+}
+
+bootstrap(Game);
+</script></body></html>

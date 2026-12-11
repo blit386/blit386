@@ -1,0 +1,467 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Pigeon Simulator</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#wrap{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+#wrap canvas{image-rendering:pixelated;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}</style>
+</head><body><div id="wrap"><canvas id="blit386-canvas"></canvas></div>
+<script type="module">
+import { bootstrap, BT, Color32, Rect2i, Vector2i, AudioClip } from 'https://cdn.jsdelivr.net/npm/blit386@1.10.0/dist/blit386.js';
+
+class Game {
+  configure() {
+    return {
+      responsiveDisplay: { height: 240, minWidth: 240, maxWidth: 640 },
+      targetFPS: 60,
+      keyboardLayout: 'single'
+    };
+  }
+
+  async init() {
+    const p = BT.paletteCreate(16);
+    p.set(1, new Color32(142, 146, 152)); // Stone plaza base
+    p.set(2, new Color32(124, 128, 134)); // Cobblestone joints
+    p.set(3, new Color32(162, 166, 172)); // Stone highlight
+    p.set(4, new Color32(248, 248, 252)); // White player pigeon
+    p.set(5, new Color32(196, 202, 212)); // White pigeon wing shade
+    p.set(6, new Color32(242, 145, 55));  // Beak & feet
+    p.set(7, new Color32(28, 30, 36));    // Eye & dark outline
+    p.set(8, new Color32(244, 212, 124)); // Breadcrumb
+    p.set(9, new Color32(188, 136, 62));  // Bread crust
+    p.set(10, new Color32(108, 114, 128)); // Slate rock pigeon
+    p.set(11, new Color32(76, 148, 118)); // Iridescent green neck
+    p.set(12, new Color32(138, 102, 82)); // Brown feral pigeon
+    p.set(13, new Color32(72, 76, 86));   // Charcoal pigeon
+    p.set(14, new Color32(95, 100, 108)); // Ground shadow
+    p.set(15, new Color32(255, 250, 210)); // HUD text
+    BT.paletteSet(p);
+
+    this.pickupSound = await AudioClip.synth(BT.synthPreset.pickup(2));
+    this.blipSound = await AudioClip.synth(BT.synthPreset.blip(1));
+
+    this.resetGame();
+    return true;
+  }
+
+  resetGame() {
+    const w = BT.displaySize.x;
+    const h = BT.displaySize.y;
+
+    this.score = 0;
+    this.rivalScore = 0;
+    this.autopilot = true;
+    this.targetPos = null;
+    this.crumbTimer = 0;
+    this.crumbs = [];
+    this.pecks = [];
+
+    this.player = {
+      x: Math.floor(w * 0.5),
+      y: Math.floor(h * 0.55),
+      vx: 0,
+      vy: 0,
+      dirX: 1,
+      dirY: 0,
+      speed: 1.55,
+      stepPhase: 0,
+      peckTimer: 0
+    };
+
+    const rivalColors = [
+      { body: 10, neck: 11 },
+      { body: 12, neck: 11 },
+      { body: 13, neck: 10 },
+      { body: 10, neck: 13 },
+      { body: 12, neck: 13 }
+    ];
+
+    this.rivals = rivalColors.map((col, i) => ({
+      x: 24 + ((i + 1) / (rivalColors.length + 1)) * (w - 48),
+      y: 44 + (i % 2) * 140,
+      vx: 0,
+      vy: 0,
+      dirX: i % 2 === 0 ? 1 : -1,
+      dirY: 0,
+      speed: BT.random.float(1.12, 1.38),
+      bodySlot: col.body,
+      neckSlot: col.neck,
+      stepPhase: BT.random.float(0, 6.28),
+      peckTimer: 0,
+      wanderX: BT.random.int(24, Math.max(25, w - 24)),
+      wanderY: BT.random.int(28, h - 24)
+    }));
+
+    for (let i = 0; i < 8; i++) {
+      this.spawnCrumb(true);
+    }
+  }
+
+  onDisplayResize(size) {
+    const margin = 14;
+    this.player.x = Math.max(margin, Math.min(size.x - margin, this.player.x));
+    this.player.y = Math.max(22, Math.min(size.y - margin, this.player.y));
+
+    if (this.targetPos) {
+      this.targetPos.x = Math.max(margin, Math.min(size.x - margin, this.targetPos.x));
+      this.targetPos.y = Math.max(22, Math.min(size.y - margin, this.targetPos.y));
+    }
+
+    for (const r of this.rivals) {
+      r.x = Math.max(margin, Math.min(size.x - margin, r.x));
+      r.y = Math.max(22, Math.min(size.y - margin, r.y));
+      r.wanderX = Math.max(margin, Math.min(size.x - margin, r.wanderX));
+    }
+
+    for (const c of this.crumbs) {
+      c.x = Math.max(12, Math.min(size.x - 12, c.x));
+    }
+  }
+
+  spawnCrumb(instant = false) {
+    const w = BT.displaySize.x;
+    const h = BT.displaySize.y;
+    const tx = BT.random.int(16, Math.max(17, w - 16));
+    const ty = BT.random.int(26, h - 16);
+
+    if (instant) {
+      this.crumbs.push({ x: tx, y: ty, tx, ty, z: 0, vz: 0, airborne: false });
+    } else {
+      const fromLeft = BT.random.int(2) === 0;
+      const sx = fromLeft ? -6 : w + 6;
+      const sy = BT.random.int(30, h - 20);
+      this.crumbs.push({
+        x: sx,
+        y: sy,
+        tx,
+        ty,
+        z: 28,
+        vz: 1.6,
+        airborne: true,
+        flight: 0,
+        duration: 28
+      });
+    }
+  }
+
+  nearestCrumb(x, y) {
+    let best = null;
+    let bestDist = Infinity;
+    for (const c of this.crumbs) {
+      if (c.airborne) continue;
+      const dx = c.x - x;
+      const dy = c.y - y;
+      const d = dx * dx + dy * dy;
+      if (d < bestDist) {
+        bestDist = d;
+        best = c;
+      }
+    }
+    return best;
+  }
+
+  update() {
+    const w = BT.displaySize.x;
+    const h = BT.displaySize.y;
+
+    // Restart check (Space/Button A or tap top-right RESET label)
+    let pointerDown = false;
+    let pointerPressed = false;
+    let pointerPos = null;
+
+    for (let slot = 0; slot <= 3; slot++) {
+      if (BT.isDown(BT.BTN_POINTER_A, slot)) {
+        pointerDown = true;
+        pointerPos = BT.pointerPos(slot);
+      }
+      if (BT.isPressed(BT.BTN_POINTER_A, slot)) {
+        pointerPressed = true;
+        pointerPos = BT.pointerPos(slot);
+      }
+    }
+
+    const resetBtn = new Rect2i(w - 50, 2, 48, 14);
+    if (BT.isPressed(BT.BTN_A, 0) || (pointerPressed && pointerPos && resetBtn.contains(pointerPos))) {
+      BT.soundPlay(this.blipSound);
+      this.resetGame();
+      return;
+    }
+
+    // Keyboard directional input
+    let kx = 0;
+    let ky = 0;
+    if (BT.isDown(BT.BTN_LEFT, 0)) kx -= 1;
+    if (BT.isDown(BT.BTN_RIGHT, 0)) kx += 1;
+    if (BT.isDown(BT.BTN_UP, 0)) ky -= 1;
+    if (BT.isDown(BT.BTN_DOWN, 0)) ky += 1;
+
+    if (kx !== 0 || ky !== 0) {
+      this.autopilot = false;
+      this.targetPos = null;
+      const len = Math.hypot(kx, ky);
+      this.player.vx = (kx / len) * this.player.speed;
+      this.player.vy = (ky / len) * this.player.speed;
+    } else if (pointerDown && pointerPos) {
+      this.autopilot = false;
+      this.targetPos = {
+        x: Math.max(12, Math.min(w - 12, pointerPos.x)),
+        y: Math.max(22, Math.min(h - 12, pointerPos.y))
+      };
+    }
+
+    // Move player via target point or autopilot
+    if (!this.autopilot && kx === 0 && ky === 0) {
+      if (this.targetPos) {
+        const dx = this.targetPos.x - this.player.x;
+        const dy = this.targetPos.y - this.player.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 2) {
+          this.player.vx = (dx / dist) * this.player.speed;
+          this.player.vy = (dy / dist) * this.player.speed;
+        } else {
+          this.player.vx = 0;
+          this.player.vy = 0;
+          this.targetPos = null;
+        }
+      } else {
+        this.player.vx = 0;
+        this.player.vy = 0;
+      }
+    } else if (this.autopilot) {
+      const target = this.nearestCrumb(this.player.x, this.player.y);
+      if (target) {
+        const dx = target.x - this.player.x;
+        const dy = target.y - this.player.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 1) {
+          this.player.vx = (dx / dist) * (this.player.speed * 0.92);
+          this.player.vy = (dy / dist) * (this.player.speed * 0.92);
+        }
+      } else {
+        this.player.vx = 0;
+        this.player.vy = 0;
+      }
+    }
+
+    this.stepBird(this.player, w, h);
+
+    // Toss new breadcrumbs regularly
+    this.crumbTimer++;
+    if (this.crumbTimer >= 38 && this.crumbs.length < 22) {
+      this.crumbTimer = 0;
+      this.spawnCrumb(false);
+    }
+
+    // Update airborne crumbs
+    for (const c of this.crumbs) {
+      if (c.airborne) {
+        c.flight++;
+        const t = c.flight / c.duration;
+        if (t >= 1) {
+          c.x = c.tx;
+          c.y = c.ty;
+          c.z = 0;
+          c.airborne = false;
+        } else {
+          c.x += (c.tx - c.x) * 0.14;
+          c.y += (c.ty - c.y) * 0.14;
+          c.z = Math.sin(t * Math.PI) * 32;
+        }
+      }
+    }
+
+    // Update rival pigeons
+    for (const r of this.rivals) {
+      const target = this.nearestCrumb(r.x, r.y);
+      if (target) {
+        const dx = target.x - r.x;
+        const dy = target.y - r.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 1) {
+          r.vx = (dx / dist) * r.speed;
+          r.vy = (dy / dist) * r.speed;
+        }
+      } else {
+        const dx = r.wanderX - r.x;
+        const dy = r.wanderY - r.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 6 || BT.random.int(90) === 0) {
+          r.wanderX = BT.random.int(20, Math.max(21, w - 20));
+          r.wanderY = BT.random.int(26, h - 18);
+        }
+        if (dist > 1) {
+          r.vx = (dx / dist) * (r.speed * 0.55);
+          r.vy = (dy / dist) * (r.speed * 0.55);
+        }
+      }
+      this.stepBird(r, w, h);
+    }
+
+    // Check eating collisions
+    for (let i = this.crumbs.length - 1; i >= 0; i--) {
+      const c = this.crumbs[i];
+      if (c.airborne) continue;
+
+      const crumbBox = new Rect2i(Math.floor(c.x - 3), Math.floor(c.y - 3), 6, 6);
+      const playerBox = new Rect2i(Math.floor(this.player.x - 7), Math.floor(this.player.y - 6), 14, 12);
+
+      if (playerBox.isIntersecting(crumbBox)) {
+        this.score++;
+        this.player.peckTimer = 8;
+        this.pecks.push({ x: c.x, y: c.y, life: 12 });
+        this.crumbs.splice(i, 1);
+        if (!this.autopilot) {
+          BT.soundPlay(this.pickupSound);
+        }
+        continue;
+      }
+
+      for (const r of this.rivals) {
+        const rivalBox = new Rect2i(Math.floor(r.x - 6), Math.floor(r.y - 5), 12, 10);
+        if (rivalBox.isIntersecting(crumbBox)) {
+          this.rivalScore++;
+          r.peckTimer = 8;
+          this.pecks.push({ x: c.x, y: c.y, life: 10 });
+          this.crumbs.splice(i, 1);
+          break;
+        }
+      }
+    }
+
+    // Update peck particles
+    for (let i = this.pecks.length - 1; i >= 0; i--) {
+      this.pecks[i].life--;
+      if (this.pecks[i].life <= 0) this.pecks.splice(i, 1);
+    }
+  }
+
+  stepBird(b, w, h) {
+    b.x = Math.max(12, Math.min(w - 12, b.x + b.vx));
+    b.y = Math.max(22, Math.min(h - 12, b.y + b.vy));
+
+    const moving = Math.hypot(b.vx, b.vy) > 0.1;
+    if (moving) {
+      b.stepPhase += 0.35;
+      if (Math.abs(b.vx) > 0.15) b.dirX = b.vx > 0 ? 1 : -1;
+      b.dirY = b.vy;
+    } else {
+      b.stepPhase = 0;
+    }
+    if (b.peckTimer > 0) b.peckTimer--;
+  }
+
+  render() {
+    const w = BT.displaySize.x;
+    const h = BT.displaySize.y;
+
+    // Gray cobblestone town square
+    BT.clear(1);
+    const tile = 24;
+    for (let y = 18; y < h; y += tile) {
+      BT.drawLine(new Vector2i(0, y), new Vector2i(w, y), 2);
+      const offset = (Math.floor(y / tile) % 2) * 12;
+      for (let x = offset; x < w; x += tile) {
+        BT.drawLine(new Vector2i(x, y), new Vector2i(x, Math.min(h, y + tile)), 2);
+        BT.drawPixel(new Vector2i(x + 2, y + 2), 3);
+      }
+    }
+
+    // Destination marker when tapped
+    if (this.targetPos && !this.autopilot) {
+      const tx = Math.floor(this.targetPos.x);
+      const ty = Math.floor(this.targetPos.y);
+      const pulse = Math.floor(BT.ticks / 6) % 2;
+      BT.drawRect(new Rect2i(tx - 3 - pulse, ty - 3 - pulse, 6 + pulse * 2, 6 + pulse * 2), 15);
+    }
+
+    // Breadcrumbs
+    for (const c of this.crumbs) {
+      const cx = Math.floor(c.x);
+      const cy = Math.floor(c.y);
+      if (c.airborne) {
+        BT.drawRectFill(new Rect2i(cx - 1, cy, 3, 2), 14);
+        const cz = Math.floor(c.z);
+        BT.drawRectFill(new Rect2i(cx - 2, cy - cz - 2, 4, 3), 8);
+        BT.drawPixel(new Vector2i(cx + 1, cy - cz - 2), 9);
+      } else {
+        BT.drawRectFill(new Rect2i(cx - 2, cy - 1, 4, 3), 8);
+        BT.drawPixel(new Vector2i(cx + 1, cy - 1), 9);
+      }
+    }
+
+    // Draw all pigeons sorted by Y for top-down depth
+    const flock = [
+      ...this.rivals.map(r => ({ bird: r, isPlayer: false })),
+      { bird: this.player, isPlayer: true }
+    ];
+    flock.sort((a, b) => a.bird.y - b.bird.y);
+
+    for (const entry of flock) {
+      this.drawPigeon(entry.bird, entry.isPlayer);
+    }
+
+    // Peck sparks
+    for (const pk of this.pecks) {
+      const px = Math.floor(pk.x);
+      const py = Math.floor(pk.y);
+      const spread = 13 - pk.life;
+      BT.drawPixel(new Vector2i(px - spread, py - 2), 8);
+      BT.drawPixel(new Vector2i(px + spread, py - 2), 8);
+      BT.drawPixel(new Vector2i(px, py - spread), 15);
+    }
+
+    // Top HUD bar
+    BT.drawRectFill(new Rect2i(0, 0, w, 16), 7);
+    BT.systemPrint(new Vector2i(6, 4), 15, `YOU:${this.score}  FLOCK:${this.rivalScore}`);
+
+    if (this.autopilot) {
+      const autoText = 'AUTO';
+      const m = BT.systemPrintMeasure(autoText);
+      BT.systemPrint(new Vector2i(Math.floor(w / 2 - m.x / 2), 4), 8, autoText);
+    }
+
+    BT.systemPrint(new Vector2i(w - 46, 4), 6, 'RESET');
+  }
+
+  drawPigeon(b, isPlayer) {
+    const x = Math.floor(b.x);
+    const y = Math.floor(b.y);
+    const bob = Math.abs(Math.sin(b.stepPhase)) > 0.65 ? -1 : 0;
+    const peckShift = b.peckTimer > 0 ? b.dirX * 2 : 0;
+
+    // Ground shadow
+    BT.drawRectFill(new Rect2i(x - 5, y + 2, 10, 4), 14);
+
+    // Little orange feet stepping
+    const footOffset = Math.round(Math.sin(b.stepPhase) * 2);
+    BT.drawPixel(new Vector2i(x - 2 + footOffset, y + 4), 6);
+    BT.drawPixel(new Vector2i(x + 2 - footOffset, y + 4), 6);
+
+    // Tail feathers
+    const tailX = b.dirX > 0 ? x - 8 : x + 4;
+    BT.drawRectFill(new Rect2i(tailX, y - 2 + bob, 4, 4), isPlayer ? 5 : b.neckSlot);
+
+    // Plump body
+    const bodySlot = isPlayer ? 4 : b.bodySlot;
+    const wingSlot = isPlayer ? 5 : b.neckSlot;
+    BT.drawRectFill(new Rect2i(x - 5, y - 4 + bob, 10, 7), bodySlot);
+    // Wing detail
+    BT.drawRectFill(new Rect2i(x - 3, y - 2 + bob, 6, 3), wingSlot);
+
+    // Head & neck (bobs forward on step and peck)
+    const headBob = Math.round(Math.sin(b.stepPhase) * 1.2) + peckShift;
+    const headX = (b.dirX > 0 ? x + 3 : x - 6) + headBob;
+    const headY = y - 6 + bob + (b.peckTimer > 0 ? 2 : 0);
+
+    BT.drawRectFill(new Rect2i(headX, headY, 4, 4), isPlayer ? 4 : b.neckSlot);
+
+    // Eye
+    const eyeX = b.dirX > 0 ? headX + 2 : headX + 1;
+    BT.drawPixel(new Vector2i(eyeX, headY + 1), 7);
+
+    // Beak
+    const beakX = b.dirX > 0 ? headX + 4 : headX - 2;
+    BT.drawRectFill(new Rect2i(beakX, headY + 2, 2, 1), 6);
+  }
+}
+
+bootstrap(Game);
+</script></body></html>

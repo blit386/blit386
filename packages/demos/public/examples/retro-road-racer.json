@@ -1,0 +1,12 @@
+{
+  "name": "Retro Road Racer",
+  "idea": "Top-down racing on a winding road through green fields, scrolling down the screen. The player is a red car among slower blue and yellow cars: until the player taps or presses a key, an autopilot steers around the traffic, so the distance score goes up. Then the player takes over seamlessly: hold left or right of the car or hold an arrow key to steer. Use the whole width of the screen. No intro or title screen.",
+  "app": "Gemini",
+  "plan": "free plan",
+  "model": "Auto",
+  "date": "2026-12-11",
+  "promptBlob": "1f414236ab8f34cea0c1e4101a875856f13289ad",
+  "promptCommit": "0e14b2acc7bd02cef2aa5a203de895070c48259e",
+  "fill": "#000000",
+  "touch": true
+}

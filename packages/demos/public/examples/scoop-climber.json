@@ -1,0 +1,12 @@
+{
+  "name": "Scoop Climber",
+  "idea": "Vertical sidescroller. The player is a waffle ice cream cone that hops up the platforms and catches falling ice cream scoops, stacking them on top. Until they touch the left or right side of the game, an autopilot plays it: the cone is visible, climbs and catches scoops, and the score goes up. Then they take over seamlessly. No intro or title screen.",
+  "app": "ChatGPT",
+  "plan": "plus plan",
+  "model": "GPT-6.2",
+  "date": "2026-12-11",
+  "promptBlob": "1f414236ab8f34cea0c1e4101a875856f13289ad",
+  "promptCommit": "0e14b2acc7bd02cef2aa5a203de895070c48259e",
+  "fill": "#000000",
+  "touch": true
+}

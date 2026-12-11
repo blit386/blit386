@@ -1,0 +1,12 @@
+{
+  "name": "Wormhole",
+  "idea": "wormhole starfield like in 90s, play it without the player until they touch the game left or right.",
+  "app": "Claude.ai",
+  "plan": "paid plan",
+  "model": "Claude Opus 5.5 high",
+  "date": "2026-12-11",
+  "promptBlob": "1f414236ab8f34cea0c1e4101a875856f13289ad",
+  "promptCommit": "0e14b2acc7bd02cef2aa5a203de895070c48259e",
+  "fill": "#000000",
+  "touch": true
+}

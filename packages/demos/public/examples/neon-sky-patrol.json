@@ -1,0 +1,12 @@
+{
+  "name": "Neon Sky Patrol",
+  "idea": "Side-scrolling space shooter over a neon city skyline. Waves of colorful alien saucers fly in from the right and explode into sparks when hit. The player is a small orange jet: until the player taps or presses a key, an autopilot dodges and fires, so saucers explode and the score goes up. Then the player takes over seamlessly: hold above or below the jet or hold an arrow key to move, tap or press Space to fire. Use the whole width of the screen. No intro or title screen.",
+  "app": "ChatGPT",
+  "plan": "plus plan",
+  "model": "GPT-6.2",
+  "date": "2026-12-11",
+  "promptBlob": "1f414236ab8f34cea0c1e4101a875856f13289ad",
+  "promptCommit": "0e14b2acc7bd02cef2aa5a203de895070c48259e",
+  "fill": "#000000",
+  "touch": true
+}
