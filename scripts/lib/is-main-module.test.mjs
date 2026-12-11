@@ -38,7 +38,8 @@ describe('run-as-main check (BT-918)', () => {
                 `import { isMainModule } from ${JSON.stringify(moduleUrl)}; console.log(isMainModule(import.meta.url));`,
                 'not-a-file',
             ],
-            { encoding: 'utf8' },
+            // Colors off: a shell that forces them would print `false` wrapped in color codes.
+            { encoding: 'utf8', env: { ...process.env, FORCE_COLOR: '0' } },
         );
 
         assert.equal(out.trim(), 'false');
