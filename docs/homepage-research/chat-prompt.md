@@ -80,6 +80,23 @@ layout coordinates. The game still fills the screen. Reading slot state from the
 jsDelivr URL, which returns the page's own engine instance. Not covered: a real phone, real multi-touch timing, and iOS
 Safari's long-press and double-tap behavior.
 
+## Proxy test, 2026-12-11 (responsive screen, BT-886)
+
+The prompt now asks for a screen 240 pixels tall whose width follows the window: the skeleton's `configure()` returns
+`responsiveDisplay: { height: 240, minWidth: 240, maxWidth: 640 }` (engine 1.10.0) with an empty
+`onDisplayResize(size)`, the skeleton CSS no longer forces a 4:3 canvas size, and a "Screen size" section says never to
+assume a width, to place everything from `BT.displaySize.x`, and to recompute it in `onDisplayResize`. The owner asked
+for it after the first homepage examples, made at 320x240, sat in the middle of the wide band. One fresh Claude Haiku
+subagent, allowed to write one file, got the new text; its HTML is saved unedited as
+`haiku-test/responsive-submarine.html`.
+
+| Idea | Result in Chrome (localhost, viewport emulation) | Invented API |
+| --- | --- | --- |
+| A little submarine dodges jellyfish that drift up from the sea floor and collects pearls; it plays itself until someone presses a key or touches the screen | Played on the first try. At 1280x480 the game ran 640x240 at 2x and filled the window; resized to 800x480 it became 400x240 at 2x and the title text re-centered on the new width. The submarine swam on its own on the title screen and Space started a run (steering was not checked: the pane sends key taps, not holds). No console errors | none |
+
+A skeleton-only page (no game code) logged every `onDisplayResize` call: 1280x240 gave 640x240 at 1x, centered, and the
+pane's own size gave 266x240 at 3x. Not covered: a real phone, and the chat apps themselves (BT-859's live checklist).
+
 ## What to check when it comes back
 
 Live test checklist: `live-test-checklist.md` in this folder.
