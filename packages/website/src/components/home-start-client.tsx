@@ -6,8 +6,9 @@ import styles from './home-start.module.css';
 
 // The demos site isn't running in production during `waku dev`; same switch as `DemoEmbed`. Cloudflare Pages serves
 // `<slug>.html` at the extensionless path and redirects the `.html` one, so a deployed build asks for that path directly.
+// `?nosplash` and `?nooverlay` are the engine's own URL flags: a game gets 20 s in the band, and its file stays unedited.
 const exampleSrc = (origin: string, slug: string) =>
-    import.meta.env.DEV ? `http://localhost:5173/examples/${slug}.html` : `${origin}/examples/${slug}`;
+    `${import.meta.env.DEV ? `http://localhost:5173/examples/${slug}.html` : `${origin}/examples/${slug}`}?nosplash&nooverlay`;
 
 /** The longest the game waits for an idle moment after `load`. */
 const GAME_START_TIMEOUT_MS = 2000;
