@@ -1,0 +1,152 @@
+---
+title: BLIT386 1.10.0 - a game that lives in someone else's page
+description:
+  A responsive display mode that fills its container, a ?nooverlay URL flag, an engine that starts in chat previews and
+  embeds, and a prompt-first homepage.
+date: 2026-12-11
+tags: [release, homepage]
+author: vancura
+---
+
+For a long time a BLIT386 game lived in a page I wrote myself - a Vite project, an `index.html` with a canvas, a
+fixed-size window that never moved. That's a comfortable place to be an engine. Then I started pasting the engine into
+places I don't own: a Claude.ai artifact, a ChatGPT code preview, a band across the top of a homepage, an iframe on
+somebody else's blog. Each of those pages has its own opinions about permissions, focus, sizes, and which images it lets
+you read, and the engine was, honestly, a bit rude about it - it either crashed politely with "Initialization Failed" or
+filled the console with red.
+
+1.10.0 is the release where the engine learns some manners. There is one real new feature, a display mode that fills
+whatever space it is given, plus a URL flag, plus a handful of fixes that let a game start in pages that trust it less
+than my own `index.html` does. And there is a new homepage, which is the reason all of this happened in the first place.
+
+## Filling a wide space
+
+Every BLIT386 game so far had a fixed `displaySize` - 320 by 240, say - and the page scaled that picture up to fit. That
+is fine for a window and wrong for a band that is 1600 pixels wide and 200 tall, where a 4:3 picture ends up as a small
+island with two empty margins. So there is now a second way to configure the display. Return `responsiveDisplay` instead
+of `displaySize`, and the height stays fixed while the width follows the space the canvas sits in, at a whole-number
+pixel scale so the pixels stay crisp:
+
+```ts twoslash
+import { BT, type Vector2i } from 'blit386';
+// ---cut---
+class Game {
+  private groundY = 0;
+  private scoreX = 0;
+
+  configure() {
+    // Always 150 pixels tall; 200 to 640 pixels wide, depending on the space.
+    return { responsiveDisplay: { height: 150, minWidth: 200, maxWidth: 640 } };
+  }
+
+  async init() {
+    this.layout(BT.displaySize);
+    return true;
+  }
+
+  // Called after the space changes size, never at start. BT.displaySize already has the new size.
+  onDisplayResize(size: Vector2i) {
+    this.layout(size);
+  }
+
+  private layout(size: Vector2i) {
+    this.groundY = size.y - 10;
+    this.scoreX = size.x - 40; // HUD placed from the right edge
+  }
+}
+```
+
+When the parent resizes, the engine waits for it to settle, rebuilds its render targets, the overlay layout and the
+pointer mapping, and then calls `onDisplayResize`. What it can't do is know which of your numbers came from the old
+width - the score placed near the right edge, the camera bounds, the spawn range - so those are yours to recompute, and
+the simplest way I found is one `layout(size)` method called from both places. Games that don't opt in behave exactly as
+before. The [duck pool demo](https://demos.blit386.dev/duck-pool) is the one to try: drag one of the handles beside the
+pool, let go, and twenty rubber ducks find out where the walls are now. The full rules are in
+[Responsive display](/docs/api/core#responsive-display).
+
+New games get this for free, sort of. The starter from `npm create blit386@latest` keeps its size-dependent setup in a
+`layout(size)` method now, and carries a commented-out responsive `configure()` next to the fixed one. A new game is
+still fixed-size until you uncomment it - I'd rather you choose this than find it.
+
+## Hiding the overlay from the URL
+
+The engine's diagnostics overlay - the toggle hint in the corner, the bar with FPS and palette - is useful when you are
+making a game and noise when you are showing one. `?nosplash` already turned the splash off from the URL, and now
+`?nooverlay` does the same for the overlay: no hint, no bar, no toggle input, for that page load. It is valueless, like
+its sibling, and an explicit `isOverlayEnabled` from `configure()` still wins, the same way `isSplashEnabled` beats
+`?nosplash`.
+
+The point is a page that embeds a game it didn't write, and can't edit, can still show it clean. The homepage band does
+exactly that, loading every example with `?nosplash&nooverlay`. More in [the overlay guide](/docs/guides/overlay).
+
+## Pages that trust you less
+
+This is the part I didn't plan, and maybe the most useful one. The new homepage asks people to paste a prompt into a
+chat app, which then writes a whole game as one HTML file and runs it in a preview. Testing that in real chat apps
+turned up a list of ways a page can say no to an engine.
+
+The Claude.ai artifact preview blocks gamepad access in its Permissions Policy, which makes `navigator.getGamepads()`
+throw - and the engine called it at init, so every game made in Claude.ai died before drawing a single pixel. Gamepads
+now read as disconnected there, one console warning says why, and keyboard and pointer keep working. A page where
+`matchMedia` throws or returns `null` (older Firefox in a hidden iframe) used to show "Initialization Failed" over a
+game that was, somehow, still running underneath it; it now starts with one warning, and the game loop only starts after
+everything optional has attached, so a failure there can't leave a game running under an error panel again.
+
+Images got the same treatment. A sprite sheet from another site than the page used to taint the canvas, and the game
+stopped with a raw browser error about `getImageData` that told you nothing about why. Images now load with CORS, so a
+host that sends CORS headers - jsDelivr, GitHub raw - just works, and any other host fails while loading with an error
+that names the image and says what to do: send CORS headers, move the image to the page's own site, or embed it as a
+`data:` URL.
+
+And two quieter ones. A browser without a usable WebGPU adapter - no GPU, a VM, headless Chrome under Lighthouse - no
+longer fills the console with errors before falling back to the software renderer, since nothing actually failed; those
+are warnings now. And `bootstrap()` no longer calls `canvas.focus()` inside a cross-origin iframe before the visitor has
+touched it, which Chrome blocks and reports as an error. Click the canvas and it focuses, like before.
+
+## A homepage that starts with a prompt
+
+The old [blit386.dev](https://blit386.dev) read like an engine page for people who already know what mode 13h or a
+palette is. The new one is for somebody who always wanted to make a small game and never did because it looked like too
+much. The first thing on it is a prompt: write your idea into one line, copy it, paste it into a chat app, and get a
+game you can play right there - one HTML file, the engine loaded from jsDelivr, no install. Above it, a band plays
+example games made exactly that way, one shot each, captioned with the app and the model that made them.
+
+The prompt itself lives at `blit386.dev/prompt.txt`, and it is not a marketing text. A test checks every import and
+every `BT.*` name in it against the built engine, it is pinned to an exact engine version that the release bump moves,
+and it was rewritten a few times after watching ChatGPT, Claude.ai and Gemini get it wrong in interesting ways - an
+opaque color in palette slot 0, a "save this as game.html" instead of a preview. It also asks for touch controls now, so
+the games work on a phone. The same pinned import is documented in [the single-file guide](/docs/guides/single-file), if
+you want to skip the chat app and write the file yourself.
+
+I don't know yet whether this is the right front door. It is a lot less about the engine than the old one, and that is
+on purpose - the engine is still there, one click away, for people who want it.
+
+## Other changes
+
+### Agent hooks on Windows
+
+The assistant hooks in a scaffolded game were `sh` commands, which PowerShell can't run, so on Windows without Git Bash
+every tool call showed a hook error and nothing was actually guarded. Claude Code's hooks now start Node directly and
+cover the PowerShell tool too, Codex gets a Windows form of each hook command, and the session bootstrap is a Node
+script, `session-start.cjs`, for Claude Code, Codex, Gemini CLI and OpenCode. The shell guard also reads a PowerShell
+line continuation now, which used to let a destructive git command through if you split it with a backtick.
+
+Run `npx blit agents sync` in an existing game to pick them up, then delete the old `session-start.sh` files. In Codex,
+open `/hooks` afterwards and approve the hooks again, since their commands changed.
+
+### Scaffolder fixes
+
+Flags typed without the `--` npm wants (`npm create blit386@latest my-game --ts`) are no longer lost under npm 10
+and 11. A folder name Windows can't create - `my:game`, `aux`, a name ending in a dot - gets a plain message instead of
+a raw `ENOENT`. A new game passes its own `format:check` whichever package manager made it, and asks for Biome 2.6, the
+line its `biome.json` is written for.
+
+Existing games pick up the kit changes with `npx blit upgrade` and `npx blit agents sync`. No API was renamed, so there
+is nothing to migrate; [the changelog](/docs/reference/changelog) has the full list.
+
+```bash
+npm create blit386@latest my-game
+```
+
+Or skip all of that, go to the homepage, and paste the prompt into whatever chat app you have open. Then show me what it
+made.
