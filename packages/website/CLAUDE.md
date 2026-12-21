@@ -279,6 +279,14 @@ other early requests share the link (BT-901).
   s, a visible flash worst in the dark theme, so they went back (owner decision, 2026-12-08). Do not drop them again for
   an LCP number alone. DepartureMono (headings, the homepage headline) is self-hosted and 22 KB, and dropping its
   preload measured no gain. `font-display: swap` in `src/app.css` must stay.
+- **The fallback fonts match the web fonts' size.** The `... Fallback` `@font-face` rules at the top of `src/app.css`
+  scale local fonts to DegularText and PragmataPro, so text keeps its line breaks when the web font replaces them
+  (#1311). `size-adjust` is the web font's text width divided by the local font's, over the text of five docs and blog
+  pages; the ascent and descent overrides are the web font's own (1.023 / 0.304 and 0.952 / 0.183 em) divided by
+  `size-adjust`. Recompute them when a font file changes. They must stay ahead of `system-ui`: the Linux machine behind
+  pagespeed.one resolves that to a monospaced font, which was most of the homepage's desktop CLS. DepartureMono has no
+  such rule. A character the web font lacks stays in the scaled font for good: accents and box-drawing lines in code now
+  keep the column width, on the 4 of 123 pages where that changed the final layout.
 - **Modulepreloads load at low priority.** React emits one `<link rel="modulepreload">` per client chunk (19 per page,
   about 340 KB gzip), all High priority: `@vitejs/plugin-rsc` lowers only chunks outside the client entry's graph, every
   chunk here is inside it, and neither it nor Waku has an option. The last `postbuild` step,
@@ -320,13 +328,23 @@ The rows are cumulative, and the font row no longer ships. The current build (fo
 was not measured. The difference between the last two rows is the low-priority gain without the font preloads; with them
 back the CSS shares the link with the fonts again, so the gain on the live site may be smaller.
 
-CLS stayed at 0 on home and getting-started; api/palette shows about 0.09 when DegularText swaps in, the same with and
-without the preloads under devtools throttling (0.09-0.13 in simulated runs without the font preloads, 0-0.09 with
-them). Preloading only DegularText Regular measured no gain. The simulation is deterministic, so cells repeated across
-rows are real repeats, not copies. The simulated figure is what PageSpeed Insights shows; it counts every request
-started before the first paint against LCP, so real throttled loads paint well before it. Without the font preloads text
-appeared 0.6-0.7 s sooner on a throttled load but stayed in the fallback font for about 2 s instead of 0.5 s, the flash
-that brought the preloads back.
+On mobile, before the matched fallback fonts, CLS stayed at 0 on home and getting-started; api/palette showed about 0.09
+when DegularText swapped in, the same with and without the preloads under devtools throttling (0.09-0.13 in simulated
+runs without the font preloads, 0-0.09 with them). Preloading only DegularText Regular measured no gain. The simulation
+is deterministic, so cells repeated across rows are real repeats, not copies. The simulated figure is what PageSpeed
+Insights shows; it counts every request started before the first paint against LCP, so real throttled loads paint well
+before it. Without the font preloads text appeared 0.6-0.7 s sooner on a throttled load but stayed in the fallback font
+for about 2 s instead of 0.5 s, the flash that brought the preloads back.
+
+CLS caused by the font swap alone, before / after the matched fallback fonts (2026-12-21, production build in headless
+Chromium, web fonts held back until after the first paint). "Linux" is a simulation of a monospaced `system-ui`:
+
+| Page | macOS | Linux |
+| --- | --- | --- |
+| Home, 1350px | 0.002 / 0 | 0.267 / 0 |
+| guides/input, 1350px | 0.015 / 0 | 0.195 / 0 |
+| api/core, 1350px | 0.059 / 0.001 | 0.198 / 0.001 |
+| api/core, 360px | 0.077 / 0.001 | 0.127 / 0.001 |
 
 ## Test runners
 
