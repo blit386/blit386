@@ -191,6 +191,16 @@ div[data-state]:has(+ #nd-sidebar-mobile) {
     }
 }
 
+/* Reserves the table of contents column before the article paints. fumadocs-ui sets this width through a `:has()` on
+   `#nd-toc`, which comes after the whole article in the HTML, so a long page painted wide and then narrowed (#1310).
+   The popover comes before the article, on every page with a table of contents. Manual-sync hazard: 268px and 80rem
+   are the library's own values (`xl:layout:[--fd-toc-width:268px]`). */
+@media (width >= 80rem) {
+    #nd-docs-layout:has(> [data-toc-popover]) {
+        --fd-toc-width: 268px;
+    }
+}
+
 #nd-subnav {
     & button {
         @apply rounded-none transition-none cursor-pointer hover:text-white dark:hover:text-black;
