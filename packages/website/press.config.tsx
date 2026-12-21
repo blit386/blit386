@@ -94,7 +94,9 @@ const getOgLogoDataUrl = (() => {
 
 const rootLayout = createRootLayout({
     providerProps: {
-        theme: { defaultTheme: 'system' },
+        // fumadocs turns `disableTransitionOnChange` on, which adds and removes a `* { transition: none }` style on
+        // every load, not only on a theme change, and each step restyles the whole page (#1313).
+        theme: { defaultTheme: 'system', disableTransitionOnChange: false },
 
         // Mount the search dialog on first open, not at load: mounting creates the static client, which
         // fetches the whole /api/search index (about 2.2 MB compressed) on every page view otherwise.

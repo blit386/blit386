@@ -344,14 +344,13 @@ div[data-state]:has(+ #nd-sidebar-mobile) {
     }
 }
 
-/* Search (cmd+k) dialog and its backdrop appear and disappear instantly, as does the results list resizing.
-   !important beats the library's data-[state] animation utilities. */
-div:has(+ [role='dialog'] button[aria-label='Close Search']),
-[role='dialog']:has(button[aria-label='Close Search']) {
-    &,
-    & * {
-        @apply animate-none! transition-none!;
-    }
+/* Every dialog (search, the page-actions "Open" menu, Twoslash popovers) and the search backdrop appear and disappear
+   instantly, as does the results list resizing. !important beats the library's data-[state] animation utilities.
+   Never put `:has()` in front of a descendant `*`: with no dialog open, that restyled the whole page during load (#1313). */
+[role='dialog'],
+[role='dialog'] *,
+div:has(+ [role='dialog'] button[aria-label='Close Search']) {
+    @apply animate-none! transition-none!;
 }
 
 /* No blur behind the search dialog; a mostly opaque cover (white in light mode, black in dark) hides the page instead. */
@@ -400,14 +399,9 @@ code {
     }
 }
 
-/* The page-actions "Open" menu: the Twoslash popover's hard border, and it appears and disappears instantly. */
+/* The page-actions "Open" menu: the Twoslash popover's hard border. */
 [role='dialog']:has(> a[href$='.md']) {
     @apply border-2 border-solid border-black dark:border-white;
-
-    &,
-    & * {
-        @apply animate-none! transition-none!;
-    }
 }
 
 /* page-actions Open popover rows */
