@@ -23,11 +23,11 @@ export const HOVER_MAX_LINES = 12;
 /**
  * The `rendererRich.processHoverInfo` hook: Shiki's default cleanup, then a line cap.
  *
- * Every popup ships inline in the page's RSC payload, each highlighted token with a two-theme style object, so one long
- * type is many kilobytes per hover. The one that matters is `BT` itself: 37 lines and about 17 KiB of payload, repeated
- * on every `BT` token of every example, a quarter to two fifths of the heaviest docs pages' HTML. A longer type keeps
- * its first `HOVER_MAX_LINES` lines plus a comment line saying how many were cut. The JSDoc below the type is not
- * touched. A type only one line over the cap is left whole, since the marker would replace that line and save nothing.
+ * Every popup ships inline in the page's RSC payload. The type that matters is `BT` itself: 37 lines, on every `BT`
+ * token of every example. Uncapped it was a quarter to two fifths of the heaviest docs pages' HTML, before each distinct
+ * popup shipped only once (`twoslash-popup-tree.mjs`). A longer type keeps its first `HOVER_MAX_LINES` lines plus a
+ * comment line saying how many were cut. The JSDoc below the type is not touched. A type only one line over the cap is
+ * left whole, since the marker would replace that line and save nothing.
  *
  * @param {string} type The raw hover text from Twoslash.
  * @returns {string}
