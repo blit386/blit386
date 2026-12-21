@@ -39,9 +39,68 @@
     font-display: swap;
 }
 
+/* Stand-ins shown until the web fonts arrive, scaled to their width and line height so text keeps its line breaks and
+   the page does not jump (#1311). Only fonts of one width share a rule: Arial and its metric copies, Roboto (Android),
+   and the 0.6em monospaced fonts. They also stay on for characters the web fonts lack (an accented letter in code). The
+   numbers come from the font files, see "First paint" in CLAUDE.md. */
+@font-face {
+    font-family: 'DegularText Fallback Arial';
+    src: local('Arial'), local('Liberation Sans'), local('Arimo');
+    font-weight: 400;
+    size-adjust: 100.6%;
+    ascent-override: 101.7%;
+    descent-override: 30.2%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: 'DegularText Fallback Arial';
+    src: local('Arial Bold'), local('Liberation Sans Bold'), local('Arimo Bold');
+    font-weight: 600;
+    size-adjust: 92.9%;
+    ascent-override: 110.1%;
+    descent-override: 32.7%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: 'DegularText Fallback Roboto';
+    src: local('Roboto');
+    font-weight: 400;
+    size-adjust: 101.3%;
+    ascent-override: 101.0%;
+    descent-override: 30.0%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: 'DegularText Fallback Roboto';
+    src: local('Roboto Bold');
+    font-weight: 600;
+    size-adjust: 98.7%;
+    ascent-override: 103.6%;
+    descent-override: 30.8%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: 'PragmataPro Fallback';
+    src:
+        local('Menlo Regular'), local('Courier New'), local('Liberation Mono'), local('DejaVu Sans Mono'),
+        local('Droid Sans Mono');
+    font-weight: normal;
+    size-adjust: 83.3%;
+    ascent-override: 114.3%;
+    descent-override: 22.0%;
+    line-gap-override: 0%;
+}
+
 @theme {
-    --font-sans: 'DegularText', ui-sans-serif, system-ui, sans-serif;
-    --font-mono: 'essential_pragmatapro', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --font-sans:
+        'DegularText', 'DegularText Fallback Arial', 'DegularText Fallback Roboto', ui-sans-serif, system-ui, sans-serif;
+    --font-mono:
+        'essential_pragmatapro', 'PragmataPro Fallback', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+        monospace;
     --font-departure: 'DepartureMono', monospace;
 }
 
