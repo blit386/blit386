@@ -2,7 +2,7 @@
 
 One row per audit unit. The `Unit`, `Kind` and `Paths` columns are derived from the tree by `scripts/audit-modules.mjs`
 and rewritten by `pnpm run audit:modules`; never edit them by hand. `Last audited` and `Ticket` are written by
-`pnpm run audit:modules -- --stamp <date> <ticket> <unit>...` when a module ticket is filed, or by hand.
+`pnpm run audit:modules -- --stamp <date> <issue number> <unit>...` when a module issue is filed, or by hand.
 `pnpm run audit:modules:check` (pre-push root pass and CI) fails when a unit has no row or a row has no unit, so a new
 directory or demo cannot be forgotten. How the units are read: `SKILL.md` in this directory.
 

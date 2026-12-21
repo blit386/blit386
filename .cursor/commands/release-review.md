@@ -4,20 +4,20 @@ A release punch list is written once and read months later. Between those two mo
 without anyone ticking a box, issues get pushed to the next milestone, and stated counts go stale. This skill makes the
 ticket trustworthy again so `/release` can be run against it.
 
-Requires the Linear MCP tools (`get_issue`, `list_issues`, `save_issue`, `list_milestones`). Without them, stop and say
-so - there is no useful repo-only subset of this skill.
+Needs an authenticated `gh`. Issues and milestones live on GitHub, in `blit386/blit386`. They are public: write nothing
+into the ticket that should stay private, and take only what `vancura` wrote as a decision.
 
 ## Usage
 
 ```text
-/release-review BT-418
+/release-review 1234
 ```
 
-With no argument, resolve the milestone before the ticket. Call `list_milestones` on the BLIT386 project and pick the
-one whose version matches the release being prepared - do not assume the highest number and do not assume the most
-recently created. Then call `list_issues` for the BLIT386 team requesting the `projectMilestone` field and keep only the
-issues on that milestone; `list_issues` has no milestone parameter, so that filtering is yours to do. From those, pick
-the issue titled `Release engine <version>`.
+With no argument, resolve the milestone before the ticket. List them with
+`gh api repos/blit386/blit386/milestones --jq '.[] | [.number, .title]'` and pick the one whose version matches the
+release being prepared - do not assume the highest number and do not assume the most recently created. Then run
+`gh issue list -R blit386/blit386 --milestone <version> --state all --limit 200 --json number,title,state,stateReason`
+and pick the issue titled `Release engine <version>`.
 
 Show the user both the milestone you selected and the ticket you matched, and get confirmation before editing anything.
 
@@ -33,7 +33,7 @@ Show the user both the milestone you selected and the ticket you matched, and ge
 | Changelog cross-checked against `_api-history.json` | `/release`, "Mark the changelog as released" |
 | Bump, publish, tag, API-history regeneration | `/release`, "After RELEASE.md" |
 
-This skill covers what `/release` never looks at: Linear, and the agent-facing files under `.claude/rules/`.
+This skill covers what `/release` never looks at: the GitHub issues, and the agent-facing files under `.claude/rules/`.
 
 ## 1. Get the inventory from `/release`, do not re-derive it
 
@@ -49,7 +49,7 @@ reviewing.
 **Stop before step 8.** Writing `RELEASE.md` belongs to the release, not to the review. What you want is the grouped PR
 list and the direct-push list as data.
 
-## 2. Reconcile the ticket against Linear
+## 2. Reconcile the ticket against the issues
 
 Pull every issue identifier the ticket mentions, plus every issue on the release milestone, and compare. Each row below
 produced a real finding the last time this ran:
@@ -57,10 +57,10 @@ produced a real finding the last time this ran:
 | Check | What it looks like |
 | --- | --- |
 | Scope that moved milestone | The ticket lists a ticket as shipping; that ticket now sits on the next milestone |
-| Checkbox versus status | Unchecked boxes for issues that are Done, and "(In Progress)" annotations long out of date |
+| Checkbox versus state | Unchecked boxes for issues that are closed, and "in progress" annotations long out of date |
 | Milestone issues the ticket omits | Open issues on the milestone named nowhere in the punch list |
-| Status contradicting shipped code | An issue reverted to Todo while its code is on `main` - check the source, not the ticket |
-| Wrong-state issues on the milestone | Duplicate or Canceled issues still counting toward the burn-down |
+| State contradicting shipped code | An open issue whose code is on `main` - check the source, not the ticket |
+| Wrong-state issues on the milestone | Issues closed as duplicate or not planned still counting toward the burn-down |
 
 For scope that moved, do not simply delete it. Move it into the ticket's deferred section with the date and a sentence
 on what its absence means for this release - a release that quietly loses a feature is worse than one that records why.
@@ -91,7 +91,7 @@ Three classes of problem sit outside both `/release` and the ticket's own checkl
 
 ## 5. Patch the ticket
 
-Use `save_issue` with `patch` operations, never a full-body resend - see mechanics below.
+Edit the current text, never a copy from memory - see mechanics below.
 
 Four rules:
 
@@ -99,26 +99,23 @@ Four rules:
 2. **Never delete a decision record.** Counts and checkboxes are derivable and safe to rewrite. "Deferred deliberately
    because it is a catalog, not a commitment" is not derivable and must survive.
 3. **Date every verification you write in.** "Re-verified 2026-08-10" tells the next reader how much to trust it.
-4. **Report milestone and status corrections, do not apply them.** Moving another issue's milestone is the user's call.
+4. **Report milestone and state corrections, do not apply them.** Moving another issue's milestone is the user's call.
 
 ## 6. Report
 
 Lead with what is genuinely still open - that is the answer the user wants. Then the corrections you made, then the
-milestone and status fixes you are recommending but did not apply. If the review found work worth its own issue, file it
-with the `linear-issue` skill rather than burying it in a checkbox.
+milestone and state fixes you are recommending but did not apply. If the review found work worth its own issue, file it
+with the `issue` skill rather than burying it in a checkbox.
 
-## Linear and git mechanics that bite
+## GitHub and git mechanics that bite
 
-- `patch` anchors must match the current content **exactly once**, and one failing operation aborts the whole call with
-  nothing saved. Re-read with `get_issue` and copy anchors from that output rather than from memory.
-- Never wrap an identifier in your own `<issue id="...">` element. Write the bare `BT-470` and let Linear resolve it;
-  wrapping it produces nested elements that render badly.
-- A bare identifier outside a fenced block becomes a live mention, which is what you want. Inside a fenced block it
-  stays literal, so starting prompts survive intact. Verify after saving rather than assuming.
-- `save_issue` echoes the whole issue back, which for a punch list can exceed the tool-result limit. That is a display
-  failure, not a save failure. Verify with `get_issue` - it is the authoritative read, and it is what confirms the
-  persisted body, the checkbox state, and that the decision records survived. On a ticket large enough that the echo was
-  truncated, check the sections you touched rather than the whole body.
+- `gh issue edit --body-file` replaces the whole body. Fetch it fresh with
+  `gh issue view <number> --json body --jq .body` into a scratchpad file, edit that file, diff it against the fetched
+  copy, then send it.
+- Read the issue again after saving, and check the sections you touched, the checkbox states, and that the decision
+  records survived.
+- A bare `#1234` in an issue body becomes a link that shows the title and state, and a task-list item with one shows
+  whether it is closed. Inside a code block it stays plain text.
 - `git show --name-only --format=` prints no file names, and `git diff-tree -m --first-parent <sha>` over-reports on a
   merge commit - on one of this repo's merges it returned three files, a lockfile and two `package.json`s, that the
   first-parent diff does not contain. Use `git diff-tree --no-commit-id --name-only -r <sha>^1 <sha>`, which compares

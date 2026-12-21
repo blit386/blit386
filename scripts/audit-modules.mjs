@@ -22,7 +22,7 @@
  *   node scripts/audit-modules.mjs                  # rewrite the derived columns, add new rows, drop stale ones
  *   node scripts/audit-modules.mjs --check          # report drift, write nothing, exit 1 (pre-push, CI)
  *   node scripts/audit-modules.mjs --list [--json]  # print the units for the audit orchestrator
- *   node scripts/audit-modules.mjs --stamp <YYYY-MM-DD> <BT-ID> <unit>...   # record an audit on those rows
+ *   node scripts/audit-modules.mjs --stamp <YYYY-MM-DD> <issue number> <unit>...   # record an audit on those rows
  */
 
 import { execFileSync } from 'node:child_process';
@@ -75,7 +75,7 @@ const KNOWN_PACKAGES = [
  * @property {string} kind
  * @property {string} paths Comma-joined paths as rendered in the ledger.
  * @property {string} audited `YYYY-MM-DD` or `-`.
- * @property {string} ticket `BT-123` or `-`.
+ * @property {string} ticket `#1234`, an old private-tracker id such as `BT-123`, or `-`.
  */
 
 /** @param {string} root @param {string} rel @returns {string[]} Sorted child directory names, or [] when `rel` is missing. */
@@ -458,7 +458,7 @@ export function renderLedger(rows) {
         // Wrapped exactly as Prettier (printWidth 120) wraps it, so a regenerated ledger is already formatted.
         'One row per audit unit. The `Unit`, `Kind` and `Paths` columns are derived from the tree by `scripts/audit-modules.mjs`',
         'and rewritten by `pnpm run audit:modules`; never edit them by hand. `Last audited` and `Ticket` are written by',
-        '`pnpm run audit:modules -- --stamp <date> <ticket> <unit>...` when a module ticket is filed, or by hand.',
+        '`pnpm run audit:modules -- --stamp <date> <issue number> <unit>...` when a module issue is filed, or by hand.',
         '`pnpm run audit:modules:check` (pre-push root pass and CI) fails when a unit has no row or a row has no unit, so a new',
         'directory or demo cannot be forgotten. How the units are read: `SKILL.md` in this directory.',
         '',
@@ -520,7 +520,7 @@ export function syncLedger({ root = ROOT, isCheck = false } = {}) {
  * @param {object} options
  * @param {string} [options.root]
  * @param {string} options.date `YYYY-MM-DD`.
- * @param {string} options.ticket Issue identifier such as `BT-753`.
+ * @param {string} options.ticket Bare GitHub issue number such as `1234` (a shell reads `#1234` as a comment).
  * @param {string[]} options.keys Unit keys to stamp.
  * @returns {number} Exit code.
  */
@@ -531,8 +531,8 @@ export function stampLedger({ root = ROOT, date, ticket, keys }) {
         return 1;
     }
 
-    if (!/^[A-Z][A-Z0-9]*-\d+$/u.test(ticket)) {
-        console.error(`--stamp: ticket must look like BT-123, got ${JSON.stringify(ticket)}`);
+    if (!/^\d+$/u.test(ticket)) {
+        console.error(`--stamp: ticket must be a bare issue number like 1234, got ${JSON.stringify(ticket)}`);
 
         return 1;
     }
@@ -557,10 +557,10 @@ export function stampLedger({ root = ROOT, date, ticket, keys }) {
 
     writeLedger(
         root,
-        rows.map((row) => (wanted.has(row.key) ? { ...row, audited: date, ticket } : row)),
+        rows.map((row) => (wanted.has(row.key) ? { ...row, audited: date, ticket: `#${ticket}` } : row)),
     );
 
-    console.log(`stamped ${keys.length} row(s) with ${date} ${ticket}`);
+    console.log(`stamped ${keys.length} row(s) with ${date} #${ticket}`);
 
     return 0;
 }

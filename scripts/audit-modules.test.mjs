@@ -237,20 +237,19 @@ describe('syncLedger and stampLedger on disk', () => {
             assert.equal(silenced(() => syncLedger({ root, isCheck: true })).code, 0);
 
             assert.equal(
-                silenced(() => stampLedger({ root, date: '2026-11-08', ticket: 'BT-753', keys: ['engine-audio'] }))
-                    .code,
+                silenced(() => stampLedger({ root, date: '2026-11-08', ticket: '753', keys: ['engine-audio'] })).code,
                 0,
             );
             assert.match(
                 readFileSync(join(root, LEDGER_REL), 'utf8'),
-                /\| `engine-audio` \| code \| [^|]+ \| 2026-11-08 \| BT-753 \|/u,
+                /\| `engine-audio` \| code \| [^|]+ \| 2026-11-08 \| #753 \|/u,
             );
             assert.equal(
-                silenced(() => stampLedger({ root, date: '2026-11-08', ticket: 'BT-753', keys: ['nope'] })).code,
+                silenced(() => stampLedger({ root, date: '2026-11-08', ticket: '753', keys: ['nope'] })).code,
                 1,
             );
             assert.equal(
-                silenced(() => stampLedger({ root, date: 'yesterday', ticket: 'BT-753', keys: ['engine-audio'] })).code,
+                silenced(() => stampLedger({ root, date: 'yesterday', ticket: '753', keys: ['engine-audio'] })).code,
                 1,
             );
 
@@ -262,7 +261,7 @@ describe('syncLedger and stampLedger on disk', () => {
             assert.equal(silenced(() => syncLedger({ root })).code, 0);
             assert.match(
                 readFileSync(join(root, LEDGER_REL), 'utf8'),
-                /2026-11-08 \| BT-753/u,
+                /2026-11-08 \| #753/u,
                 'a resync keeps the stamp',
             );
         } finally {
