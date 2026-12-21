@@ -68,7 +68,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.7",
     "@eslint/js": "^10.0.1",
-    "@shikijs/twoslash": "^4.6.0",
+    "@shikijs/twoslash": "^4.6.1",
     "autoprefixer": "^10.7.1",
     "concurrently": "^10.0.7",
     "cspell": "^10.4.1",
