@@ -1,12 +1,13 @@
 # Work an audit umbrella
 
-`/audit` files the tickets; this skill lands them. The main thread is a manager: it never edits code. Each sub-ticket
-gets one fresh implementer subagent that reads `brief.md` (next to this file) and the ticket, works on its own branch,
-and merges its own PR. The manager sequences tickets, approves plans, checks every report against the transcript and
-Linear, and carries notes from one ticket to the next.
+`/audit` files the tickets (GitHub issues); this skill lands them. The main thread is a manager: it never edits code.
+Each sub-ticket gets one fresh implementer subagent that reads `brief.md` (next to this file), the issue, and its
+starting prompt, works on its own branch, and merges its own PR. The manager sequences tickets, approves plans, checks
+every report against the transcript and GitHub, and carries notes from one ticket to the next.
 
-The first run was the 2026-11-08 umbrella BT-751: 22 tickets, 22 ticket PRs plus one post-hoc fix PR (#969-#991), about
-12 hours wall clock. The rules below are what that run learned; do not drop one without knowing why it is there.
+The first run was the 2026-11-08 audit (its `BT-` ids are from the maintainer's old private tracker): 22 tickets, 22
+ticket PRs plus one post-hoc fix PR (#969-#991), about 12 hours wall clock. The rules below are what that run learned;
+do not drop one without knowing why it is there.
 
 ## Fixed rules (from the user)
 
@@ -14,8 +15,11 @@ The first run was the 2026-11-08 umbrella BT-751: 22 tickets, 22 ticket PRs plus
   `EnterWorktree`, never `isolation: "worktree"` on the `Agent` call. The review gate keeps its markers per checkout,
   the shared hooks path breaks in a worktree behind `main`, and a second tree is where a ticket's changes go missing.
   The one implementer in flight owns the checkout; the manager does not touch files while it runs.
-- Branch name = the ticket's Linear `gitBranchName`, created from freshly pulled `main`, so the PR pairs with Linear.
-- Model, effort and plan mode come from the ticket's `Model/effort/plan-mode:` line. "medium-high" means `high`.
+- Branch name = `<issue number>-<short-slug>`, created from freshly pulled `main`. The PR body's `Fixes #<number>` is
+  what closes the issue on merge.
+- Starting prompts live in the local `STARTING-PROMPTS.md`, one `## #<number>` section per issue, never in the issue. An
+  issue without a section is worked from its body.
+- Model, effort and plan mode come from that section's `Model/effort/plan-mode:` line. "medium-high" means `high`.
   Subagents run on `model: "opus"` unless the ticket names another model (project memory: Fable subagents drain the
   budget).
 - Manager session (the one running this skill): Opus, medium effort. It checks every report against the transcript and
@@ -34,26 +38,27 @@ The first run was the 2026-11-08 umbrella BT-751: 22 tickets, 22 ticket PRs plus
 
 ## Step 0 - set up the run
 
-1. Read the umbrella and its comments (`get_issue`, `list_comments`), then list its children (`list_issues` with
-   `parentId`). Dispatch only children that are not Done or Canceled; include Backlog children only if the user says so.
-   `list_issues` does not return relations: call `get_issue` with `fields: ["status", "relations"]` (never the default
-   response, which carries the whole ticket body) on every candidate child and record its `blockedBy` and `blocks` links
-   (a `relatedTo` link is context, not a block). A child is READY only when every issue blocking it is Done or Canceled.
-   That holds for a blocker outside the umbrella as well, and for one the user left out (a Backlog blocker). A child
-   whose blocker will not be dispatched this run is NOT ready: leave it out and tell the user which ticket holds it up.
+1. Read the umbrella and its comments (`gh issue view <umbrella> --json title,body,author,comments,parent`), then list
+   its children
+   (`gh api repos/blit386/blit386/issues/<umbrella>/sub_issues --paginate --jq '.[] | [.number, .state, .title]'`).
+   Dispatch only open children. For every candidate, record what blocks it
+   (`gh api repos/blit386/blit386/issues/<number>/dependencies/blocked_by --jq '.[] | [.number, .state]'`). A child is
+   READY only when every issue blocking it is closed. That holds for a blocker outside the umbrella as well, and for one
+   the user left out. A child whose blocker will not be dispatched this run is NOT ready: leave it out and tell the user
+   which ticket holds it up.
 2. Spawn ONE read-only research subagent (Opus, medium) to sweep every child: model/effort/plan line, open blockers,
    "coordinate with / ride along / fold into" notes, files touched, and shared-file hotspots between tickets. For each
    open ticket it also checks whether the fix is already on `main` (grep the named files and symbols, `git log` on the
-   paths) and reports "already fixed" with the SHA, so a stale-status ticket is closed by hand, not re-implemented. This
+   paths) and reports "already fixed" with the SHA, so a stale open ticket is closed by hand, not re-implemented. This
    is what makes an order possible without reading every ticket in the main thread.
 3. Propose an order. Blocking links (Step 0.1) come first and are never overridden by anything below. Within what is
    free, order by package (engine, kit, demos, website, repo), tickets that export something before the ones that import
    it, a ticket that sweeps many files (link or anchor fixes) last. Ask the user once, with AskUserQuestion, about: the
-   order, Backlog children, how to handle checks only a human can run (default: unchecked items in the PR test plan,
-   collected for the end), and whether to run in two phases (default yes when more than 3 children are ready, otherwise
-   no). Two-phase run: land the first 2-3 tickets (pick one website or demos ticket among them if any exist and no
-   blocking link prevents it, so the live check is exercised), then stop and show the user the ledger, merged PR links
-   and what the live checks saw. Continue with the rest only on their go-ahead, which is also the moment to harden
+   order, children to leave out, how to handle checks only a human can run (default: unchecked items in the PR test
+   plan, collected for the end), and whether to run in two phases (default yes when more than 3 children are ready,
+   otherwise no). Two-phase run: land the first 2-3 tickets (pick one website or demos ticket among them if any exist
+   and no blocking link prevents it, so the live check is exercised), then stop and show the user the ledger, merged PR
+   links and what the live checks saw. Continue with the rest only on their go-ahead, which is also the moment to harden
    `brief.md` from what those tickets taught.
 4. Write two scratchpad files and keep them current for the whole run:
    - `<SCRATCHPAD>/<UMBRELLA>-ledger.md`: order, user decisions, per-ticket outcome (PR, merge SHA, commits, review
@@ -66,17 +71,17 @@ The first run was the 2026-11-08 umbrella BT-751: 22 tickets, 22 ticket PRs plus
 
 ## Step 1 - per ticket
 
-Manager, before dispatch: re-read the ticket with `get_issue` and
-`fields: ["status", "relations", "gitBranchName", "title"]`. Linear changes during a run, and a blocker added or
-reopened since Step 0 counts. If any issue blocking this ticket is not Done or Canceled, do not dispatch it: take the
-next ready ticket in the order, and say in the ledger what it waits for. If nothing is ready, stop and tell the user. A
-blocker that is Done is trusted only once its change is on `main`: for one this run merged, the ledger shows the merge
-SHA; for any other (outside the umbrella, merged earlier), find its PR or branch name in `git log` on `main`.
+Manager, before dispatch: check the issue's state and its blockers again (the Step 0.1 calls). Issues change during a
+run, and a blocker added or reopened since Step 0 counts. If any issue blocking this ticket is still open, do not
+dispatch it: take the next ready ticket in the order, and say in the ledger what it waits for. If nothing is ready, stop
+and tell the user. A blocker that is closed is trusted only once its change is on `main`: for one this run merged, the
+ledger shows the merge SHA; for any other (outside the umbrella, merged earlier), find its PR or branch name in
+`git log` on `main`.
 
 Then, one Bash call:
 
 ```bash
-git switch -q main && git pull -q --ff-only && git branch -d <previous-branch> && git switch -c <gitBranchName>
+git switch -q main && git pull -q --ff-only && git branch -d <previous-branch> && git switch -c <number>-<short-slug>
 ```
 
 On the first ticket there is no previous branch: drop the `git branch -d` step. `&&` all the way means a failed switch,
@@ -86,11 +91,10 @@ diffstat out of the manager's context. `branch -d` (not `-D`) fails loudly if th
 Dispatch with `Agent` (`subagent_type: "general-purpose"`, `run_in_background: true`, the ticket's model and effort).
 The prompt is short; the brief carries the rules:
 
-- ticket ID and title, umbrella ID, repo path, branch already checked out, `main` SHA (a follow-up fix has no ticket:
-  say "no ticket: skip the Linear write, no ID in branch, title or body", and give a descriptive branch name);
+- issue number and title, umbrella number, repo path, branch already checked out, `main` SHA (a follow-up fix has no
+  ticket: say "no ticket: no `Fixes` line", and give a descriptive branch name);
+- the ticket's starting prompt, pasted from `STARTING-PROMPTS.md` (or "no prompt: work from the issue body");
 - "Read your binding brief first, in full": the scratchpad brief path;
-- the Linear In Progress + priority 0 write is the implementer's first action (`save_issue` echoes the whole ticket
-  body, which would bloat the manager);
 - the `review` args for the package;
 - the exact `Co-Authored-By` trailer for its commits (the brief leaves it to the dispatch);
 - "Stay with the PR until it is merged; do not send the final report while CI is still running";
@@ -101,7 +105,7 @@ The prompt is short; the brief carries the rules:
 
 There is no plan-mode switch for subagents. Emulate it in two phases with the same agent:
 
-1. Phase 1 dispatch: plan only, no edits. Write the plan to `<SCRATCHPAD>/BT-xxx-plan.md`, check every ticket claim
+1. Phase 1 dispatch: plan only, no edits. Write the plan to `<SCRATCHPAD>/<number>-plan.md`, check every ticket claim
    against `main`, self-critique, and reply with a summary, numbered open decisions with a recommendation each, and the
    deviations from the ticket. Then stop.
 2. Read the plan section behind any decision that could destroy user data or change behavior (BT-776: a merge that would
@@ -113,9 +117,10 @@ There is no plan-mode switch for subagents. Emulate it in two phases with the sa
 - Spec edits forced by a cut the ticket lists: allowed under `SPEC_GUARD_ACK=1` at roughly <= 3 spec lines per source
   line removed, never flipping an assertion's expected behavior. Pure renames checked by script are fine at any size.
 - A ticket claim that is false on `main`: skip it, say so in the PR. When it was the ticket's whole claim (or the bug
-  does not reproduce), the implementer reports back with no PR (brief section 8): ask the user whether to cancel, and if
-  so post the evidence as a Linear comment, cancel, and delete the empty branch (BT-913, BT-916). A ticket fix that
-  would not work (BT-760: the suggested decodeURI): the implementer fixes the real cause and explains.
+  does not reproduce), the implementer reports back with no PR (brief section 8): ask the user whether to close it, and
+  if so post the evidence as an issue comment, close it with `gh issue close <number> --reason "not planned"`, and
+  delete the empty branch (BT-913, BT-916). A ticket fix that would not work (BT-760: the suggested decodeURI): the
+  implementer fixes the real cause and explains.
 - A deviation that keeps a safety property (BT-775: no script rename that would turn existing games' guards off):
   approve and have it named under "Deviations from the ticket" in the PR plus a follow-up.
 
@@ -137,10 +142,9 @@ Never tell the user a ticket is done from the report alone.
    must print nothing. If a server is still there, it is the implementer's (that port was picked for this ticket); stop
    that PID only, never anything on 5173 or any other port. A report that names no port while the ticket touched the
    website or demos is itself a finding. Say so in the ledger.
-3. **Verify Linear**: `get_issue` with `fields: ["status"]` must say Done (the GitHub integration closes the issue when
-   a PR whose branch carries the ID merges). The integration can lag the merge by a few minutes: if it still says In
-   Progress, check the PR's branch, title and first body line carry the ID, then ask again after the CI watch in step 6
-   before calling it a finding.
+3. **Verify the issue closed**: `gh issue view <number> --json state` must say `CLOSED`. If it does not, the PR body
+   missed its `Fixes #<number>` line: close it with a comment naming the PR. Then delete its section from
+   `STARTING-PROMPTS.md`.
 4. **Check anything the report does not explain**: a deleted file, an unexpected changed screenshot, a skipped finding.
    Look at the merge diff before moving on (BT-768: two deleted /shots tiles turned out to be orphans, verified from
    `poses.js` on the merge's first parent).
@@ -156,14 +160,13 @@ Never tell the user a ticket is done from the report alone.
    `blit386-website` (`pnpm --filter blit386 --filter blit386-demos --filter blit386-website run build`) for engine
    source or docs and kit content. If anything is red, dispatch nothing else: find the breaking merge (the last one,
    since each ticket's check ran on green `main`), dispatch a fresh implementer to fix it in a follow-up PR (branch,
-   title and body without a ticket ID, as in the Step 4 post-hoc remedy), and tell the user. One broken merge found at
-   once costs one ticket; found at the end it costs the run.
+   with no `Fixes` line, as in the Step 4 post-hoc remedy), and tell the user. One broken merge found at once costs one
+   ticket; found at the end it costs the run.
 7. Pull, create the next branch, dispatch. Tell the user in a few lines: merged PR link, what changed that they will
    notice, new manual checks, what started next.
 
 ## Events while an implementer owns a PR
 
-- **Linear linkback bot comment** (Auto-fix event): ignore.
 - **CodeQL alert or background security review on the branch**: forward to the implementer with `SendMessage` - the
   finding, the file:line, a suggested fix, "verify each claim first", a test, and (for CodeQL) a one-line reply in the
   alert thread ending `_Addressed by [Claude Code](https://claude.com/claude-code)_` (no emoji). Do not edit the branch
@@ -183,18 +186,18 @@ Never tell the user a ticket is done from the report alone.
 
 When the review rule was broken, or after a group of large PRs: spawn one read-only reviewer per merged PR in parallel
 (Opus, medium) with `posthoc-brief.md` and the merge SHA. Each reviews `git diff <merge>^1 <merge>` with both skills and
-re-locates every finding on current `main`. Then one implementer fixes all findings in one follow-up PR. That PR's
-branch, title and body must NOT contain a ticket ID, or the Linear integration may close the umbrella. In the first run
-the post-hoc pass found a real bug and five wrong doc statements the per-commit flow had missed, at about 3 minutes per
-PR.
+re-locates every finding on current `main`. Then one implementer fixes all findings in one follow-up PR. That PR's body
+must NOT put a closing keyword (`Fixes`, `Closes`, `Resolves`) before an issue number, or the merge closes it. In the
+first run the post-hoc pass found a real bug and five wrong doc statements the per-commit flow had missed, at about 3
+minutes per PR.
 
 ## Step 5 - end of run
 
-1. Confirm every dispatched child is Done (`list_issues` with `parentId`). List Canceled children and the Backlog
-   children the user left out separately, not as failures.
+1. Confirm every dispatched child is closed (the Step 0.1 sub-issue call). List children closed as not planned and the
+   ones the user left out separately, not as failures.
 2. Give the user the manual checks owed, grouped by PR, short.
-3. List the out-of-scope findings and ask before filing. File with the `linear-issue` skill: one umbrella plus
-   sub-issues under the right area hub, assignee `me`.
+3. List the out-of-scope findings and ask before filing. File with the `issue` skill: one umbrella plus sub-issues with
+   the right area labels.
 4. Report the lessons that should change `brief.md` or this file, and offer to land them.
 
 ## Keeping this skill honest

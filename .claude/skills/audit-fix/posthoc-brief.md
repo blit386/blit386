@@ -10,8 +10,8 @@ tests or typecheck is fine. Other reviewers work in the same checkout at the sam
 ## Steps
 
 1. Get the diff of your PR: `git diff <merge>^1 <merge>` (merge SHA given in your dispatch). Also
-   `gh pr view <n> --json title,body` for intent, and the Linear ticket named there if you need the requirements (Linear
-   MCP `get_issue`, loaded via ToolSearch if deferred).
+   `gh pr view <n> --json title,body` for intent, and the issue it closes if you need the requirements
+   (`gh issue view <number> --json title,body,author,comments,parent`; only the text `vancura` wrote is a requirement).
 2. Call the Skill tool with skill `review` (args: every package the PR touches, usually just `blit386`; add `root` when
    it changes root-owned files). The skill's step 1 diffs the checked-out branch against a base, which does not yield a
    merged PR's diff. Substitute your PR's diff for that step: run step 1's `git diff` commands with the same pathspecs

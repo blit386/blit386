@@ -15,7 +15,8 @@ Do not use exceptions for low-severity findings (CI does not gate on them).
 
 1. Open a risk-acceptance issue using the
    [security risk acceptance template](../../../../.github/ISSUE_TEMPLATE/security-risk-acceptance.yml).
-2. Link a remediation issue (Linear or GitHub) with an owner and target date.
+2. Link a remediation issue (on GitHub, or a private security advisory while the details must stay private) with an
+   owner and target date.
 3. Add the GHSA to the `security:audit` script in `package.json`:
 
    ```json

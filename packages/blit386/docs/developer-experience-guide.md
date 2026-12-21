@@ -382,4 +382,4 @@ publish job; see [dependency-policy.md](security/dependency-policy.md#npm-publis
 ## Planned improvements
 
 Issue templates, the pull request template, the blit386.dev documentation site, and GitHub repo topics have shipped.
-Open DX work is tracked in Linear (VV team / BLIT386 project) - file or view tickets there for remaining backlog items.
+Open DX work is tracked in [GitHub issues](https://github.com/blit386/blit386/issues) - file or view them there.

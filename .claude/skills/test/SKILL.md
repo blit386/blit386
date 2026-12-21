@@ -90,7 +90,7 @@ Drive it from the page instead, from `packages/demos` with `pnpm run dev` runnin
    `pointerClientPoint`, `injectInput`) is the working recipe:
    - Map display pixels to client coordinates with `getBoundingClientRect()` and `BT.displaySize`, never `canvas.width`:
      a 320x240 demo often has a 640x480 backing store.
-   - Set `pointerType: 'mouse'` ([BT-594](https://linear.app/vancura/issue/BT-594)). An empty type is treated as the
+   - Set `pointerType: 'mouse'` ([#777](https://github.com/blit386/blit386/pull/777)). An empty type is treated as the
      mouse, but a touch or pen move with no `pointerdown` is dropped.
    - Step a frame after an event the demo must see on its own, with
      `BT.renderAt(BT.timeSeconds + 0.1, { from: 'current' })`. A click or drag dispatched with no frame in between still

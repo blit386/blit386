@@ -70,7 +70,7 @@ here - review in the same pass, not later. Run `/kit-audit` to walk the checklis
 
 `scripts/check-kit-docs-drift.mjs` (repo root) automates a coarse, page-level version of this table's triggers for
 `content/docs/*.md` only, comparing `packages/blit386/docs/_api-history.json` against `blit386.docsReviewedAt`
-(`package.json`) and, on `push` to `main` or weekly, filing/updating a Linear tracking issue
+(`package.json`) and, on `push` to `main` or weekly, filing/updating a GitHub tracking issue
 (`.github/workflows/kit-docs-drift.yml`). It does not replace this table or `/kit-audit`, and does not cover
 `content/skills/*` or the other kit files below.
 
@@ -197,5 +197,5 @@ Conventional Commits and DCO sign-off are root-level policy (see root `CLAUDE.md
 | Maintainer agent-config drift check | `scripts/check-agent-config.mjs` (root) |
 | How this monorepo dogfoods the adapters | `scripts/sync-maintainer-agents.mjs` (root; `pnpm run sync:maintainer-agents`, `:check` in CI) renders the repo's own Antigravity, Codex, Gemini CLI, Copilot, and OpenCode trees from `generate*Adapter`, symlinking hook scripts whose bytes match `content/hooks/`. Claude Code, Cursor, and Zed stay hand-maintained; never run `blit agents add` at the repo root |
 | Lockstep version / range drift check | `pnpm run bump:check` (root `scripts/bump-lockstep.mjs --check`) |
-| Kit docs drift check + Linear filing | `scripts/check-kit-docs-drift.mjs`, `scripts/report-kit-docs-drift.mjs` (root), `.github/workflows/kit-docs-drift.yml` |
+| Kit docs drift check + issue filing | `scripts/check-kit-docs-drift.mjs`, `scripts/report-kit-docs-drift.mjs` (root), `.github/workflows/kit-docs-drift.yml` |
 | Contributing / DCO | root `CONTRIBUTING.md` |

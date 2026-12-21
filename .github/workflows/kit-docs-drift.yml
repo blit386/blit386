@@ -3,16 +3,8 @@ name: Kit Docs Drift
 # BT-293: advisory, non-blocking drift detection between the engine's public API
 # (packages/blit386/docs/_api-history.json) and the kit's hand-written docs
 # (packages/kit/content/docs/*.md). Never gates a PR - see the header comment in
-# scripts/report-kit-docs-drift.mjs for why. Files/updates a tracking issue in Linear
-# (team BT) instead of failing a status check.
-#
-# Requires LINEAR_API_KEY (a Linear Personal API key with issue read/write access on the
-# workspace containing team BT), held as a secret of the `kit-docs-drift` Environment, whose
-# deployment-branch rule allows `main` only. Not a repo or org secret: those are readable
-# from any branch. Not set up by this workflow; until the Environment and secret exist, the
-# report script detects the missing key and skips the Linear call cleanly (exit 0). Set the
-# main-only rule BEFORE adding the secret: GitHub auto-creates an unknown Environment on the
-# first run that names it, with no branch rule.
+# scripts/report-kit-docs-drift.mjs for why. Files a GitHub tracking issue, or rewrites the open
+# one, instead of failing a status check. The job's own GITHUB_TOKEN is the only credential.
 
 on:
   push:
@@ -27,7 +19,7 @@ on:
 concurrency:
   # One fixed, workflow-wide group (not keyed by github.ref): a schedule run and a
   # workflow_dispatch run from a different branch must never execute concurrently, or
-  # they could both detect the same drift and file duplicate Linear issues.
+  # they could both detect the same drift and file duplicate issues.
   group: kit-docs-drift
   cancel-in-progress: true
 
@@ -35,13 +27,12 @@ jobs:
   report-drift:
     name: Report kit docs drift
     runs-on: ubuntu-latest
-    # The script makes a handful of small Linear calls; a stalled run should die in minutes, not
+    # The script makes a handful of small GitHub calls; a stalled run should die in minutes, not
     # hold the runner for GitHub's 6-hour default.
     timeout-minutes: 10
-    # Gate for LINEAR_API_KEY, see the CWE-200 note on the last step.
-    environment: kit-docs-drift
     permissions:
       contents: read
+      issues: write
 
     steps:
       - name: Checkout code
@@ -54,16 +45,10 @@ jobs:
         with:
           node-version-file: '.node-version'
 
-      # No pnpm install: check-kit-docs-drift.mjs, lib/linear-client.mjs, and
-      # report-kit-docs-drift.mjs use only Node builtins (fs, fetch).
-      #
-      # LINEAR_API_KEY comes from the `kit-docs-drift` Environment, whose deployment-branch
-      # rule allows `main` only (CWE-200). push/schedule are already main-only (see the `on:`
-      # triggers above), but workflow_dispatch has no ref restriction and runs the dispatched
-      # branch's own copy of this file, so a check written in the YAML could be edited away
-      # by a branch. The Environment rule is enforced by GitHub, outside the file: a run on
-      # any other ref is refused before the job starts and never receives the secret.
+      # No pnpm install: check-kit-docs-drift.mjs and report-kit-docs-drift.mjs use only Node
+      # builtins and the runner's own `gh`.
       - name: Check and report kit docs drift
         run: node scripts/report-kit-docs-drift.mjs
         env:
-          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}

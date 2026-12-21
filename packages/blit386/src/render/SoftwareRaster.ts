@@ -1,6 +1,6 @@
 /**
  * The software backend's command queue entries and the rasterizer that replays them into an RGBA frame.
- * BT-58 replaces this file's RGBA writes with a palette-index framebuffer.
+ * Issue #1269 replaces this file's RGBA writes with a palette-index framebuffer.
  */
 
 import type { Palette } from '../assets/Palette';
