@@ -172,6 +172,7 @@ overrides:
   '@hono/node-server@>=2.0.0 <2.1.6': ^2.1.11
   cross-spawn@>=7.0.0 <7.1.0: ^7.1.2
   ws@>=8.0.0 <8.23.0: ^8.23.1
+  semver@>=7.0.0 <7.8.6: ^7.8.6
   '@opencode-ai/plugin>effect': '-'
 
 importers:
@@ -5314,11 +5315,6 @@ packages:
     resolution: {integrity: sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ==}
     hasBin: true
 
-  semver@7.7.4:
-    resolution: {integrity: sha512-vFKC2IEtQnVhpT78h1Yp8wzwrf8CM+MzKMHGJZfBtzhZNycRFnXsHk6E5TxIkkMsgNS7mdX3AGB7x2QM2di4lA==}
-    engines: {node: '>=10'}
-    hasBin: true
-
   semver@7.8.6:
     resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
     engines: {node: '>=10'}
@@ -6981,7 +6977,7 @@ snapshots:
       diff: 8.0.4
       minimatch: 11.0.10
       resolve: 1.22.14
-      semver: 7.7.4
+      semver: 7.8.6
       source-map: 0.6.1
       typescript: 5.9.3
     transitivePeerDependencies:
@@ -7656,7 +7652,7 @@ snapshots:
       import-lazy: 4.0.0
       jju: 1.4.0
       resolve: 1.22.14
-      semver: 7.7.4
+      semver: 7.8.6
     optionalDependencies:
       '@types/node': 22.20.7
 
@@ -9583,7 +9579,7 @@ snapshots:
 
   jest-worker@27.5.1:
     dependencies:
-      '@types/node': 22.20.7
+      '@types/node': 25.9.12
       merge-stream: 2.0.0
       supports-color: 8.1.1
 
@@ -10883,8 +10879,6 @@ snapshots:
       compute-scroll-into-view: 3.2.2
 
   semver@6.3.2: {}
-
-  semver@7.7.4: {}
 
   semver@7.8.6: {}
 
