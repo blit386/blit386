@@ -42,8 +42,9 @@ if [ -z "$(command -v pnpm)" ]; then
         export PATH="/usr/local/bin:$PATH"
     fi
 
-    # Try common global npm/pnpm locations
-    export PATH="$HOME/.local/share/pnpm:$HOME/.pnpm-global/bin:$HOME/Library/pnpm:$PATH"
+    # Try common global npm/pnpm locations. Newer pnpm installs put the binary in a bin/ folder under PNPM_HOME
+    # (macOS: ~/Library/pnpm/bin), which a GUI git client's PATH does not include.
+    export PATH="$HOME/.local/share/pnpm:$HOME/.pnpm-global/bin:$HOME/Library/pnpm/bin:$HOME/Library/pnpm:$PATH"
 fi
 
 # Final check for pnpm
