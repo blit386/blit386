@@ -59,7 +59,7 @@ export class Seek {
 
         this.engine.isSeekParked = false;
         this.engine.audio?.unpark();
-        // TODO(BT-513): realign music with BT.musicSeek(BT.timeSeconds) once music transport lands.
+        // TODO(#1292): realign music with BT.musicSeek(BT.timeSeconds) once music transport lands.
         // Until then a track started by a 'start' seek's init() re-run plays from 0 after resume.
         this.engine.loop.start();
     }

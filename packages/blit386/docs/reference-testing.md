@@ -433,8 +433,8 @@ The website's docs mirror is not committed (BT-752): `typecheck`, `test`, and `b
 
 The six workflow files are `ci.yml`, `pr-checks.yml`, `dco.yml`, `deploy.yml`, `mcp-governance-audit.yml` (the monthly
 MCP governance scan from the [security runbook](security/security-runbook.md)), and `kit-docs-drift.yml` (advisory drift
-between `_api-history.json` and the kit docs, reported to Linear, never a status check); CodeQL runs from GitHub's
-default setup rather than a checked-in workflow. On pull requests, `pr-checks.yml` complements `ci.yml` with
+between `_api-history.json` and the kit docs, reported in a GitHub issue, never a status check); CodeQL runs from
+GitHub's default setup rather than a checked-in workflow. On pull requests, `pr-checks.yml` complements `ci.yml` with
 Conventional Commits validation only; every other gate - knip, bundle size, doc links, agent-config drift - runs inside
 `ci.yml`.
 
@@ -453,10 +453,9 @@ doc-link gates all live in `ci.yml`. It does not run unit or visual tests.
 
 The full `pnpm run test:visual` suite, with its stored baseline screenshots, requires Chrome with WebGPU and is not
 executed in GitHub Actions; only the baseline-free `visual-parity` job above runs there. That is intentional: Actions
-minutes are a real cost for a solo project, so visual regression stays a manual gate (the decision recorded on
-[BT-319](https://linear.app/vancura/issue/BT-319/140-cleanup)). Run it locally before merging renderer, palette, or
-post-process changes; use `pnpm run test:visual:update` when baselines change intentionally. `pnpm run preflight` does
-not include visual tests.
+minutes are a real cost for a solo project, so visual regression stays a manual gate. Run it locally before merging
+renderer, palette, or post-process changes; use `pnpm run test:visual:update` when baselines change intentionally.
+`pnpm run preflight` does not include visual tests.
 
 Unit-level coverage of `src/render/effects` (enforced by a per-directory Vitest threshold at 80%) is the primary
 automated protection for the post-process path. Baseline snapshots remain the pixel-correctness check, but CI gates only

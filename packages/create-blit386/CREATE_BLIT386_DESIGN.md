@@ -195,12 +195,12 @@ there - harmless, since deny and format are idempotent). Not emitted for Copilot
 deprecated and the VS Code Agent Host does not load them) and `.vscode/settings.json` `chat.tools.*.autoApprove` rules
 (they only prompt, and the Agent Host ignores the terminal one in workspace scope, microsoft/vscode#336715). The
 remaining planned adapters (a surveyed long tail) are specified per agent under
-[BT-295](https://linear.app/vancura/issue/BT-295/multi-agent-adapter-support), which also carries their planned
-capability matrix; [BT-564](https://linear.app/vancura/issue/BT-564) holds the findings that apply to all of them. Each
-implementation ticket adds its column here when the adapter ships - a column describes what the kit emits, not what an
-agent could do. Two findings change this section's model: most new agents read one shared `.agents/skills/` folder, so a
-skill there is not owned by a single adapter; and Zed, which this matrix once credited with `tool_permissions`
-guardrails, ignores that setting in project files.
+[#1278](https://github.com/blit386/blit386/issues/1278), which also carries their planned capability matrix;
+[#733](https://github.com/blit386/blit386/pull/733) landed the foundation they all share. Each implementation ticket
+adds its column here when the adapter ships - a column describes what the kit emits, not what an agent could do. Two
+findings change this section's model: most new agents read one shared `.agents/skills/` folder, so a skill there is not
+owned by a single adapter; and Zed, which this matrix once credited with `tool_permissions` guardrails, ignores that
+setting in project files.
 
 The foundation those adapters build on (BT-564) is in place:
 
@@ -520,11 +520,10 @@ in phase 2.
 - [x] Create the free `blit386` npm org. Done 2026-06-07: npmjs.com/org/blit386 is live; engine package left unscoped.
       Steps in section 10.
 - [ ] Manually confirm a Vite + blit386 project boots in a StackBlitz WebContainer and renders (WebGPU or software
-      fallback). 30 minutes. Record result here. →
-      [BT-301](https://linear.app/vancura/issue/BT-301/stackblitz-webcontainer-boot-and-render-verification)
+      fallback). 30 minutes. Record result here. → [#1302](https://github.com/blit386/blit386/issues/1302)
 - [ ] Confirm Safari on iPadOS 26 runs a scaffolded game (WebGPU or fallback). Requires touch input in Catcher first
       (phase 1.x) or the game is technically rendering but unplayable. →
-      [BT-302](https://linear.app/vancura/issue/BT-302/safari-ipados-26-scaffold-and-play-verification)
+      [#1227](https://github.com/blit386/blit386/issues/1227)
 - [x] Verify `npx blit run` / `npx blit doctor` work in a freshly scaffolded project under each detected package manager
       \- the docs now promise the `npx` form (D12). DONE 2026-06-14 (macOS, Node 26.3.0) for npm, pnpm, and yarn. Tested
       against published `create-blit386@1.0.0` -> `@blit386/kit@1.0.0` + `blit386@1.1.1`. For each manager `blit doctor`
@@ -539,23 +538,21 @@ in phase 2.
       installs 1.0.0 (auto-recorded in `minimumReleaseAgeExclude`) and `doctor`/`run` both pass.
 - [x] Scaffold and run a game on Windows (PowerShell + cmd): wizard, `git init` absent-git path, install, `npm run dev`,
       `npx blit doctor`. DONE 2026-11-21 (Windows 11 Pro, Node 22.23.3 via fnm, npm 10.9.9, Git for Windows 2.56.1,
-      developer account, not a fresh one) →
-      [BT-300](https://linear.app/vancura/issue/BT-300/windows-end-to-end-scaffold-and-play-verification). Published
-      `npm create blit386@latest` (`create-blit386@1.8.0`) scaffolds and commits, but its automatic install fails and
-      the next-steps `cd pub ps game` is unquoted - both are BT-621, fixed after 1.8.0 shipped, so they reach users with
-      1.9.0. Main (packed scaffolder + kit + engine tarballs, folder names with spaces): in PowerShell the install
-      succeeds, the first commit lands on `main` with the lockfile, next steps print `cd "head ps game"`, and the
-      checkout is LF throughout (`.gitattributes` works). In cmd with git removed from `PATH` the scaffold completes
-      (exit 0), skips git silently, and `blit doctor` then prints the friendly "Not saved with git" nag. `npm run dev`
-      serves the game on `localhost` and Catcher renders through WebGPU (Chromium 156) with no console errors.
-      `blit doctor`, `blit upgrade`, and `blit agents sync` all exit 0 from both PowerShell and cmd, with no path
-      separator, line-ending, or quoting problems. One cross-platform finding: `blit agents sync` rewrites
-      `.blit/manifest.json` even when it reports "Everything is already up to date", because `writeManifest`
-      (`packages/kit/src/commands/agents-sync.ts`) puts `files` before `createdAt`/`vars` while the scaffolder puts
-      `createdAt`/`vars` before `files`, so the first sync always leaves a key-order diff (fixed in the same change,
-      with a test in `packages/kit/test/manifest-shape.test.mjs`). Not covered: the interactive clack prompts (runs had
-      no TTY, so the defaults path ran - JavaScript, no assistant, no CI), a fresh user account, and the Node installer
-      from nodejs.org.
+      developer account, not a fresh one) → BT-300. Published `npm create blit386@latest` (`create-blit386@1.8.0`)
+      scaffolds and commits, but its automatic install fails and the next-steps `cd pub ps game` is unquoted - both are
+      BT-621, fixed after 1.8.0 shipped, so they reach users with 1.9.0. Main (packed scaffolder + kit + engine
+      tarballs, folder names with spaces): in PowerShell the install succeeds, the first commit lands on `main` with the
+      lockfile, next steps print `cd "head ps game"`, and the checkout is LF throughout (`.gitattributes` works). In cmd
+      with git removed from `PATH` the scaffold completes (exit 0), skips git silently, and `blit doctor` then prints
+      the friendly "Not saved with git" nag. `npm run dev` serves the game on `localhost` and Catcher renders through
+      WebGPU (Chromium 156) with no console errors. `blit doctor`, `blit upgrade`, and `blit agents sync` all exit 0
+      from both PowerShell and cmd, with no path separator, line-ending, or quoting problems. One cross-platform
+      finding: `blit agents sync` rewrites `.blit/manifest.json` even when it reports "Everything is already up to
+      date", because `writeManifest` (`packages/kit/src/commands/agents-sync.ts`) puts `files` before `createdAt`/`vars`
+      while the scaffolder puts `createdAt`/`vars` before `files`, so the first sync always leaves a key-order diff
+      (fixed in the same change, with a test in `packages/kit/test/manifest-shape.test.mjs`). Not covered: the
+      interactive clack prompts (runs had no TTY, so the defaults path ran - JavaScript, no assistant, no CI), a fresh
+      user account, and the Node installer from nodejs.org.
 - [x] Prototype `blit agents sync` from the canonical kit IR (phase 2), implementing the ownership model in 4.10. Done
       2026-06-13 (Round 15): full write path in `packages/kit/src/commands/agents.ts` + generate-to-memory
       `packages/kit/src/adapters.ts`, manifest `vars` for deterministic regeneration, git three-way merge + `.new`
@@ -696,10 +693,9 @@ Phase 3 - "Stays fresh":
       skill for non-mechanical changes. Round 21: registry + codemod engine + `blit migrate` + `blit upgrade` wiring
       shipped kit-side (auto vs review split). Round 22: AI migration skill (`content/skills/migrate/`) ships into
       generated games for Claude and Cursor, teaching the assistant to apply `--write` autos and resolve `review` hits
-      by receiver type.
-      [BT-299](https://linear.app/vancura/issue/BT-299/cross-repo-ci-to-generate-deprecationsmd-from-kit-migration-registry):
-      the source of truth flipped - engine `docs/reference-deprecations.md` is now generated in-repo from the kit
-      migration registry (`packages/blit386/scripts/gen-deprecations.mjs`), with a CI `--check` drift gate.
+      by receiver type. [#602](https://github.com/blit386/blit386/pull/602): the source of truth flipped - engine
+      `docs/reference-deprecations.md` is now generated in-repo from the kit migration registry
+      (`packages/blit386/scripts/gen-deprecations.mjs`), with a CI `--check` drift gate.
 - [x] Auto-stamp `blit386.engineRange` during release + kit docs drift detection CI (replaces the original "generate kit
       docs FROM engine `docs/api-*.md`" plan; full prose generation is not feasible). The engine's own `bump-lockstep`
       already derived and wrote `engineRange` at release time (BT-410); `pnpm run bump:check` (BT-317) is the
@@ -708,9 +704,9 @@ Phase 3 - "Stays fresh":
       (hand-set only) records the engine version `content/docs/*.md` was last reviewed against;
       `scripts/check-kit-docs-drift.mjs` compares it to `packages/blit386/docs/_api-history.json`'s per-symbol
       `since`/`changes` history, and `.github/workflows/kit-docs-drift.yml` runs `scripts/report-kit-docs-drift.mjs`,
-      which files or updates a Linear tracking issue (team BT) when they diverge - advisory-only and never blocking a
-      merge; `blit doctor` surfaces the same comparison locally as a Tier-1 nudge. →
-      [BT-293](https://linear.app/vancura/issue/BT-293/auto-stamp-enginerange-and-kit-docs-drift-detection-ci)
+      which files or updates a GitHub tracking issue when they diverge - advisory-only and never blocking a merge;
+      `blit doctor` surfaces the same comparison locally as a Tier-1 nudge. →
+      [#563](https://github.com/blit386/blit386/pull/563)
 - [x] More game-author skills. Round 23 shipped 14 capability skills in `content/skills/` (`structure-a-game`,
       `draw-shapes`, `add-sprite`, `add-text`, `use-palette`, `animate-the-palette`, `move-and-time`,
       `scroll-with-camera`, `read-keyboard`, `read-pointer`, `read-gamepad`, `add-crt-effect`, `save-a-screenshot`,
@@ -726,13 +722,11 @@ Phase 3 - "Stays fresh":
 Phase 4 - "Reach":
 
 - StackBlitz one-click (after the section 7 verify); iPad path. →
-  [BT-292](https://linear.app/vancura/issue/BT-292/stackblitz-one-click-link-and-browser-first-onboarding-copy-rewrite)
-  (blocked by [BT-301](https://linear.app/vancura/issue/BT-301/stackblitz-webcontainer-boot-and-render-verification))
-- More agents - cheap once the pipeline exists. →
-  [BT-295](https://linear.app/vancura/issue/BT-295/multi-agent-adapter-support) (umbrella; research
-  [BT-296](https://linear.app/vancura/issue/BT-296), foundation [BT-564](https://linear.app/vancura/issue/BT-564), then
-  adapters for Zed, GitHub Copilot, OpenCode, Codex, Antigravity, and Gemini CLI, plus a long tail. Windsurf dropped
-  2026-10-05)
+  [#1301](https://github.com/blit386/blit386/issues/1301) (blocked by
+  [#1302](https://github.com/blit386/blit386/issues/1302))
+- More agents - cheap once the pipeline exists. → [#1278](https://github.com/blit386/blit386/issues/1278) (umbrella;
+  research BT-296, foundation [#733](https://github.com/blit386/blit386/pull/733), then adapters for Zed, GitHub
+  Copilot, OpenCode, Codex, Antigravity, and Gemini CLI, plus a long tail. Windsurf dropped 2026-10-05)
 
 Separate product (later): Ambilab (ambilab.games) hosted editor + game hosting; `blit publish` seam (section 6).
 

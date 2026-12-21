@@ -10,12 +10,13 @@ Use with the `/security-run` skill and `pnpm run security:mcp-preflight`.
 | Primary security | [@vancura](https://github.com/vancura) (`CODEOWNERS`) | Sole maintainer for this repo (May 2026). |
 | Backup / escalation | _None_ (solo project) | No secondary on-call; treat delayed response as accepted project risk. |
 
-Incident triage (solo maintainer):
+Incident triage (solo maintainer). Issues are public, so an unfixed vulnerability goes into a
+[private security advisory](https://github.com/blit386/blit386/security/advisories/new) instead of step 1:
 
 1. Open or triage a [GitHub issue](https://github.com/blit386/blit386/issues): apply label `security` if that label
    exists in the repository and you have permission; if it does not exist, create the issue and add the label when you
    can edit repository labels. If you cannot create or label issues, contact [@vancura](https://github.com/vancura)
-   (primary security owner) and record the incident in Linear.
+   (primary security owner) and record the incident in a private GitHub security advisory.
 2. Run [Package-native commands](#package-native-commands) for the affected package (`pnpm run security:audit`,
    `pnpm run preflight`).
 3. Follow [dependency-policy.md](./dependency-policy.md) for CI failures or temporary risk acceptance.
