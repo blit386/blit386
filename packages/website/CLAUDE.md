@@ -300,6 +300,12 @@ other early requests share the link (BT-901).
   `loading="lazy"`, so the homepage used to preload both theme logos and all 12 featured-demo thumbnails (14, none of
   them the LCP element). `SidebarLogo` and `DemoShowcase` set `loading="lazy"`, which leaves 0; the theme variant hidden
   by CSS is not fetched until a toggle. A new `<img>` that is not first-screen content needs the same (BT-915).
+- **The table of contents column is reserved early.** fumadocs-ui sets `--fd-toc-width` through a `:has()` on `#nd-toc`,
+  which comes after the whole article, so a long page painted at full width and then narrowed. The
+  `#nd-docs-layout:has(> [data-toc-popover])` rule in `src/app.css` sets it from the popover, which comes before the
+  article (#1310). Its `268px` and `80rem` copy the library's values, so re-check them on a fumadocs-ui bump. A plain
+  local load does not show the jump: the HTML has to pause inside the article, after the first paint. Loaded that way at
+  1350px, CLS went from 0.36 to 0.09 on api/core and from 0.35 to 0.01 on guides/input (2026-12-21).
 
 Measured on 2026-12-08 with mobile Lighthouse 12 against a local production build behind a gzip proxy (wrangler serves
 no compression), 3 runs each, home / getting-started / api/palette:
