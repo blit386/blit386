@@ -17,6 +17,12 @@
   Permissions-Policy: accelerometer=(), autoplay=(self), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), usb=()
   Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://plausible.io; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' https://fonts.vancura.dev; connect-src 'self' https://plausible.io; media-src 'self'; worker-src 'self' blob:; child-src 'none'; frame-src 'self' https://demos.blit386.dev; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
 
+# Every `.md` file is a markdown copy of an HTML page, written for agents (llms.txt, the MCP server).
+# Google crawled about 45 of them and indexed none, so `noindex` keeps them fetchable while telling
+# search engines to drop them (BT-939). Cloudflare merges this with the `/*` rule above.
+/*.md
+  X-Robots-Tag: noindex
+
 # Self-hosted blog media (see VideoEmbed). `autoplay=(self)`, `fullscreen=(self)`, and
 # `media-src 'self'` above exist for it. The post-slug path segment (for example
 # /media/blog/hot-reload-release-1-4-0/) is the cache key: a new post gets a new directory,
