@@ -314,6 +314,17 @@ other early requests share the link (BT-901).
   article (#1310). Its `268px` and `80rem` copy the library's values, so re-check them on a fumadocs-ui bump. A plain
   local load does not show the jump: the HTML has to pause inside the article, after the first paint. Loaded that way at
   1350px, CLS went from 0.36 to 0.09 on api/core and from 0.35 to 0.01 on guides/input (2026-12-21).
+- **Few full-page style passes.** Restyling a long docs page (about 6,500 elements on api/core) is the largest part of
+  its startup work, so nothing should trigger it without need (#1313). Two things did. `:has(...)` in front of a
+  descendant `*` in `src/app.css` caused a full pass on every load and made the others slower, though it matched only an
+  open dialog; the dialog rule is now a plain `[role='dialog'] *`. And next-themes' `disableTransitionOnChange`, which
+  fumadocs turns on, adds and removes a `* { transition: none }` style on every load; `press.config.tsx` turns it off.
+  The site has no theme switch (`themeSwitch` is off), so the one visible effect is a 0.25 s fade of the left menu when
+  the system theme changes; adding a switch means looking at this again. At 412px with a 4x CPU slowdown, api/core went
+  from 6 full passes to 3 and guides/input too; total blocking time went from 329 to 219 ms and from 308 to 191 ms
+  (2026-12-21, medians of 4 local runs). To find a trigger, record a trace with the
+  `disabled-by-default-devtools.timeline.invalidationTracking` category and look for `UpdateLayoutTree` events with a
+  high `elementCount`.
 
 Measured on 2026-12-08 with mobile Lighthouse 12 against a local production build behind a gzip proxy (wrangler serves
 no compression), 3 runs each, home / getting-started / api/palette:
