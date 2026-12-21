@@ -74,7 +74,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.7",
-    "@shikijs/twoslash": "^4.6.0",
+    "@shikijs/twoslash": "^4.6.1",
     "@tailwindcss/vite": "4.3.3",
     "@types/mdx": "^2.0.14",
     "@types/node": "^25.9.5",
