@@ -298,7 +298,7 @@ publishing the kit publishes the instructions an AI assistant will follow inside
   gains or changes public API within an already-covered range. `packages/kit/package.json`'s `blit386.docsReviewedAt`
   marks the engine version the docs were last hand-reviewed against; `scripts/check-kit-docs-drift.mjs` (repo root)
   compares it to `packages/blit386/docs/_api-history.json`, and `.github/workflows/kit-docs-drift.yml` runs
-  `scripts/report-kit-docs-drift.mjs`, which files or updates a Linear tracking issue when they diverge - advisory only,
+  `scripts/report-kit-docs-drift.mjs`, which files or updates a GitHub tracking issue when they diverge - advisory only,
   never a blocking CI check. Bump `docsReviewedAt` once you have actually reviewed the flagged docs (BT-293).
 
 ## Troubleshooting
