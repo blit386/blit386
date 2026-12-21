@@ -46,6 +46,7 @@ import { PromptBox } from './src/components/prompt-box';
 import { ApiAvailability } from './src/components/api-availability';
 import { PageChangelog } from './src/components/page-changelog';
 import { Since } from './src/components/since-badge';
+import { TwoslashPopupContent } from './src/components/twoslash-popup';
 import { FEDIVERSE_HANDLE, SITE_NAME } from './src/data/site';
 import defaultMdxComponents, { createRelativeLink } from 'fumadocs-ui/mdx';
 import { Accordion, Accordions } from 'fumadocs-ui/components/accordion';
@@ -54,7 +55,7 @@ import { InlineTOC } from 'fumadocs-ui/components/inline-toc';
 import { Step, Steps } from 'fumadocs-ui/components/steps';
 import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 import { TypeTable } from 'fumadocs-ui/components/type-table';
-import { Popup, PopupContent, PopupTrigger } from 'fumadocs-twoslash/ui';
+import { Popup, PopupTrigger } from 'fumadocs-twoslash/ui';
 import { blog, docs } from './.source/server';
 import { NEXT_CHANNEL } from './src/channel-vars.mjs';
 import { headingTitle, pageTitle } from './src/page-title.mjs';
@@ -104,10 +105,9 @@ const rootLayout = createRootLayout({
     },
 });
 
-// Twoslash popovers open on hover with no wait. `delay` also times the close, so the popup sits flush
-// against its token (1px overlap, no gap to cross): entering it cancels the pending close before it fires.
+// Twoslash popovers open on hover with no wait. `delay` also times the close, so `TwoslashPopupContent` sits flush
+// against its token: entering it cancels the pending close before it fires.
 const InstantPopup = (props: ComponentProps<typeof Popup>) => <Popup {...props} delay={0} />;
-const FlushPopupContent = (props: ComponentProps<typeof PopupContent>) => <PopupContent {...props} sideOffset={-1} />;
 
 /**
  * Page-data shape carried by the `docs` collection's schema `.extend()` in `source.config.ts`:
@@ -606,7 +606,7 @@ export default defineConfig({
                     Tabs,
                     TypeTable,
                     Popup: InstantPopup,
-                    PopupContent: FlushPopupContent,
+                    PopupContent: TwoslashPopupContent,
                     PopupTrigger,
                     AuthorByline,
                     CommunityConnect,

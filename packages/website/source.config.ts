@@ -8,6 +8,7 @@ import {
     isTwoslashEnabled,
     TWOSLASH_COMPILER_OPTIONS,
 } from './scripts/twoslash-config.mjs';
+import { rehypePackPopups } from './scripts/twoslash-popup-tree.mjs';
 import { rewriteForMarkdown } from './src/home-markdown';
 
 // Gated in scripts/twoslash-config.mjs: on for CLOUDFLARE or WORKERS_CI (Waku's own
@@ -31,6 +32,8 @@ const UNWRAPPED_IN_MARKDOWN = new Set(['HomeStart', 'PromptBox']);
 
 export default defineConfig({
     mdxOptions: {
+        // Runs after the code highlighter: packs each popup into a string (#1312).
+        rehypePlugins: [rehypePackPopups],
         rehypeCodeOptions: {
             themes: { light: 'github-light', dark: 'github-dark' },
             defaultColor: false,

@@ -583,16 +583,40 @@ source and check whether it renders as a hoverable `twoslash-hover` token instea
 
 ### Hover size
 
-Popup content is not in the server-rendered DOM (Base UI renders no closed popover); its only copy is the inline RSC
-flight payload, where every highlighted token carries a two-theme style object. So a long hover type costs kilobytes per
-occurrence. The `BT` hover was the outlier: 37 lines, about 17 KiB of payload, on every `BT` token of every example.
-`capHoverInfo` in `scripts/twoslash-config.mjs`, wired as `rendererRich.processHoverInfo` in `source.config.ts`, runs
-Shiki's own `defaultHoverInfoProcessor` (hence the direct `@shikijs/twoslash` devDependency) and then cuts any type over
-`HOVER_MAX_LINES` (12) lines to its first 12 plus a `// ... N more lines, truncated` line. A type only one line over is
-left whole. JSDoc and tags below the type are untouched, and the hover token count does not change. Only `BT` hits the
-cap today (358 hovers site-wide; the next longest type is 13 lines). A `// ^?` callout goes through the same hook, so it
-is capped too (no doc uses one today). The cap's cleanup must match the renderer's, so `renovate.json` groups
-`@shikijs/twoslash` with `fumadocs-twoslash`; bump them together.
+**Popups ship packed, once per page** (#1312). Popup content is not in the server-rendered DOM (Base UI renders no
+closed popover); its only copy is the inline RSC flight payload. As plain MDX every highlighted token there was a React
+element with a two-theme style object, and every occurrence repeated its popup in full. `rehypePackPopups`
+(`scripts/twoslash-popup-tree.mjs`, in `rehypePlugins` so it runs after the highlighter) now turns each popup's content
+into a compact JSON string, and `TwoslashPopupContent` (`src/components/twoslash-popup.tsx`) builds the elements from it
+when the popup opens, with fumadocs' own code block and link components. The two files share the format by hand;
+`src/twoslash-popup.test.ts` runs one against the other. Popups with equal content share one `{ json }` object in a
+module-level array, and React writes an object it has already sent as a short reference. That sharing is silent if it
+breaks, so compare page sizes after a React or Waku bump. A new component inside popups needs an entry in that file's
+`COMPONENTS`; any other tag renders as plain HTML.
+
+Measured on one build before and after (2026-12-21, uncompressed HTML / gzip):
+
+| Page | Before | After |
+| --- | --- | --- |
+| api/core | 1265 / 129 KiB | 846 / 111 KiB |
+| guides/input | 1453 / 105 KiB | 725 / 81 KiB |
+| api/rendering | 1498 / 106 KiB | 771 / 84 KiB |
+| api/palette | 839 / 70 KiB | 497 / 57 KiB |
+| api/audio | 1266 / 89 KiB | 665 / 68 KiB |
+
+The Worker upload went from 33.12 to 20.96 MiB. Startup gains little: total blocking time at a 4x CPU slowdown fell
+about 9%, because most of that work is style recalculation (see First paint). Even a build without any popups had only
+about 30% less blocking time.
+
+Before that, a long hover type cost kilobytes per occurrence. The `BT` hover was the outlier: 37 lines, about 17 KiB of
+payload, on every `BT` token of every example. `capHoverInfo` in `scripts/twoslash-config.mjs`, wired as
+`rendererRich.processHoverInfo` in `source.config.ts`, runs Shiki's own `defaultHoverInfoProcessor` (hence the direct
+`@shikijs/twoslash` devDependency) and then cuts any type over `HOVER_MAX_LINES` (12) lines to its first 12 plus a
+`// ... N more lines, truncated` line. A type only one line over is left whole. JSDoc and tags below the type are
+untouched, and the hover token count does not change. Only `BT` hits the cap today (358 hovers site-wide; the next
+longest type is 13 lines). A `// ^?` callout goes through the same hook, so it is capped too (no doc uses one today).
+The cap's cleanup must match the renderer's, so `renovate.json` groups `@shikijs/twoslash` with `fumadocs-twoslash`;
+bump them together.
 
 JSDoc `{@link X}`, `{@linkcode X}` and `{@linkplain X}` (BT-920, BT-927): TypeScript returns each link as separate
 display parts and twoslash joins them with `\n`, so a popup's docs read `before \n{@link \nX \n}\n after` and
@@ -617,9 +641,8 @@ Measured on one build before and after (BT-902, 2026-12-08, uncompressed HTML / 
 | api/core | 1717 / 146 KiB | 1268 / 129 KiB |
 
 All docs HTML went from 36.6 to 31.8 MiB, and the Worker upload from 44.24 to 33.09 MiB. DOM element counts did not
-move: most elements on these pages are Shiki token spans and tables, not Twoslash. The remaining popup weight is repeats
-(palette has 178 hovers but 74 distinct ones); storing each distinct popup once per page is the next step if pages must
-shrink further.
+move: most elements on these pages are Shiki token spans and tables, not Twoslash. The cap still matters with packed
+popups, since it also keeps a popup readable.
 
 ### The gate
 
@@ -650,11 +673,11 @@ flat: three full sweeps end at 318, 322, 323 MB. Dev is lazier still - with `asy
 frontmatter only, so Twoslash runs per page you actually open. `blit386.d.ts` was **288,348 bytes** at the time, not the
 ~192 KB previously claimed here.
 
-**The rendered payload is what costs.** A twoslashed page serves **~6.8 MB of HTML against ~0.6 MB plain** (`api/audio`
-carries 215 hover tokens), and the dev server retains roughly **2 GB of RSS per distinct page visited**, monotonically.
-The OOM stack tops out in `JsonStringify`/`ApplyReplacerFunction` - RSC payload serialization - not in TypeScript. So
-the growth is unbounded in pages browsed and no fixed heap fixes a full sweep: the 4 GB default dies after 2 pages, 8 GB
-after 4.
+**The rendered payload is what costs.** These numbers predate packed popups (#1312) and were not measured again. A
+twoslashed page serves **~6.8 MB of HTML against ~0.6 MB plain** (`api/audio` carries 215 hover tokens), and the dev
+server retains roughly **2 GB of RSS per distinct page visited**, monotonically. The OOM stack tops out in
+`JsonStringify`/`ApplyReplacerFunction` - RSC payload serialization - not in TypeScript. So the growth is unbounded in
+pages browsed and no fixed heap fixes a full sweep: the 4 GB default dies after 2 pages, 8 GB after 4.
 
 **What that means in practice.** Editing one page is fine and is the workflow the script is for: first load of
 `api/audio` takes 5.3 s and settles at ~4.7 GB, then five edit-and-reload cycles hold at 2.7 s and plateau around 5.9 GB
@@ -889,7 +912,6 @@ URLs) reach Waku. So `scripts/patch-wrangler.mjs` (`stripPrerenderedPages`) drop
 build, leaving the layout and route-template entries; Waku renders a static slot on a cache miss, so a page that does
 reach it still renders. The patch throws if a Waku upgrade changes the file's shape. The MDX modules have to stay:
 `core:get-text` reads each page's markdown from them for markdown negotiation and the MCP server's `get_doc_page` and
-`search_docs`. They are now the bulk of the Worker, and Twoslash's hover markup is the bulk of them (the largest,
-`assets/rendering-*.js` and `assets/input-*.js`, are 2.1 and 2.0 MiB since the BT-902 hover cap, down from 3.8 and 4.0
-MiB), so every Twoslash-heavy API doc grows the uncompressed figure. Raise a budget only after you have measured what is
+`search_docs`. They are now the bulk of the Worker. Twoslash popups no longer are: packed (#1312), their content is
+about 1.3 MiB, and the whole upload went from 33.12 to 20.96 MiB. Raise a budget only after you have measured what is
 growing.
