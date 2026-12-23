@@ -1919,7 +1919,12 @@
     "RGBMask": {
       "kind": "class",
       "since": "1.0.3",
-      "changes": [],
+      "changes": [
+        {
+          "version": "1.10.2",
+          "note": "Rewritten from scratch: softer strips, no horizontal cell borders or staggered columns."
+        }
+      ],
       "deprecated": null,
       "status": "stable"
     },

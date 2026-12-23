@@ -211,7 +211,8 @@ without leaving your editor. The server is public, read-only, and needs no crede
 documented at [blit386.dev/mcp-server](https://blit386.dev/mcp-server).
 
 If you use AI tools (like GitHub Copilot or Claude) to help write code, please include the AI trailer in your commit
-message:
+message. There is one format, `Co-Authored-By: <tool> <the tool's noreply address>`; the tool's name is enough, without
+a model version:
 
 ```text
 feat(renderer): add sprite batching optimization
@@ -225,6 +226,11 @@ Or for GitHub Copilot:
 ```text
 Co-Authored-By: GitHub Copilot <noreply@github.com>
 ```
+
+Older commits also use `Assisted-by`, add a model version, or carry no marker, and a few credit the wrong thing
+(`Claude Codex 5.3`, which is not a Claude model, or an unfilled `Claude <model>`); that history stays as it is.
+
+How I use AI on this project myself is described in the [engine README](packages/blit386/README.md#how-i-use-ai).
 
 ## License
 

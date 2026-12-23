@@ -346,9 +346,8 @@ class Demo {
         // exactly one output pixel wide (R | G | B | R | G | B ...), the same layout as a
         // real LCD or OLED RGB stripe. With the 3x upscale, each logical pixel is 3
         // output pixels wide, so one R-G-B cycle lines up exactly with one logical pixel.
-        // border 0 disables the cell-edge darkening and the vertical stagger that would
-        // make each logical pixel look like a 2x2 block of subpixels, leaving clean
-        // horizontal-only RGB stripes.
+        // border 0 turns off the darkening between strips. At size 3 the strips are too
+        // narrow to show a gap, so border would only dim the whole picture.
         this.mask = new RGBMask();
         this.mask.intensity = 0.05;
         this.mask.size = 3;

@@ -382,7 +382,7 @@ class Demo {
         BT.clear(C_BG);
 
         // The high-contrast horizontal bars across the middle. They are static - the CRT
-        // scanlines and shadow mask interact strongly with bright horizontals.
+        // scanlines and phosphor mask interact strongly with bright horizontals.
         for (let i = 0; i < BAR_COLORS.length; i++) {
             // Each bar sits one bar height plus one gap below the previous one.
             const y = BAR_TOP + i * (BAR_HEIGHT + BAR_GAP);

@@ -285,12 +285,12 @@ function createPipboyChain(instance, curvature, rows) {
     instance.scanlines.strength = -8; // sharper bands at more negative values
     instance.scanlines.density = rows;
 
-    // RGB shadow mask: R/G/B vertical stripes with darkened cell borders, like the
+    // RGB phosphor mask: R/G/B vertical strips with soft dark gaps between them, like the
     // phosphor grille of an aperture-grille CRT.
     instance.mask = new RGBMask();
     instance.mask.intensity = 0.18; // 0 hides the mask, 1 = max influence
-    instance.mask.size = 6; // mask cell pitch in output pixels
-    instance.mask.border = 0.5; // border darkening within each cell
+    instance.mask.size = 6; // width of one red-green-blue group in output pixels
+    instance.mask.border = 0.5; // darkness of the gaps between the color strips
 
     // Vignette: darker edges to sell the curved-glass illusion.
     instance.vignette = new Vignette();

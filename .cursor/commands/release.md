@@ -265,13 +265,12 @@ neither shows that a model still writes a working game from it. Once the release
 
 1. **Proxy test.** Give a small model (Claude Haiku as a subagent told to use no tools) only the prompt, with the idea
    line replaced by a game idea it has not seen before. Save its HTML, serve it from a local static server, and play it
-   in a browser: it must load, take input and restart with no console errors. Record the run in
-   `docs/homepage-research/chat-prompt.md` and keep the file in `docs/homepage-research/haiku-test/`.
-2. **Live chat-app test.** Ask the owner to run `docs/homepage-research/live-test-checklist.md` (BT-859) in each chat
-   app the homepage names. It needs their accounts, so an agent cannot run it.
+   in a browser: it must load, take input and restart with no console errors. Give the owner the result and the HTML
+   file for the homepage research notes, which are private and not in this repo.
+2. **Live chat-app test.** Ask the owner to run the live test checklist from those notes (BT-859) in each chat app the
+   homepage names. It needs their accounts, so an agent cannot run it.
 3. **Homepage examples.** If the prompt text changed since the examples were made, re-run them with the new text, or
-   leave them captioned "made from an earlier version of this prompt" (`docs/homepage-research/homepage-design.md`
-   section 4.2).
+   leave them captioned "made from an earlier version of this prompt".
 
 #### Mark the changelog as released
 

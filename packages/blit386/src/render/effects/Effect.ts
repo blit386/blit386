@@ -10,7 +10,7 @@ import type { Vector2i } from '../../utils/Vector2i';
  *   not meaningful palette slots (e.g. blurs, gradients).
  * - `'display'` - runs at the canvas output resolution (e.g. 1280x960) after
  *   palette resolve/upscale. Use for effects that simulate the physical display the
- *   game appears on: CRT scanlines, barrel distortion, RGB shadow mask,
+ *   game appears on: CRT scanlines, barrel distortion, RGB phosphor mask,
  *   vignette, chromatic aberration, monochrome amber/green, bloom, etc. The
  *   higher resolution lets curved sampling (barrel) express smoothly without
  *   floor-quantizing onto the logical pixel grid.

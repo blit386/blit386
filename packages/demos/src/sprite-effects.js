@@ -670,8 +670,8 @@ class Demo {
         this.scanlines.strength = -7;
         this.scanlines.density = DISPLAY_H;
 
-        // The tube's phosphor grille: intensity 0.07 keeps it faint, size is the grille
-        // cell in output pixels, and border the dark gap around each cell.
+        // The tube's phosphor grille: intensity 0.07 keeps it faint, size is one
+        // red-green-blue group in output pixels, and border the dark gap between strips.
         this.mask = new RGBMask();
         this.mask.intensity = 0.07;
         this.mask.size = 5;

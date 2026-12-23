@@ -18,7 +18,7 @@
  * PNG in a pixel editor and re-run the conversion script. To export the
  * current data back to PNG, use `pnpm system-font:export`.
  *
- * This font data is in the public domain.
+ * Václav Vančura drew this font from scratch, pixel by pixel. The font data is in the public domain.
  */
 
 // prettier-ignore

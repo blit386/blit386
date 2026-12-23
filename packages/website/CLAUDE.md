@@ -150,11 +150,10 @@ scope for BT-191.
 
 ## Chat prompt
 
-`public/prompt.txt` is the one prompt the homepage asks a visitor to paste into a chat app or coding agent (BT-858,
-design in `docs/homepage-research/homepage-design.md` 4.3 and 5). It is served byte for byte at `/prompt.txt`, and it is
-the single source for the homepage's shown, copied and markdown text (BT-856): the page component must read it with a
-Vite `?raw` import, never a pasted copy. The whole file is the copied string, so it holds no comments, and it stays
-ASCII.
+`public/prompt.txt` is the one prompt the homepage asks a visitor to paste into a chat app or coding agent (BT-858). It
+is served byte for byte at `/prompt.txt`, and it is the single source for the homepage's shown, copied and markdown text
+(BT-856): the page component must read it with a Vite `?raw` import, never a pasted copy. The whole file is the copied
+string, so it holds no comments, and it stays ASCII.
 
 - **The idea line.** `My game idea: [describe your game in a sentence or two]` is the one line the homepage swaps for
   the visitor's idea. Keep that line whole if you reword the prompt.
@@ -176,24 +175,24 @@ ASCII.
 ## Homepage
 
 `/` is `content/index.mdx` like any other page, so llms.txt, markdown negotiation, the sitemap, the MCP server and the
-share image read it with no special case (BT-856, design in `docs/homepage-research/homepage-design.md`). Only its
-layout differs: `page:` in `press.config.tsx` is a `createLayoutSwitch` that sends the page with no slugs to
-`createHomeLayoutPage({ layout: HomeContainer })` and everything else to `docsPageLayout`. `HomeContainer`
-(`src/components/home-layout.tsx`) is fumadocs-ui's `DocsLayout` with the docs left menu (`DOCS_SIDEBAR_PROPS` in
-`docs-sidebar.tsx`) around a plain content area, with no title block or table of contents. Its content is a centered
-64rem column with the docs side padding (`home-layout.module.css`), using the whole width beside the left menu (no
-table-of-contents gutter), and the first-screen block (`data-full-bleed`) spans the whole area, its headline and prompt
-box back in the column. Every left menu shows only the three newest blog posts (plus the current one) and an "All blog
-posts" link: `src/blog-menu.ts` adds the link, `src/left-menu.css` hides the rest, and the order comes from
-`content/blog/meta.json` (a test keeps it newest first). The `/blog` URL is repeated by hand in those three places
-(`BLOG_URL` in `blog-menu.ts` is the one code constant; `blog-index.tsx` reads it). Collapsing a folder while reading a
-page inside it opens the folder's page (`src/components/folder-collapse-nav.tsx`, mounted in the root layout). In the
-narrow-screen drawer, and for a folder with no page, it stays put and the folder and its parents stay colored through a
-`data-holds-current` mark (`src/folder-scope.ts`, matched by name in `left-menu.css`). A folder that stays closed when
-navigation lands inside it gets the same mark. The root page gets no title prefix (its layout keeps fumapress's own page
-meta), so its frontmatter title carries "BLIT386 - " itself. A title that already starts with "BLIT386" (the root page,
-the release posts) is left as it is (`pageTitle` in `src/page-title.mjs`). The title is rendered by React, not patched
-into the built HTML, so the live tab keeps it after hydration (BT-893).
+share image read it with no special case (BT-856). Only its layout differs: `page:` in `press.config.tsx` is a
+`createLayoutSwitch` that sends the page with no slugs to `createHomeLayoutPage({ layout: HomeContainer })` and
+everything else to `docsPageLayout`. `HomeContainer` (`src/components/home-layout.tsx`) is fumadocs-ui's `DocsLayout`
+with the docs left menu (`DOCS_SIDEBAR_PROPS` in `docs-sidebar.tsx`) around a plain content area, with no title block or
+table of contents. Its content is a centered 64rem column with the docs side padding (`home-layout.module.css`), using
+the whole width beside the left menu (no table-of-contents gutter), and the first-screen block (`data-full-bleed`) spans
+the whole area, its headline and prompt box back in the column. Every left menu shows only the three newest blog posts
+(plus the current one) and an "All blog posts" link: `src/blog-menu.ts` adds the link, `src/left-menu.css` hides the
+rest, and the order comes from `content/blog/meta.json` (a test keeps it newest first). The `/blog` URL is repeated by
+hand in those three places (`BLOG_URL` in `blog-menu.ts` is the one code constant; `blog-index.tsx` reads it).
+Collapsing a folder while reading a page inside it opens the folder's page (`src/components/folder-collapse-nav.tsx`,
+mounted in the root layout). In the narrow-screen drawer, and for a folder with no page, it stays put and the folder and
+its parents stay colored through a `data-holds-current` mark (`src/folder-scope.ts`, matched by name in
+`left-menu.css`). A folder that stays closed when navigation lands inside it gets the same mark. The root page gets no
+title prefix (its layout keeps fumapress's own page meta), so its frontmatter title carries "BLIT386 - " itself. A title
+that already starts with "BLIT386" (the root page, the release posts) is left as it is (`pageTitle` in
+`src/page-title.mjs`). The title is rendered by React, not patched into the built HTML, so the live tab keeps it after
+hydration (BT-893).
 
 - **One prompt source.** `index.mdx` wraps `<include>../public/prompt.txt</include>` in `<PromptBox>`. fumadocs-mdx
   expands the include into a fenced block before the markdown export runs, and the `stringify` hook on the docs

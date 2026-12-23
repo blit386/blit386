@@ -48,6 +48,20 @@ test.describe('Post-Process Effects', () => {
         await runMode(page, 'mask', 'post-process-mask.png');
     });
 
+    // The default color threshold is too loose to see a change in the faint mask stripes, so this one is strict.
+    test('RGBMask stripes (strict)', async ({ page }) => {
+        if ((await openFixture(page, '/post-process.html#mask')) !== 'webgpu') {
+            test.skip(true, 'WebGPU not available in this environment');
+
+            return;
+        }
+
+        await expect(page.locator('canvas')).toHaveScreenshot('post-process-mask-strict.png', {
+            maxDiffPixelRatio: MAX_DIFF,
+            threshold: 0.02,
+        });
+    });
+
     test('Vignette alone (display tier)', async ({ page }) => {
         await runMode(page, 'vignette', 'post-process-vignette.png');
     });

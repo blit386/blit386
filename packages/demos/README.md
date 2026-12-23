@@ -382,6 +382,13 @@ changed over re-running `--all --force`.
 
 - [Departure Mono](https://departuremono.com) by Helena Zhang - font used in the demo navigation banner, licensed under
   the [SIL Open Font License](public/fonts/DepartureMono/LICENSE)
+- [PragmataPro](https://fsd.it/shop/fonts/pragmatapro/) by Fabrizio Schiavi - a commercial font. The 14 px bitmap copy
+  in `public/fonts/` is used here with the author's permission, and the ISC license does not cover it. To use
+  PragmataPro in your own project, get your own license.
+- `public/sprites/mushroom-cloud.png` - AI-generated: I made it with [Retro Diffusion](https://www.retrodiffusion.ai)
+- `public/sprites/test.png` (the rock) - an old test file whose source and license I do not know. The ISC license does
+  not cover it, and I am going to replace it.
+- The duck pool sprites (`public/sprites/duck-pool/`) and most of the other demo art are my own work
 
 ## License
 

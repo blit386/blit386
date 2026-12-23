@@ -13,8 +13,9 @@
 Named easing curves for palette fades, audio fades, and demo animation. Evaluate a curve with `applyEasing`, or
 interpolate `number` / `Vector2i` / `Color32` / `Rect2i` values with `interpolate`.
 
-Curve math matches [RetroBlit](https://www.badcastle.com/retroblit.html) by Martin Cietwierkowski (`Ease` class, Robert
-Penner's easing equations).
+Curve math follows [AHEasing](https://github.com/warrenm/AHEasing) by Warren Moore (public domain), the same formulas
+[RetroBlit](https://www.badcastle.com/retroblit.html) by Martin Cietwierkowski uses in its `Ease` class. The easing
+families go back to Robert Penner.
 
 <Since symbol="EasingFunction" />
 <Since symbol="applyEasing" />

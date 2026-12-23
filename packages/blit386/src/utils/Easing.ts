@@ -3,7 +3,8 @@
  *
  * Each curve maps a normalized time `t` in [0, 1] to an eased output value.
  * Used by palette fade effects, audio fades, and demo animation code.
- * Curve math matches RetroBlit's `Ease` class (Robert Penner's easing equations).
+ * Curve math follows AHEasing by Warren Moore (public domain, https://github.com/warrenm/AHEasing), the same
+ * formulas RetroBlit's `Ease` class uses. The easing families go back to Robert Penner.
  */
 
 import { Color32 } from './Color32';
