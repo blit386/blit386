@@ -59,6 +59,7 @@ call, which fails with `eslint: command not found` and is not a real lint result
 | The paste-a-prompt text (`/prompt.txt`) and its engine check | `public/prompt.txt`, `scripts/check-chat-prompt.mjs` - see Chat prompt |
 | The homepage layout, first screen, prompt box and example games | `src/components/home-*.tsx`, `src/components/prompt-box*.tsx`, `src/data/chat-prompt.ts`, `src/data/home-examples.ts` - see Homepage |
 | The left menu: shared props, blog entries, folder collapsing, tree lines | `src/components/docs-sidebar.tsx`, `src/blog-menu.ts`, `src/components/folder-collapse-nav.tsx`, `src/folder-scope.ts`, the `#nd-sidebar` rules in `src/left-menu.css` |
+| The Plausible proxy (`/bt/*`), also used by the demos site | `src/analytics-proxy.ts` - see Analytics |
 | The Plausible copy event and reading jsDelivr downloads | `src/data/prompt-copy.ts` - see Analytics |
 | The static site search index (`/api/search`): tokenizer, camelCase splitting, size | `src/search-index.ts`, `staticSearchPlugin({ buildIndex })` in `press.config.tsx` - see Site search |
 | A page's `<title>` / `og:title`: the brand prefix and the per-section suffix (`API reference`, `(Build a Game)`) | `src/page-title.mjs`, rendered by `src/page-meta.tsx`, which replaces fumapress's own page meta in the docs layout (a `layoutProps.children` transformer in `press.config.tsx`, BT-893) and in `BlogPage`; the blog listings apply it in `src/components/blog-page-meta.tsx`, and the 404 page in the `notFound` layout in `press.config.tsx`, whose body is `src/components/not-found.tsx`. An API page's heading gets the `API reference` suffix too, without the brand (`headingTitle`, swapped in by `replaceDocsHeading`); kit guides keep their plain heading, and the sidebar keeps the raw title |
@@ -66,14 +67,15 @@ call, which fails with `eslint: command not found` and is not a real lint result
 | What a page loads before its first paint: font preloads, modulepreload priority | `GLOBAL_HEAD` in `press.config.tsx`, the `postbuild` step `scripts/patch-modulepreload.mjs` - see First paint |
 | A page's JSON-LD (`TechArticle`, `BlogPosting`, `WebSite`, dates, author, `BreadcrumbList`) | `buildPageJsonLd` in `src/page-json-ld.ts`, called from `meta.page()` in `press.config.tsx`; `dateModified` is the synced docs `lastModified`, `datePublished` and `author` are blog frontmatter (`getPostDate`, `src/data/authors.ts`), breadcrumb folder names are the content `meta.json` titles and a folder with no `index.mdx` is skipped (BT-900) |
 
-Eight Fumapress `ServerPlugin`s are local to this package rather than upstream. Seven live in `src/`: `cspNoncePlugin`
-(`src/csp-nonce.ts`), `channelHeadersPlugin` (`src/channel-headers.ts`), `markdownNegotiationPlugin`
-(`src/markdown-negotiation.ts`), `mcpServerPlugin` (`src/mcp-server.ts`), `feedPlugin` (`src/feed.ts`),
-`methodGuardPlugin` (`src/method-guard.ts`), and `staticSearchPlugin` (`src/search-index.ts`, the stock flexsearch
-plugin with different index options - see Site search). The eighth, `blogIndexOgImagePlugin`, is defined inline in
-`press.config.tsx` to give `/blog` an OG card - plus the `blog-post-date` helper (`src/blog-post-date.ts`, which exists
-because the framework's adapter cannot read a post's `date` frontmatter). The rest of the chain in `press.config.tsx` is
-stock: blog, llms, sitemap, takumi OG images, and link validation.
+Nine Fumapress `ServerPlugin`s are local to this package rather than upstream. Eight live in `src/`: `cspNoncePlugin`
+(`src/csp-nonce.ts`), `channelHeadersPlugin` (`src/channel-headers.ts`), `analyticsProxyPlugin`
+(`src/analytics-proxy.ts`), `markdownNegotiationPlugin` (`src/markdown-negotiation.ts`), `mcpServerPlugin`
+(`src/mcp-server.ts`), `feedPlugin` (`src/feed.ts`), `methodGuardPlugin` (`src/method-guard.ts`), and
+`staticSearchPlugin` (`src/search-index.ts`, the stock flexsearch plugin with different index options - see Site
+search). The ninth, `blogIndexOgImagePlugin`, is defined inline in `press.config.tsx` to give `/blog` an OG card - plus
+the `blog-post-date` helper (`src/blog-post-date.ts`, which exists because the framework's adapter cannot read a post's
+`date` frontmatter). The rest of the chain in `press.config.tsx` is stock: blog, llms, sitemap, takumi OG images, and
+link validation.
 
 ## Content-Security-Policy
 
@@ -251,17 +253,23 @@ into the built HTML, so the live tab keeps it after hydration (BT-893).
 
 ## Analytics
 
-Plausible is the only analytics (no cookies, so no banner). `press.config.tsx` loads its script and the inline
-`window.plausible` queue stub in the global head; the stub is an ordinary `<script>`, so `cspNoncePlugin` stamps it like
-any other. On its own the script records page views, `engagement`, outbound clicks, form submissions and file downloads
-(the options baked into the `pa-` script). The first custom event is the homepage's "Copy the prompt" button (BT-860):
-`src/data/prompt-copy.ts` (tested) sends `PROMPT_COPY_EVENT` with `idea: edited | example | placeholder` (`placeholder`
-only when no example game is shown) after the clipboard write succeeds, or when the visitor copies from the manual
-Ctrl+C fallback box (its `copy` event). The copy works the same when a blocker removes Plausible. The event shows in the
-dashboard only once a custom-event goal with that exact name exists in Plausible's site settings; the `idea` property
-needs no setup. The second is the phone layout's "Send this to my computer" (BT-936): `src/data/send-link.ts` (tested)
-sends `SEND_LINK_EVENT` with `method: share | copy` after the share sheet or the link copy succeeds; a closed share
-sheet sends nothing. It needs its own goal with that exact name.
+Plausible is the only analytics (no cookies, so no banner). Blocklists refuse requests to `plausible.io`, so
+`src/analytics-proxy.ts` (tested) serves its script and event endpoint from this domain under `/bt/`, for this site and
+for demos.blit386.dev. It forwards the visitor's address and browser headers; without them Plausible merges visitors or
+silently drops the event as a bot. After a deploy, check the address it sees (nothing is recorded; it must print your
+own public IP):
+`curl -s https://blit386.dev/bt/event -H 'X-Debug-Request: true' -H 'Content-Type: text/plain' -d '{"n":"pageview","u":"https://blit386.dev/","d":"blit386.dev"}'`.
+`press.config.tsx` loads the script and the inline `window.plausible` queue stub in the global head; the stub is an
+ordinary `<script>`, so `cspNoncePlugin` stamps it like any other. On its own the script records page views,
+`engagement`, outbound clicks, form submissions and file downloads (the options baked into the `pa-` script). The first
+custom event is the homepage's "Copy the prompt" button (BT-860): `src/data/prompt-copy.ts` (tested) sends
+`PROMPT_COPY_EVENT` with `idea: edited | example | placeholder` (`placeholder` only when no example game is shown) after
+the clipboard write succeeds, or when the visitor copies from the manual Ctrl+C fallback box (its `copy` event). The
+copy works the same when a blocker removes Plausible. The event shows in the dashboard only once a custom-event goal
+with that exact name exists in Plausible's site settings; the `idea` property needs no setup. The second is the phone
+layout's "Send this to my computer" (BT-936): `src/data/send-link.ts` (tested) sends `SEND_LINK_EVENT` with
+`method: share | copy` after the share sheet or the link copy succeeds; a closed share sheet sends nothing. It needs its
+own goal with that exact name.
 
 jsDelivr downloads stand in for chat-made games actually running (they load the engine from the CDN):
 `curl -s https://data.jsdelivr.com/v1/stats/packages/npm/blit386 | jq .hits.total` is the last month's hits
@@ -769,8 +777,8 @@ ms against 5 ms static; costlier since BT-586 stripped the prerendered payloads)
 **last** in the `press.config.tsx` chain and answers every non-GET/HEAD request that reaches it with `405` and
 `Allow: GET, HEAD`. Last, rather than an `/mcp` exception beside the method check, so a future POST route works once its
 plugin is registered, with no path list to forget. `POST /mcp` is claimed by `mcpServerPlugin` before the guard.
-`OPTIONS` gets the same 405: nothing serves CORS (not even `/mcp`) and Claude Code and Cursor are not browsers, so no
-preflight is sent. Do not register a plugin after `methodGuardPlugin`.
+`OPTIONS` gets the same 405, as nothing needs a preflight: the demos site's cross-origin `POST /bt/event` is a simple
+`text/plain` request, and Claude Code and Cursor are not browsers. Do not register a plugin after `methodGuardPlugin`.
 
 ## MCP server
 

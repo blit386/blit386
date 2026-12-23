@@ -24,6 +24,7 @@ import { methodGuardPlugin } from './src/method-guard';
 import { staticSearchPlugin } from './src/search-index';
 import { channelHeadersPlugin } from './src/channel-headers';
 import { cspNoncePlugin } from './src/csp-nonce';
+import { analyticsProxyPlugin, EVENT_PATH, SITE_SCRIPT_PATH } from './src/analytics-proxy';
 import { AuthorByline } from './src/components/author-byline';
 import { BLOG_TITLE, BlogIndexPage } from './src/components/blog-index';
 import { BlogLayout } from './src/components/blog-layout';
@@ -291,11 +292,9 @@ const GLOBAL_HEAD = (
 
         <link rel="preload" href="/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossOrigin="" />
 
-        <script async={true} src="https://plausible.io/js/pa-T01y19zS6cj7d9y8uQnqw.js" />
+        <script async={true} src={SITE_SCRIPT_PATH} />
         <script>
-            {
-                'window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()'
-            }
+            {`window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({endpoint:'${EVENT_PATH}'})`}
         </script>
 
         <script defer={true} src="/webmcp.js" />
@@ -477,6 +476,8 @@ export default defineConfig({
         cspNoncePlugin(),
 
         channelHeadersPlugin(),
+        // Before markdownNegotiationPlugin, whose assets-first fallback would 404 the script paths.
+        analyticsProxyPlugin(),
 
         // The stock flexsearch plugin with a prefix-only index (BT-885, see src/search-index.ts).
         staticSearchPlugin({

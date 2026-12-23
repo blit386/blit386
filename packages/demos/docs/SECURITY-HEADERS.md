@@ -30,11 +30,11 @@ the header.
 | `default-src` | `'self'` | Fallback for unspecified fetch types. |
 | `base-uri` | `'self'` | Blocks injected `<base>` tags. |
 | `object-src` | `'none'` | No plugins (`<object>`, `<embed>`). |
-| `script-src` | `'self' 'unsafe-inline' https://plausible.io` | Vite emits same-origin ES module bundles ([`_partials/demo-shell.js`](../_partials/demo-shell.js), demo entries); `'unsafe-inline'` covers the first-paint shell/embed stamp and the embed-only demo `import()` snippet in [`_partials/layout.html`](../_partials/layout.html). Plausible loads from `https://plausible.io`: [`_partials/demo-shell-analytics.js`](../_partials/demo-shell-analytics.js) injects its script on the shell document, on standalone `?embed` pages (docs-site and third-party iframes), and on the `/` sheet, and skips it inside the shell's own same-origin iframe so a view is counted once. |
+| `script-src` | `'self' 'unsafe-inline' https://blit386.dev` | Vite emits same-origin ES module bundles ([`_partials/demo-shell.js`](../_partials/demo-shell.js), demo entries); `'unsafe-inline'` covers the first-paint shell/embed stamp and the embed-only demo `import()` snippet in [`_partials/layout.html`](../_partials/layout.html). Plausible loads through the docs site's proxy on `https://blit386.dev` (`/bt/demos.js`), because blocklists refuse `plausible.io` itself: [`_partials/demo-shell-analytics.js`](../_partials/demo-shell-analytics.js) injects its script on the shell document, on standalone `?embed` pages (docs-site and third-party iframes), and on the `/` sheet, and skips it inside the shell's own same-origin iframe so a view is counted once. |
 | `style-src` | `'self' 'unsafe-inline'` | Required for inline `style=` attributes: the Shiki source panel colors every token through a `style="--shiki-light:...;--shiki-dark:..."` attribute ([`plugins/highlight-demo-source.js`](../plugins/highlight-demo-source.js)), and the next-channel banner (`CHANNEL_BANNER_HTML` in [`plugins/virtual-demos.js`](../plugins/virtual-demos.js)) is styled the same way. [`public/404.html`](../public/404.html) also carries a `<style>` block. [`_partials/layout.html`](../_partials/layout.html) has none. |
 | `img-src` | `'self' data: blob:` | Sprites/fonts from same origin; `blob:` for frame capture / download ([image-output](../src/image-output.js)). |
 | `font-src` | `'self' https://fonts.vancura.dev` | Same-origin bitmap fonts and Departure Mono under `/fonts/`; Pragmata Pro for the source panel is loaded from `fonts.vancura.dev` (see [`styles/demo-source.css`](../styles/demo-source.css)). |
-| `connect-src` | `'self' https://plausible.io` | `fetch` for PNG, `.btfont`, and `.wav` audio assets (the engine decodes audio through Web Audio, so audio loads are governed here, not by `media-src`); WebGPU init stays same-origin; Plausible analytics (`/api/event` on `plausible.io`). Also what the `/` sheet and `/shots` fetch (`public/shots/manifest.json` and PNGs, same origin). A cross-origin `?baseline=` URL on the deployed `/shots` page is blocked by this directive - that comparison works on the dev server only, which has no CSP. |
+| `connect-src` | `'self' https://blit386.dev` | `fetch` for PNG, `.btfont`, and `.wav` audio assets (the engine decodes audio through Web Audio, so audio loads are governed here, not by `media-src`); WebGPU init stays same-origin; Plausible analytics (`/bt/event` on `blit386.dev`). Also what the `/` sheet and `/shots` fetch (`public/shots/manifest.json` and PNGs, same origin). A cross-origin `?baseline=` URL on the deployed `/shots` page is blocked by this directive - that comparison works on the dev server only, which has no CSP. |
 | `media-src` | `'none'` | Correct today, but read the note below before adding audio or video markup. |
 | `worker-src` | `'none'` | No workers: neither the engine nor the demos, `_partials`, or `_shots` start a `Worker`, `SharedWorker`, or service worker. Allow `'self'` in the same change that adds one. |
 | `child-src` / `frame-src` | `'self'` | Same-origin only: the persistent shell loads each demo in an iframe (`?embed&source`) so demo swaps can discard the engine instance (no teardown API). External nested frames stay blocked. |
@@ -139,8 +139,8 @@ Smoke-test in a browser:
 4. Embed check - demo iframe on [vancura.dev](https://vancura.dev) articles and [blit386.dev](https://blit386.dev) docs
    still loads (`frame-ancestors`).
 5. [Site index](https://demos.blit386.dev/) and [/shots](https://demos.blit386.dev/shots) - tiles render (same-origin
-   `img-src`), the Plausible request to `plausible.io` is not blocked (`script-src` / `connect-src`), and the lightbox
-   opens.
+   `img-src`), the Plausible requests to `blit386.dev/bt/` are not blocked (`script-src` / `connect-src`), and the
+   lightbox opens.
 
 Check the browser console for CSP violations after deploy.
 
