@@ -1,6 +1,6 @@
 name: Security risk acceptance
 description: Request temporary acceptance of a dependency vulnerability (moderate+)
-title: 'chore(security): accept risk for '
+title: 'Accept risk for '
 labels:
   - security
 body:

@@ -23,7 +23,7 @@ import { isMainModule } from './lib/is-main-module.mjs';
 export const TRACKING_ISSUE_LABEL = 'create-blit386';
 
 /** Exact title used to find (and reuse) the open tracking issue instead of filing a new one each run. */
-export const TRACKING_ISSUE_TITLE = 'docs(kit): kit docs need review against a newer blit386 release';
+export const TRACKING_ISSUE_TITLE = 'Kit docs need review against a newer blit386 release';
 
 /** Without a cap a stalled connection holds the CI runner until the job times out. */
 const GH_TIMEOUT_MS = 30_000;

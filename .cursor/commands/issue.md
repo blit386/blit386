@@ -30,7 +30,8 @@ open PRs. Report what you found; prior work often changes what the issue should 
 
 ## 3. Draft
 
-- **Title**: Conventional Commits style, `<type>(<scope>): <description>`, or a plain noun phrase for an umbrella.
+- **Title**: a plain sentence or noun phrase saying what is wrong or wanted. Never Conventional Commits style (no `fix:`
+  or `feat(scope):` prefix) - that format is for commits and PRs; type and labels already say it on an issue.
 - **Type**: `Bug`, `Feature`, or `Task`. No priority and no status - an issue is open or closed.
 - **Labels**: only names from `gh label list -R blit386/blit386`: the areas it touches (kit and scaffolder work is
   `create-blit386`), plus `documentation`, `enhancement`, or `security` hardening where it fits.
@@ -76,7 +77,7 @@ git -C "$MAIN" check-ignore STARTING-PROMPTS.md || echo '/STARTING-PROMPTS.md' >
 Never add it to `.gitignore`, commit it, or quote it in a PR. Append one section per issue:
 
 ````markdown
-## #1234 fix(render): the issue title
+## #1234 The issue title
 
 Model/effort/plan-mode: Opus, medium effort, no plan mode - why, in a few words
 

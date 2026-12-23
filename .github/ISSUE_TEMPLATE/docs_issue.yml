@@ -1,6 +1,5 @@
 name: Docs issue
 description: Report a docs problem, gap, or unclear page
-title: 'docs: '
 labels:
   - documentation
 body:
