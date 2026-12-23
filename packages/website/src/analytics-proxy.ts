@@ -1,5 +1,5 @@
 import type { ConfigContext, ServerPlugin } from 'fumapress';
-import { isGetOrHead } from './http-methods';
+import { isGetOrHead, MAX_BODY_BYTES } from './http-methods';
 
 /**
  * Same-domain paths for Plausible. Neutral names on purpose: blocklists match words like "analytics" and "stats".
@@ -55,6 +55,14 @@ const FORWARDED_HEADERS =
     /^(?:user-agent|accept|accept-language|origin|referer|sec-ch-ua.*|sec-fetch-.*|pragma|cache-control|content-type|x-debug-request)$/;
 
 async function relayEvent(request: Request): Promise<Response> {
+    const declaredLength = request.headers.get('content-length');
+    if (declaredLength === null) {
+        return new Response('Length Required', { status: 411 });
+    }
+    if (!(Number(declaredLength) <= MAX_BODY_BYTES)) {
+        return new Response('Content Too Large', { status: 413 });
+    }
+
     const headers = new Headers([...request.headers].filter(([name]) => FORWARDED_HEADERS.test(name)));
     const visitorIp = request.headers.get('cf-connecting-ip');
 

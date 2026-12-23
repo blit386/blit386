@@ -256,8 +256,8 @@ into the built HTML, so the live tab keeps it after hydration (BT-893).
 Plausible is the only analytics (no cookies, so no banner). Blocklists refuse requests to `plausible.io`, so
 `src/analytics-proxy.ts` (tested) serves its script and event endpoint from this domain under `/bt/`, for this site and
 for demos.blit386.dev. It forwards the visitor's address and browser headers; without them Plausible merges visitors or
-silently drops the event as a bot. After a deploy, check the address it sees (nothing is recorded; it must print your
-own public IP):
+silently drops the event as a bot. Bodies are bounded like `/mcp` (`MAX_BODY_BYTES`: `411`, `413`). After a deploy,
+check the address it sees (nothing is recorded; it must print your own public IP):
 `curl -s https://blit386.dev/bt/event -H 'X-Debug-Request: true' -H 'Content-Type: text/plain' -d '{"n":"pageview","u":"https://blit386.dev/","d":"blit386.dev"}'`.
 `press.config.tsx` loads the script and the inline `window.plausible` queue stub in the global head; the stub is an
 ordinary `<script>`, so `cspNoncePlugin` stamps it like any other. On its own the script records page views,

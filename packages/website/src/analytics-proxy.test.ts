@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { analyticsProxyPlugin, DEMOS_SCRIPT_PATH, EVENT_PATH, SITE_SCRIPT_PATH } from './analytics-proxy';
+import { MAX_BODY_BYTES } from './http-methods';
 import { createMockContext, createPluginMiddleware, type PluginMiddleware } from './__test__/hono-context';
 import { createMockAppContext } from './__test__/press-context';
 
@@ -53,6 +54,7 @@ describe('analyticsProxyPlugin', () => {
             headers: {
                 'cf-connecting-ip': '203.0.113.7',
                 'x-forwarded-for': '198.51.100.1',
+                'content-length': '16',
                 'content-type': 'text/plain',
                 'user-agent': 'Browser/1',
                 'accept-language': 'cs',
@@ -78,6 +80,20 @@ describe('analyticsProxyPlugin', () => {
         expect(response?.status).toBe(202);
         expect(response?.headers.get('x-plausible-dropped')).toBe('1');
         expect(response?.headers.get('access-control-allow-origin')).toBe('*');
+    });
+
+    it.each([
+        [411, 'no content-length', {}],
+        [413, 'one over the limit', { 'content-length': String(MAX_BODY_BYTES + 1) }],
+        [413, 'one that is not a number', { 'content-length': 'x' }],
+    ])('answers %i to an event with %s, without reading it', async (status, _case, headers) => {
+        const harness = createMockContext({ url: ORIGIN + EVENT_PATH, method: 'POST', headers, body: '{}' });
+
+        const response = await harness.run(middleware);
+
+        expect(response?.status).toBe(status);
+        expect(harness.context.req.raw.bodyUsed).toBe(false);
+        expect(upstream).not.toHaveBeenCalled();
     });
 
     it('answers 502 when Plausible is unreachable', async () => {
