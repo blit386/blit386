@@ -19,6 +19,13 @@ This page is editorial - release highlights and migration notes, not an exhausti
 `guides/*` reference page, or [GitHub Releases](https://github.com/blit386/blit386/releases) for the full PR-by-PR
 notes, including dependency bumps and CI changes omitted here for brevity.
 
+## Unreleased
+
+### Security
+
+- `@blit386/kit`: `blit bundle` now parses HTML with `parse5` 8.1.1, which fixes a denial of service in 7.3.0
+  ([GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84)).
+
 ## 1.10.1 - 2026-12-21
 
 ### Fixed

@@ -240,7 +240,9 @@ test('embeds SVG images, keeps one charset, skips dotfiles, and leaves quoted da
         assert.ok(html.search(/charset=/i) < html.indexOf('<script>'));
         assert.match(html, /<image href="data:image\/png;base64,/);
         assert.ok(!html.includes(Buffer.from('DOTFILE_MARKER_51207').toString('base64')));
-        assert.ok(html.includes(svg.replaceAll('"', '&quot;')), 'the data URL style is unchanged');
+        // parse5 8 also escapes < and > in attribute values; the decoded CSS is the same.
+        const escaped = svg.replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+        assert.ok(html.includes(escaped), 'the data URL style is unchanged');
     } finally {
         rmSync(root, { recursive: true, force: true });
     }
