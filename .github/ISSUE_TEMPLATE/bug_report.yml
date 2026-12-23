@@ -1,6 +1,5 @@
 name: Bug report
 description: Report a bug in blit386
-title: 'fix: '
 labels:
   - bug
 body:
