@@ -1,4 +1,5 @@
 import type { AppContext, ConfigContext, ServerPlugin } from 'fumapress';
+import { MAX_BODY_BYTES } from './http-methods';
 import { getAssets, getPageText } from './plugin-context';
 
 const MCP_PROTOCOL_VERSION = '2025-11-25';
@@ -201,8 +202,6 @@ const PAGE_LINK_NOTE = (origin: string): string =>
 const MAX_ECHOED_INPUT = 200;
 // Scoring scans every page once per query term, so cost grows with query length (BT-614).
 const MAX_QUERY_LENGTH = 256;
-// A POST must declare a content-length at or under this: 413 when over, 411 when missing.
-const MAX_BODY_BYTES = 64 * 1024;
 
 // JSON-RPC 2.0 error codes.
 const PARSE_ERROR = -32700;

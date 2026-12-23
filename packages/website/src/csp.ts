@@ -18,8 +18,8 @@
  * request-time SSR only and does nothing under static rendering, hence the Worker-side stamping.
  *
  * Deliberately no `'strict-dynamic'`: every chunk this site loads is same-origin and already covered
- * by `'self'`, while `'strict-dynamic'` would void both `'self'` and the `https://plausible.io`
- * allowance. Worth revisiting only if third-party scripts ever start loading further scripts.
+ * by `'self'` (Plausible too, through `analytics-proxy.ts`), which `'strict-dynamic'` would void. Worth
+ * revisiting only if third-party scripts ever start loading further scripts.
  */
 
 /** The production demos host: framed by every channel's policy and the source of the demo embeds and links. */
@@ -52,11 +52,11 @@ const CSP_DIRECTIVES: readonly (readonly [directive: string, ...sources: string[
     ['default-src', "'self'"],
     ['base-uri', "'self'"],
     ['object-src', "'none'"],
-    ['script-src', "'self'", NONCE_PLACEHOLDER, 'https://plausible.io'],
+    ['script-src', "'self'", NONCE_PLACEHOLDER],
     ['style-src', "'self'", "'unsafe-inline'"],
     ['img-src', "'self'", 'data:', 'blob:'],
     ['font-src', "'self'", 'https://fonts.vancura.dev'],
-    ['connect-src', "'self'", 'https://plausible.io'],
+    ['connect-src', "'self'"],
     ['media-src', "'self'"],
     ['worker-src', "'self'", 'blob:'],
     ['child-src', "'none'"],

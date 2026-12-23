@@ -95,6 +95,9 @@ jobs:
               - 'packages/demos/plugins/demo-order.js'
               # The homepage's example-game metadata, which src/data/home-examples.ts validates at build time.
               - 'packages/demos/public/examples/**'
+              # src/analytics-proxy.test.ts checks these two against the proxy's paths and host.
+              - 'packages/demos/_partials/demo-shell-analytics.js'
+              - 'packages/demos/public/_headers'
             kit:
               - 'packages/kit/**'
             # Everything the WebGPU-vs-software parity tests (visual-parity below) exercise. All of

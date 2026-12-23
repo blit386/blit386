@@ -40,13 +40,13 @@ function headersFileCsp(): string {
 
 describe('buildCsp', () => {
     it('allows no inline scripts in the base policy', () => {
-        expect(scriptSrc(BASE_CSP)).toBe("script-src 'self' https://plausible.io");
+        expect(scriptSrc(BASE_CSP)).toBe("script-src 'self'");
     });
 
     it('adds the nonce to script-src and changes nothing else', () => {
         const withNonce = buildCsp(NONCE);
 
-        expect(scriptSrc(withNonce)).toBe(`script-src 'self' 'nonce-${NONCE}' https://plausible.io`);
+        expect(scriptSrc(withNonce)).toBe(`script-src 'self' 'nonce-${NONCE}'`);
         expect(withNonce.replace(` 'nonce-${NONCE}'`, '')).toBe(BASE_CSP);
     });
 

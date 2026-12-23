@@ -6,3 +6,7 @@ export const HTTP_HEAD = 'HEAD';
 export function isGetOrHead(method: string): boolean {
     return method === HTTP_GET || method === HTTP_HEAD;
 }
+
+// The endpoints that read a POST body (`/mcp`, `/bt/event`) need a declared content-length at or under this: 413 when
+// over, 411 when missing.
+export const MAX_BODY_BYTES = 64 * 1024;

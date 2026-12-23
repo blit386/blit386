@@ -7,6 +7,12 @@
  * this is wired into the shell bootstrap.
  */
 
+// Plausible, served by the docs site's Worker because blocklists refuse plausible.io itself.
+// Manual-sync hazard: the paths are DEMOS_SCRIPT_PATH and EVENT_PATH in packages/website/src/analytics-proxy.ts,
+// whose test fails if they drift. The host must stay allowed by script-src and connect-src in public/_headers.
+const SCRIPT_URL = 'https://blit386.dev/bt/demos.js';
+const EVENT_URL = 'https://blit386.dev/bt/event';
+
 /**
  * Whether this document is the content iframe of the demo shell (same-origin parent). A
  * cross-origin parent throws on `location` access, which means a real external embed.
@@ -36,7 +42,7 @@ export function initAnalytics() {
     const plausibleScript = document.createElement('script');
 
     plausibleScript.async = true;
-    plausibleScript.src = 'https://plausible.io/js/pa-Jy-1Ffqwh5Zpp2YOMEBr5.js';
+    plausibleScript.src = SCRIPT_URL;
 
     document.head.appendChild(plausibleScript);
 
@@ -57,5 +63,5 @@ export function initAnalytics() {
             window.plausible.o = i || {};
         });
 
-    window.plausible.init();
+    window.plausible.init({ endpoint: EVENT_URL });
 }
