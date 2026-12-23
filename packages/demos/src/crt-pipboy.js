@@ -37,7 +37,7 @@ WEIGHT in three columns, with RAD dimmed and CAPS in amber - and a bright cursor
 after the welcome line, 0.5 seconds on and 0.5 seconds off.
 
 The whole picture passes through a CRT stack: barrel curvature, scanlines aligned to the
-240 logical rows, an RGB shadow mask, a vignette, film grain, a bright band rolling down
+240 logical rows, an RGB phosphor mask, a vignette, film grain, a bright band rolling down
 the screen, and bloom. Roughly every 2 to 6 seconds a glitch burst lasting 5 to 29 ticks
 fires. There are five kinds: a horizontal band shift, a red/blue channel split, heavier
 grain, a brightness dip, and per-row interference jitter. When the player prefers
@@ -505,12 +505,12 @@ class Demo {
         // 4x denser than the underlying pixel art.
         this.scanlines.density = DISPLAY_H;
 
-        // RGB shadow mask: a per-pixel R/G/B vertical-stripe pattern with darkened cell
-        // borders, simulating the phosphor grille of an aperture-grille CRT.
+        // RGB phosphor mask: red, green, and blue vertical strips with soft dark gaps
+        // between them, simulating the phosphor grille of an aperture-grille CRT.
         this.mask = new RGBMask();
         this.mask.intensity = 0.18; // 0 hides the mask, 1 = max influence
-        this.mask.size = 6; // mask cell pitch in source pixels
-        this.mask.border = 0.5; // border darkening within each cell
+        this.mask.size = 6; // width of one red-green-blue group in output pixels
+        this.mask.border = 0.5; // darkness of the gaps between the color strips
 
         // Vignette: edge darkening to sell the curved-glass illusion.
         this.vignette = new Vignette();

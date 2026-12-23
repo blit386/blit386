@@ -2,16 +2,15 @@ import type { Vector2i } from '../../../utils/Vector2i';
 import { FullscreenEffect } from '../FullscreenEffect';
 
 /**
- * CRT shadow mask: per-pixel R/G/B vertical-stripe pattern with darkened
- * cell borders, simulating the phosphor grille of an aperture-grille CRT.
+ * CRT phosphor mask: continuous red, green, and blue vertical strips with soft
+ * dark gaps between them, simulating an aperture-grille CRT.
  *
  * Display-tier: at output resolution there are enough output pixels per
- * mask cell to read as colored stripes. The cell pitch (in output pixels) is
- * the {@link size} parameter.
- *
- * Math is a direct WGSL port of the libretro `crt-lottes.glsl` mask code.
+ * strip to read as colored stripes. {@link size} is the width of one full
+ * red-green-blue group in output pixels.
  *
  * @since 1.0.3
+ * @changed 1.10.2 Rewritten from scratch: softer strips, no horizontal cell borders or staggered columns.
  */
 export class RGBMask extends FullscreenEffect {
     public readonly tier = 'display' as const;
@@ -19,10 +18,10 @@ export class RGBMask extends FullscreenEffect {
     /** Mask brightness mix amount in `[0, 1]`. 0 hides the mask. */
     public intensity: number = 0.18;
 
-    /** Mask cell pitch in output (display-chain) pixels. Smaller = denser mask. */
+    /** Width of one red-green-blue group in output (display-chain) pixels. Gaps fade out below 6 and are gone at 3. */
     public size: number = 6.0;
 
-    /** Border darkening within each mask cell. 0 disables, 1 strong. */
+    /** Darkness of the gaps between strips. 0 disables, 1 strong. */
     public border: number = 0.5;
 
     protected readonly label = 'RGBMask';
@@ -47,7 +46,7 @@ export class RGBMask extends FullscreenEffect {
         u[0] = sourceSize.x;
         u[1] = sourceSize.y;
         u[2] = this.intensity;
-        // Clamp away from 0 so the shader's `coord = pixel / size` stays defined.
+        // Clamp away from 0 so the shader's division by size stays defined.
         u[3] = Math.max(this.size, 0.001);
         u[4] = this.border;
         // u[5..7] padding
@@ -69,32 +68,22 @@ struct Params {
 @group(0) @binding(1) var src: texture_2d<f32>;
 @group(0) @binding(2) var samp: sampler;
 
+const TURN = 6.28318530718;
+
 @fragment
 fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     let color = textureSample(src, samp, in.uv);
+    let triad = in.uv.x * params.resolution.x / params.size;
 
-    if (params.intensity <= 0.0) {
-        return color;
-    }
+    // Strip centers sit at 1/6, 3/6 and 5/6 of a triad. The three waves always sum to 3, so brightness is kept.
+    let glow = 1.0 + cos(TURN * (triad - vec3<f32>(1.0, 3.0, 5.0) / 6.0));
 
-    let pixel = in.uv * params.resolution;
-    let coord = pixel / params.size;
-    let subcoord = coord * vec2<f32>(3.0, 1.0);
-    let cellOffset = vec2<f32>(0.0, fract(floor(coord.x) * 0.5));
-    let subFloor = floor(subcoord.x);
-    let ind = subFloor - 3.0 * floor(subFloor / 3.0);
+    // Strips under 2 pixels wide cannot show a gap without moire, so fade it to its average darkness.
+    let detail = clamp(params.size / 3.0 - 1.0, 0.0, 1.0);
+    let gap = 0.5 + 0.5 * detail * cos(TURN * triad * 3.0);
 
-    var maskColor = vec3<f32>(
-        select(0.0, 1.0, ind < 0.5),
-        select(0.0, 1.0, ind >= 0.5 && ind < 1.5),
-        select(0.0, 1.0, ind >= 1.5),
-    ) * 3.0;
+    let mask = glow * (1.0 - params.border * gap);
 
-    let cellUV = fract(subcoord + cellOffset) * 2.0 - vec2<f32>(1.0);
-    let borderXY = vec2<f32>(1.0) - cellUV * cellUV * params.border;
-    maskColor = maskColor * (borderXY.x * borderXY.y);
-
-    let modulated = color.rgb * (1.0 + (maskColor - vec3<f32>(1.0)) * params.intensity);
-    return vec4<f32>(modulated, color.a);
+    return vec4<f32>(mix(color.rgb, color.rgb * mask, params.intensity), color.a);
 }
 `;
