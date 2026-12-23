@@ -58,7 +58,8 @@ gets a kit that matches the engine it pins.
 
 ## Contributing
 
-BLIT386 is built by Václav Vančura ([@vancura](https://github.com/vancura)), and help is welcome. Start with
+BLIT386 is built by Václav Vančura ([@vancura](https://github.com/vancura)) with a lot of help from AI coding tools,
+mostly Claude - see [How I use AI](packages/blit386/README.md#how-i-use-ai). Help is welcome. Start with
 [CONTRIBUTING.md](CONTRIBUTING.md) for the setup, the checks, and the commit conventions, and read
 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before taking part. Security reports have their own channel -
 [SECURITY.md](SECURITY.md).
@@ -67,4 +68,5 @@ Working inside a single package? Each one has its own `README.md` covering what 
 
 ## License
 
-ISC - see [LICENSE](LICENSE).
+ISC - see [LICENSE](LICENSE). Some demo assets are not covered by it ([demo credits](packages/demos/README.md#credits)).
+Third-party code in the engine is listed in [THIRD-PARTY-NOTICES.md](packages/blit386/THIRD-PARTY-NOTICES.md).

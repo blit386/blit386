@@ -17,7 +17,7 @@ and adds zero cost while no effect is registered. Effects are organized into two
   pixel: which palette slot each logical pixel uses). Hosts effects that stay palette-native: glitch shifts, mosaic
   blocks, index manipulation. Sampling uses integer `textureLoad` (no RGB averaging drift).
 - Display tier - runs at the canvas output resolution (e.g. `1280×960`) on the upscaled image. Hosts effects that
-  simulate the physical display: CRT scanlines, barrel curvature, RGB shadow mask, vignette, chromatic aberration,
+  simulate the physical display: CRT scanlines, barrel curvature, RGB phosphor mask, vignette, chromatic aberration,
   bloom, and so on. Operating at output resolution lets curved sampling (barrel) express smoothly without quantizing
   onto the source pixel grid.
 
@@ -206,16 +206,16 @@ Gaussian-weighted scanline pattern matched to source pixel rows.
     density: { type: 'number', default: '240', description: 'Cycles per view (set to your logical vertical resolution)' },
   }} />
 
-### `RGBMask` - CRT shadow mask
+### `RGBMask` - CRT phosphor mask
 
 <Since symbol="RGBMask" />
 
-R/G/B vertical-stripe pattern with darkened cell borders, simulating an aperture-grille CRT.
+Continuous red, green, and blue vertical strips with soft dark gaps between them, simulating an aperture-grille CRT.
 
 <TypeTable type={{
     intensity: { type: 'number', default: '0.18', description: 'Mask brightness mix [0, 1]. 0 hides' },
-    size: { type: 'number', default: '6', description: 'Mask cell pitch in source pixels' },
-    border: { type: 'number', default: '0.5', description: 'Border darkening within each cell' },
+    size: { type: 'number', default: '6', description: 'Width of one red-green-blue group in output pixels. Gaps fade out below 6 and are gone at 3' },
+    border: { type: 'number', default: '0.5', description: 'Darkness of the gaps between strips [0, 1]' },
   }} />
 
 ### `Vignette` - edge darkening
@@ -430,32 +430,24 @@ CRT-post-processed game.
 
 <Accordions>
 
-<Accordion title="Upstream provenance and license audit (open)">
+<Accordion title="Upstream provenance and licenses">
 
-The core CRT helper functions (`fetchPixel`, `dist`, `gaus`, `horz3`, `scan`, `tri`, `warp`) used in the original
-`PipBoyEffect` were direct ports of Timothy Lottes's
-[`crt-lottes.glsl`](https://github.com/libretro/glsl-shaders/blob/master/crt/shaders/crt-lottes.glsl) from the libretro
-shader collection. The original header reads:
+The original `PipBoyEffect` was a WGSL port of
+[`pipboy.js`](https://github.com/jimmac/blog.jimmac.eu/blob/main/static/assets/js/pipboy.js), a CRT shader Jakub Steiner
+wrote for his blog. It is released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), so it can be
+reused freely. `BarrelDistortion`, `Bloom`, `Interference`, `Noise`, `PixelGlitch`, and `RollLine` come from it, and so
+does the look of the `crtPipBoy` preset.
 
-> PUBLIC DOMAIN CRT STYLED SCAN-LINE SHADER by Timothy Lottes
+Two older shaders show up inside it:
 
-so no license restrictions apply downstream. The decomposed `BarrelDistortion`, `Scanlines`, `RGBMask` effects in this
-codebase derive from the same shader.
+- The hash function and the three-cosine roll line match the
+  [Realistic CRT shader](https://godotshaders.com/shader/realistic-crt-shader/) by c64cosmin, also CC0.
+- The scanline math behind `Scanlines` comes from Timothy Lottes's public-domain
+  [`crt-lottes.glsl`](https://github.com/libretro/glsl-shaders/blob/master/crt/shaders/crt-lottes.glsl).
 
-The glitch / flicker / roll-line / chromatic-aberration extensions and the uniform set the pre-decomposition
-`PipBoyEffect` replicated come from a community PipBoy fork written for p5.js's `createFilterShader`. The fork's source
-URL and author are unknown to me at the time of writing, and no license has been confirmed - the only header it carried
-was a Fallout-themed "RobCo Industries (Unlicensed Wasteland Fork)" comment, which is character flavour rather than a
-license grant. Treat the upstream provenance as unverified; do not assume permissive rights for the borrowed extensions
-until the upstream source and license have been identified.
-
-The individual building blocks (hash-based pseudo-random, sin/cos roll line, band-noise glitch shifts, chromatic
-aberration via offset sampling) are common shader patterns and not original to any one author, but the specific
-composition mirrors the PipBoy fork. The BLIT386 port is original WGSL.
-
-If you intend to reuse `Interference`, `RollLine`, or `PixelGlitch` in a context with stricter licensing requirements,
-confirm provenance first. The license audit is still open. If you can identify the upstream PipBoy fork, please open a
-PR to add a verifiable author / URL / license header.
+`RGBMask` was rewritten from scratch in 1.10.2. Before that it closely matched the mask code in
+[GM_CRT](https://github.com/XorDev/GM_CRT) by Xor, and I have not found a license for that shader. Do not assume the ISC
+license covers `RGBMask` in versions 1.0.3 to 1.10.1.
 
 </Accordion>
 

@@ -24,12 +24,10 @@ read, and keep anything genuinely private out of it.
 
 ## 1. The problem (grounded in what is on disk today)
 
-- There is no path from "blit386 installed" to "a project." The proof is `filipek-basics.js` sitting loose at the
-  workspace root: a single file, no `package.json`, no `index.html`, no agent config. It has `var`, commented-out
-  experiments, a dead statement (`this.pos.y - 10;` computes nothing), and a stray `console.log('HEY')`. A real kid,
-  with no scaffold at all. This is the pain to remove. Filipek's environment (confirmed): no Node.js installed, editor
-  is Zed, no AI agent. So v0.1 must (a) teach installing Node.js in the README, (b) nail the no-agent path, and (c)
-  document running the game from Zed's built-in terminal.
+- There is no path from "blit386 installed" to "a project." A beginner starts with a single loose file: no
+  `package.json`, no `index.html`, no agent config, no scaffold at all. This is the pain to remove. Assume no Node.js
+  installed, Zed as the editor, and no AI agent. So v0.1 must (a) teach installing Node.js in the README, (b) nail the
+  no-agent path, and (c) document running the game from Zed's built-in terminal.
 - Multi-agent config is already duplicated by hand. Both `blit386` and `blit386-demos` carry near-identical `.claude/`
   (3 rules + 12 `bt-*` skills), `.cursor/` (`.mdc` rules + `hooks.json` + shell hooks), `.zed/`, and an empty
   `.agents/`. `.cursor/rules/claude-canonical.mdc` documents the current strategy: CLAUDE.md is canonical, the rest are
@@ -51,9 +49,9 @@ read, and keep anything genuinely private out of it.
 | D4 | Default UX | Short wizard | No silent default. 2-3 questions (JS or TS, which assistants - multi-select - or none). Kid-friendly copy for the unsure. Pros pass flags to skip. |
 | D5 | Starter game | Catcher | A real tiny game (~80 lines): move a paddle, catch falling items for points, miss and lose a life. Teaches input, score, lose condition, palette. Must not depend on post-process effects (works on software fallback per F3). |
 | D6 | Kit packaging + name | `@blit386/kit` | Its own package, versioned in lockstep with the engine since BT-410 (see 4.1). Name resolved: create a free `blit386` npm org (sole owner) for the `@blit386/*` scope; no collision with the unscoped `blit386` engine (F5). Not Ambilab. |
-| D7 | MVP build approach | Thinnest no-agent path, on the adapter pipeline | Filipek uses no agent, so v0.1 must nail the no-agent scaffold (JS + Catcher + `blit run` / `blit upgrade` + local docs). The generator's only v0.1 target is its cheapest one: emit `AGENTS.md` (useful as a plain doc) + `docs/`. Real Claude/Cursor adapters are phase 2. Built on the pipeline so adapters slot in without re-architecture. |
+| D7 | MVP build approach | Thinnest no-agent path, on the adapter pipeline | A beginner uses no agent, so v0.1 must nail the no-agent scaffold (JS + Catcher + `blit run` / `blit upgrade` + local docs). The generator's only v0.1 target is its cheapest one: emit `AGENTS.md` (useful as a plain doc) + `docs/`. Real Claude/Cursor adapters are phase 2. Built on the pipeline so adapters slot in without re-architecture. |
 | D8 | Language support | JS in v0.1, TS in phase 2 | Template = shared base + thin language layer, so TS is an added layer later, not a fork. JS path still gets editor type-checking via JSDoc `@typedef` against the published `.d.ts`. |
-| D9 | Repo layout | Hybrid: new repo for scaffolder + kit | `create-blit386` and `@blit386/kit` live in one new repo. Leave `blit386` and `blit386-demos` as their own repos, histories, and CI. Least disruption to what already publishes. |
+| D9 | Repo layout | Hybrid: new repo for scaffolder + kit (superseded: everything is in the `blit386/blit386` monorepo) | `create-blit386` and `@blit386/kit` live in one new repo. Leave `blit386` and `blit386-demos` as their own repos, histories, and CI. Least disruption to what already publishes. |
 | D10 | End-user package manager | Auto-detect; npm default | Scaffolder detects the manager that invoked it (`npm_config_user_agent`, like create-vite) and uses it for install + lockfile + documented run commands. Generated `package.json` gets a Corepack `packageManager` (`name@version`) from that same agent string, using the full exact semver (prerelease and build suffixes included). Scaffolding stops when the string has no exact version, so Corepack does not auto-add a different pin on first install. Bun scaffolds omit the field: Corepack accepts only npm, pnpm, and yarn. Docs default to npm (ships with Node; zero extra install for kids). pnpm-only remains Václav's own-repo rule, not forced on end users. |
 | D11 | Pre-Node onboarding (chicken-and-egg) | Install instructions live OUTSIDE the project | A scaffolded README cannot teach installing Node, because running the scaffolder already requires Node. The Node install steps live on pages a brand-new user sees first: the `create-blit386` GitHub README (done 2026-06-12, including a copy-pasteable "send this to a friend" message) and later a docs site. Once StackBlitz is verified (section 7), the browser path becomes the lead option for users without Node: all onboarding docs must be written with two paths in mind - "in your browser (nothing to install)" first, "on your computer" second. |
 | D12 | `blit` CLI invocation | Document `npx blit ...` everywhere; lead with `npm run dev` | `blit` is a bin inside `@blit386/kit`, a project dependency. Local bins are only on PATH inside package scripts, so plain `blit run` typed in a terminal fails with "command not found." All shipped docs (template README, AGENTS.md, kit docs, CLAUDE.md template) say `npx blit ...` and explain why in one beginner-friendly line. The scaffolded README leads with `npm run dev`; `blit` is presented as the helper, not the primary interface. Docs updated 2026-06-12; verify `npx blit` under npm/pnpm/yarn/bun (section 7). |
@@ -572,7 +570,7 @@ Resolved:
 - Q-MVP (resolved -> D7): thinnest, on the adapter pipeline.
 - Q-KIT-NAME (resolved -> D6): `@blit386/kit` via a free `blit386` npm org.
 - Q-REPO (resolved -> D9): hybrid - new repo for scaffolder + kit; engine and demos stay separate.
-- Q-FILIPEK-AGENT (resolved): Filipek uses no AI agent (and no Node.js yet; editor is Zed). v0.1 ships the no-agent
+- Q-BEGINNER-AGENT (resolved): a beginner uses no AI agent (and no Node.js yet; editor is Zed). v0.1 ships the no-agent
   path; no agent dirs emitted; README teaches Node.js install and running from Zed's terminal.
 - Q-GROUND-TRUTH-FORMAT (resolved): canonical kit IR = `AGENTS.md` prose + `rules/*.md` + `skills/*/SKILL.md` +
   `hooks.manifest.json` + `agents.config.json` (see 4.3). (`agents.config.json` was dropped in BT-478, 2026-08-21: no
@@ -595,8 +593,8 @@ Still open: none.
 
 Phase 0 - Design (now): this doc. Largely done; remaining: Q-GROUND-TRUTH-FORMAT, then a concrete v0.1 spec.
 
-Phase 1 - v0.1 "Filipek can start" (no agent, JS): BUILT 2026-06-07 at `/Users/vancura/Repos/_BLIT386_/create-blit386`
-(own git repo; not published; not committed by Claude).
+Phase 1 - v0.1 "a beginner can start" (no agent, JS): BUILT 2026-06-07 in a standalone `create-blit386` repo, which no
+longer exists: the code now lives in `packages/create-blit386/` and `packages/kit/` of this monorepo.
 
 - Hybrid repo (D9); pnpm monorepo with `@blit386/kit` + `create-blit386` (strict TS, built with tsup). The `blit386` npm
   org is created.
@@ -611,9 +609,9 @@ Phase 1 - v0.1 "Filipek can start" (no agent, JS): BUILT 2026-06-07 at `/Users/v
   score/lives logic working); `blit doctor` / `upgrade` nag / `agents` stub all behave. The pre-publish test linked the
   kit via a `file:` path; the template itself ships `@blit386/kit@^0.1.0`.
 - PUBLISHED 2026-06-09: `@blit386/kit@0.1.0` then `create-blit386@0.1.0` are both live on npm (verified 2026-06-13 via
-  the registry). Hand Filipek the one-line command once the next release ships (number TBD - see the status header; the
-  Phase 1.x batch may go out as `0.1.1`, `0.2.0`, or `1.0.0`).
-- Done when: `npm create blit386 my-game` -> installs -> runs -> Filipek plays Catcher and edits it.
+  the registry). Hand a beginner the one-line command once the next release ships (number TBD - see the status header;
+  the Phase 1.x batch may go out as `0.1.1`, `0.2.0`, or `1.0.0`).
+- Done when: `npm create blit386 my-game` -> installs -> runs -> a beginner plays Catcher and edits it.
 - Built beyond the original v0.1 sketch (recorded 2026-06-12): `--no-install` / `--no-git` flags, an optional CI
   question, and light Claude (`CLAUDE.md`) / Cursor (`.cursor/rules`) templates in the wizard. These are static
   templates, not the phase-2 generator.

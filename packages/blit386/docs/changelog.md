@@ -21,6 +21,19 @@ notes, including dependency bumps and CI changes omitted here for brevity.
 
 ## Unreleased
 
+### Changed
+
+- `blit386`: `RGBMask`, and with it the `crtPipBoy` preset, has a new shader written from scratch. The options are the
+  same. The stripes look a little softer, and the dark horizontal cell borders and staggered columns are gone.
+
+### Fixed
+
+- `blit386`: the package now ships `THIRD-PARTY-NOTICES.md` with the MIT licenses of `magic-string`, `acorn`, and
+  `@jridgewell/sourcemap-codec`, which are bundled into `blit386/vite`. It also credits the shaders the CRT effects come
+  from.
+- `blit386`: the old `RGBMask` shader closely matched one that states no license, so the ISC license may not cover that
+  effect in versions 1.0.3 to 1.10.1. The new shader replaces it.
+
 ### Security
 
 - `@blit386/kit`: `blit bundle` now parses HTML with `parse5` 8.1.1, which fixes a denial of service in 7.3.0

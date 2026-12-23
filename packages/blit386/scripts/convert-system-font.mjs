@@ -177,7 +177,7 @@ function generateTypeScript(bitmaps) {
     lines.push(' * PNG in a pixel editor and re-run the conversion script. To export the');
     lines.push(' * current data back to PNG, use `pnpm system-font:export`.');
     lines.push(' *');
-    lines.push(' * This font data is in the public domain.');
+    lines.push(' * Václav Vančura drew this font from scratch, pixel by pixel. The font data is in the public domain.');
     lines.push(' */');
     lines.push('');
     lines.push('// prettier-ignore');

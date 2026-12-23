@@ -9,7 +9,7 @@ import { FullscreenEffect } from '../FullscreenEffect';
  * which CSS upscale then magnifies into visible step artifacts. At output
  * resolution the curve has enough resolution to express smoothly.
  *
- * The math comes from Timothy Lottes's public-domain `crt-lottes.glsl`:
+ * The math comes from `pipboy.js` by Jakub Steiner (CC0 1.0):
  * `warp(uv) = uv + delta * d2 * curvature` where `delta = uv - 0.5` and
  * `d2 = dot(delta, delta)`.
  *

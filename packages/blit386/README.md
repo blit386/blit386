@@ -274,12 +274,22 @@ primitives, fonts, and a palette.
 
 ## Made by
 
-BLIT386 is built by Václav Vančura ([@vancura](https://github.com/vancura)) - one person, so far. I am not a player, I
-am an engine maker.
+BLIT386 is built by Václav Vančura ([@vancura](https://github.com/vancura)) - one person, with a lot of help from AI. I
+am not a player, I am an engine maker.
+
+### How I use AI
+
+I build BLIT386 with a lot of help from AI coding tools, mostly Claude. They help write code, tests, and documentation,
+and most commits in this repository credit one. I write some of the smaller changes myself, I drew the system font and
+most of the demo art, and I am responsible for what ships.
+
+Anthropic accepted me into its Claude for Open Source program, which offers six months of free Claude Ultra. I applied
+with my work on Podman Desktop, not with BLIT386, and Anthropic does not control or endorse this project.
 
 Want to help? The contributor workflow, scripts, and release process live in
 [Developer Experience](docs/developer-experience-guide.md) and [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 ## License
 
-ISC.
+ISC. [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) credits the shaders the CRT effects come from and has the licenses
+of the libraries bundled into `blit386/vite`.
