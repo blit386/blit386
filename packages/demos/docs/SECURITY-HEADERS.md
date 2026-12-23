@@ -67,16 +67,15 @@ in the same change, and update the table above.
 
 ### Example games (`/examples/*`)
 
-The blit386.dev homepage band shows example games made by chat apps from the paste-a-prompt (design doc
-`docs/homepage-research/homepage-design.md`, 4.2 and 5). Each is a single HTML file in `public/examples/`, served byte
-for byte so "first try, unedited" stays true, and it imports the engine from `https://cdn.jsdelivr.net`, which the `/*`
-policy does not allow. The `/examples/*` rule therefore detaches that policy with `! Content-Security-Policy` and sets
-its own: the `/*` value with `https://cdn.jsdelivr.net` added to `script-src`. Detaching is the only way to loosen it -
-Cloudflare joins two matching values into two policies, and the browser enforces both. The two CSP lines are kept in
-step by hand; a change to the `/*` policy is copied into the `/examples/*` one. blit386.dev shows each game in an iframe
-with `sandbox="allow-scripts allow-same-origin"`, the same as its demo embeds: the game keeps the demos.blit386.dev
-origin, which is cross-origin to blit386.dev, so it cannot reach the host page. With an opaque origin the games never
-rendered.
+The blit386.dev homepage band shows example games made by chat apps from the paste-a-prompt. Each is a single HTML file
+in `public/examples/`, served byte for byte so "first try, unedited" stays true, and it imports the engine from
+`https://cdn.jsdelivr.net`, which the `/*` policy does not allow. The `/examples/*` rule therefore detaches that policy
+with `! Content-Security-Policy` and sets its own: the `/*` value with `https://cdn.jsdelivr.net` added to `script-src`.
+Detaching is the only way to loosen it - Cloudflare joins two matching values into two policies, and the browser
+enforces both. The two CSP lines are kept in step by hand; a change to the `/*` policy is copied into the `/examples/*`
+one. blit386.dev shows each game in an iframe with `sandbox="allow-scripts allow-same-origin"`, the same as its demo
+embeds: the game keeps the demos.blit386.dev origin, which is cross-origin to blit386.dev, so it cannot reach the host
+page. With an opaque origin the games never rendered.
 
 The origin `https://demos.blit386.dev` is one named constant on the website side (`DEMOS_ORIGIN` in
 `packages/website/src/csp.ts`, which also feeds blit386.dev's `frame-src`); this doc cannot import it, so a host change
