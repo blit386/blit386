@@ -57,22 +57,20 @@ until it is fixed:
   each `cd X` moves the directory, and every `git <global options> commit` is checked in the directory it runs in, so
   `git -C A commit && git -C B commit` checks both. `VAR=x` assignments and the wrappers `rtk`, `env`, `command`,
   `exec`, `nohup`, `time`, `xargs`, `sudo` in front are skipped. A `#` that starts an unquoted word comments out the
-  rest of the line (bash runs nothing in a comment, so neither does the gate). A directory taken from a `$(...)`
-  (`cd "$(...)"`, `git -C "$(...)"`) leaves the directory unchanged for a commit, but a `gh pr create` after such a `cd`
-  is refused (`cd` in a separate call), and a `$(` that never closes (a missing `)`) still leaves its outer command
-  judged; for `gh pr create` the cut-off arguments cannot be trusted, so it is refused (use `--body-file`). A heredoc
-  body (`<<DELIM`, `<<-DELIM`) is skipped to its delimiter line: a quoted delimiter makes it inert, an unquoted one
-  still runs its `$(` (one that never closes refuses the whole command), and quotes inside it are literal, while `\$(`
-  is escaped text; a heredoc whose delimiter line never appears is not skipped, an unquoted body joins escaped-newline
-  lines before comparing its delimiter, a `$(...)` or `(...)` keeps its own heredocs apart from the outer command's, and
-  `<<<` is a here-string, not a heredoc. A process substitution (`<(...)`, `>(...)`) is a word of the command, like
-  `$(...)`, not a redirection (inside arithmetic, `<(` is a comparison and a paren). The operand of an unquoted
-  redirection (`>`, `>>`, `2>&1`, `&>`, `<`, `<<<`) is dropped from the command's arguments, since it is a file or stdin
-  text. Only a plain, unquoted digit run before the operator is a file descriptor (`2>`); a quoted `"2">` is an
-  argument. Inside arithmetic (`$((...))`, `((...))`), `<<` is a shift, not a heredoc. Not seen: a wrapper given its own
-  options (`sudo -u x git commit`), a commit inside a shell string (`bash -c "git commit"`), or one built from `$VAR`.
-  With `--git-dir` or `--work-tree` the commit is checked in the current directory. The gate stops an agent that forgot
-  to review; it is not a sandbox.
+  rest of the line (bash runs nothing in a comment, so neither does the gate). A `$(` that never closes (a missing `)`)
+  still leaves its outer command judged; for `gh pr create` the cut-off arguments cannot be trusted, so it is refused
+  (use `--body-file`). A heredoc body (`<<DELIM`, `<<-DELIM`) is skipped to its delimiter line: a quoted delimiter makes
+  it inert, an unquoted one still runs its `$(` (one that never closes refuses the whole command), and quotes inside it
+  are literal, while `\$(` is escaped text; a heredoc whose delimiter line never appears is not skipped, an unquoted
+  body joins escaped-newline lines before comparing its delimiter, a `$(...)` or `(...)` keeps its own heredocs apart
+  from the outer command's, and `<<<` is a here-string, not a heredoc. A process substitution (`<(...)`, `>(...)`) is a
+  word of the command, like `$(...)`, not a redirection (inside arithmetic, `<(` is a comparison and a paren). The
+  operand of an unquoted redirection (`>`, `>>`, `2>&1`, `&>`, `<`, `<<<`) is dropped from the command's arguments,
+  since it is a file or stdin text. Only a plain, unquoted digit run before the operator is a file descriptor (`2>`); a
+  quoted `"2">` is an argument. Inside arithmetic (`$((...))`, `((...))`), `<<` is a shift, not a heredoc. Not seen: a
+  wrapper given its own options (`sudo -u x git commit`), a commit inside a shell string (`bash -c "git commit"`), or
+  one built from `$VAR`. With `--git-dir` or `--work-tree` the commit is checked in the current directory. The gate
+  stops an agent that forgot to review; it is not a sandbox.
 - **What passes.** Every tracked path that differs from `HEAD`, in the index or in the working tree, must match both
   snapshots byte for byte. That covers `commit -a` and pathspec commits without parsing them. Staging after a review is
   fine; one review can cover several commits that split the change.
@@ -83,5 +81,10 @@ until it is fixed:
   `pnpm run sync:maintainer-agents` owns (`OWNED_DIRS`, `OWNED_EXACT_FILES`), `.cursor/commands/`, and
   `packages/blit386/docs/_api-history.json`. The `sync:docs` mirror is gitignored, so it never reaches a commit at all.
   There is no env-var bypass.
+- **Unresolved directories block.** The gate does not expand globs or variables and does not run the command, so a
+  `git commit` or `gh pr create` in a directory it cannot find (`cd bt-842-*`, `cd "$DIR"`, one the same command
+  creates) or one that comes from a `$(...)` is refused, reviewed or not. After a `cd "$(...)"` every later one in the
+  same command or subshell is refused too, even after a `cd` to a written-out path. Write the path out, or `cd` in a
+  separate call.
 - **Fail mode.** A missing or stale marker blocks (exit 2). An internal error (git missing, unparsable payload, no
   `HEAD`) allows the commit with a `review-gate: internal error` note on stderr, so a gate bug cannot stop all work.

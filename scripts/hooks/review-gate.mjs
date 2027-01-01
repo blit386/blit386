@@ -16,7 +16,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -529,19 +529,24 @@ function resolveDir(dir, target) {
     return !target || target.includes(SUBSTITUTION_WORD) ? dir : resolve(dir, expandHome(target));
 }
 
-/** `{ name, dir }`: the subcommand of `git <global options> ...` and the directory it acts on, or `null` for none. */
+/**
+ * `{ name, dir, dirUnknown }`: the subcommand of `git <global options> ...`, the directory it acts on and whether a
+ * `-C "$(...)"` hides that directory, or `null` for none.
+ */
 function gitSubcommand(args, startDir) {
     let dir = startDir;
+    let dirUnknown = false;
 
     for (let i = 0; i < args.length; i++) {
         if (!args[i].startsWith('-')) {
-            return { name: args[i], dir };
+            return { name: args[i], dir, dirUnknown };
         }
 
         if (OPERAND_OPTIONS.has(args[i])) {
             // shortcut: --git-dir and --work-tree are skipped, not followed; the commit is checked in `dir`.
             if (args[i] === DIR_OPTION) {
                 dir = resolveDir(dir, args[i + 1]);
+                dirUnknown ||= Boolean(args[i + 1]?.includes(SUBSTITUTION_WORD));
             }
 
             i++;
@@ -578,7 +583,9 @@ function gatedCommands(command, cwd) {
             const sub = gitSubcommand(args, dir);
 
             if (sub?.name === 'commit') {
-                found.set(`${COMMIT}\0${sub.dir}`, { kind: COMMIT, dir: sub.dir });
+                const unknown = dirUnknown || sub.dirUnknown;
+
+                found.set(`${COMMIT}\0${sub.dir}\0${unknown}`, { kind: COMMIT, dir: sub.dir, dirUnknown: unknown });
             } else if (BRANCH_SWITCHERS.has(sub?.name)) {
                 switched = true;
             }
@@ -744,8 +751,17 @@ async function staleReport(
     }
 
     if (dirUnknown) {
-        // shortcut: where a `cd "$(...)"` lands is unknown here; a PR from there is refused (a commit just stays put).
-        return ['  gh pr create after a cd into a directory from a command substitution: cd in a separate call first.'];
+        // shortcut: where a `cd "$(...)"` or `git -C "$(...)"` lands is unknown here; refused, not guessed at.
+        return [
+            `  ${kind} in a directory from a command substitution: write the path out, or cd in a separate call first.`,
+        ];
+    }
+
+    if (!statSync(dir, { throwIfNoEntry: false })?.isDirectory()) {
+        // A glob, a variable, a file or a directory the command itself creates: git would throw here, and that fails open.
+        return [
+            `  ${kind} in a directory that cannot be found (${dir}): write the path out, or cd in a separate call first.`,
+        ];
     }
 
     if (switched) {
