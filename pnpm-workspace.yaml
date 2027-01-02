@@ -26,13 +26,18 @@ overrides:
   # backport), so this crosses the major each consumer declares. GHSA-3924-r96c-gp9w (low):
   # a `__proto__` options key poisons the shared matcher cache in 11.0.6-11.0.9; 11.0.10 is
   # the patch, so the override also lifts the 11.0.9 copy eslint and glob resolve.
-  minimatch@<11.0.10: 11.0.13
+  # GHSA-69rp-mmxg-f33g and GHSA-x3pc-7mcg-p4r2 (moderate): cache memory exhaustion, patched in
+  # 11.0.23, which also lifts @isaacs/nonrecursive-glob-match past its patched 1.1.11.
+  # GHSA-p9q2-3w37-w9wr (moderate): patched in 11.0.25; 11.0.27 is the copy glob resolves.
+  minimatch@<11.0.25: 11.0.27
   # GHSA-3g3m-2fjr-6pw4 (moderate): AbortSignal cancellation bypass allows post-timeout
   # filesystem traversal. Dev-only, reached through nyc, rimraf, and test-exclude
   # (coverage tooling in packages/blit386), so it never enters a runtime bundle - but
   # `security:audit` covers dev + prod, so it fails CI. 14.0.2 is the patch and the only
-  # line that has it, so this crosses the major nyc declares.
-  glob@>=9.0.0 <14.0.2: 14.0.9
+  # line that has it, so this crosses the major nyc declares. GHSA-ph72-6qx5-m2gq (moderate):
+  # an unescaped directory name in an ignore pattern leaks children, patched in 15.0.5.
+  # GHSA-w4g8-mp59-hhc3 (low): patched in 15.0.14.
+  glob@>=9.0.0 <15.0.14: 15.0.14
   # GHSA-qv5m-9pm6-hqp3 and GHSA-jpvv-r467-5p4w (moderate): path-separator parsing bypass and an
   # unhandled ECONNRESET during WebSocket upgrade in @hono/node-server. Reached only through waku
   # (packages/website, fumadocs), which the docs site build uses, but `security:audit` covers
@@ -44,7 +49,9 @@ overrides:
   cross-spawn@>=7.0.0 <7.1.0: ^7.1.2
   # GHSA-37g9-w4hg-h9qr (high): ws. miniflare (wrangler, packages/website deploy tooling) pins
   # ws to exactly 8.21.0, so a lockfile refresh cannot lift that copy. 8.23.0 is the patch.
-  ws@>=8.0.0 <8.23.0: ^8.23.1
+  # GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525 (high):
+  # denial of service through crafted or compressed frames; 8.23.4 patches all four.
+  ws@>=8.0.0 <8.23.4: ^8.23.4
   # GHSA-rfgr-cjwv-66j6 (moderate): node-semver ReDoS in range parsing. Dev-only, reached through
   # api-extractor (@rushstack/node-core-library) via vite-plugin-dts, so it never enters a runtime
   # bundle - but `security:audit` covers dev + prod, so it fails CI. 7.8.6 is the patch.
