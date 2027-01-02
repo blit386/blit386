@@ -405,6 +405,28 @@ export const lifecycle = {
     },
 
     /**
+     * Whether the engine boosts palette slots with an intensity above `1` (see {@link Palette#setIntensity}) right now.
+     *
+     * Needs three things: {@link HardwareSettings#isHDREnabled}, a browser that accepted the HDR canvas on WebGPU, and
+     * a screen the browser reports as HDR. It is not fixed for the session: it changes when the window moves to another
+     * screen, or when the user turns HDR on or off. While it is `false`, every slot shows its plain color.
+     *
+     * `true` does not promise a visible difference: how much brighter than white the screen can go depends on its
+     * brightness setting, and the browser does not report it.
+     *
+     * The getter describes the canvas and the screen, not a single frame or the game loop. A frame captured with
+     * {@link BT.captureFrame} is drawn without the boost while the getter stays `true`, and after the engine stopped, or
+     * after a {@link BT.init} that failed once the canvas was set up, it can stay `true` until the next {@link BT.init}.
+     *
+     * @since 1.11.0
+     * @returns `true` on an HDR canvas while the browser reports an HDR screen; `false` before init and on the software
+     *   renderer.
+     */
+    get isHDRActive(): boolean {
+        return BTAPI.instance.isHDRActive();
+    },
+
+    /**
      * Captures the next rendered frame as a PNG blob.
      *
      * The returned promise resolves after the next render pass has completed. By default

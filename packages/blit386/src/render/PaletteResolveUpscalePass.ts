@@ -227,7 +227,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
 
     let top = mix(c00, c10, fx);
     let bot = mix(c01, c11, fx);
-    // Already premultiplied, which the 'premultiplied' canvas expects.
+    // Already premultiplied, which a 'premultiplied' canvas expects. An 'opaque' one (isHDREnabled) ignores alpha.
     return mix(top, bot, fy);
 }
 `;

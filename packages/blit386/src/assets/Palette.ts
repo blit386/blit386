@@ -8,12 +8,16 @@
  */
 
 import { Color32 } from '../utils/Color32';
+import { INV_255, linearToSrgb, srgbToLinear } from '../utils/colorMath';
 import {
     hudRangeError,
     hudStartSlotError,
+    PALETTE_INTENSITY_SLOT_ZERO_MESSAGE,
+    PALETTE_JSON_INTENSITIES_MESSAGE,
     paletteBlockRangeError,
     paletteIndexNegativeError,
     paletteIndexOutOfRangeError,
+    paletteIntensityError,
 } from '../utils/errorMessages';
 import { HUD_SLOTS } from './palettes/hudData';
 import { C64_HEX, CGA_HEX, GAMEBOY_HEX, NES_HEX, PICO8_HEX, VGA_HEX } from './palettes/presetData';
@@ -32,6 +36,17 @@ export const TRANSPARENT_PALETTE_INDEX = 0;
  */
 export const MAX_PALETTE_SIZE = 256;
 
+/**
+ * Lowest palette slot intensity, and the default: the slot shows its authored color.
+ *
+ * `errorMessages/palette.ts#paletteIntensityError` re-types this value and {@link MAX_INTENSITY} in its message text
+ * instead of importing them, to avoid a circular import - keep them in sync by hand.
+ */
+const MIN_INTENSITY = 1;
+
+/** Highest palette slot intensity. */
+const MAX_INTENSITY = 100;
+
 /** Number of normalized floats stored per palette color in GPU upload buffers. */
 const GPU_FLOATS_PER_COLOR = 4;
 
@@ -47,12 +62,15 @@ const RGB_BYTES_PER_COLOR = 3;
  * JSON-serializable palette payload.
  *
  * `colors` stores `#RRGGBBAA` values and `names` maps friendly aliases to
- * palette indices.
+ * palette indices. `intensities` holds one intensity per slot, and is left out
+ * when every slot is at the default of 1.
  *
  * @since 1.9.0
+ * @changed 1.11.0 Added the optional `intensities` list.
  */
 export type PaletteJSON = {
     colors: string[];
+    intensities?: number[];
     names?: Record<string, number>;
     size: number;
 };
@@ -122,6 +140,17 @@ function readByte(data: Uint8Array, index: number): number {
 }
 
 /**
+ * Brightens one color channel in linear light.
+ *
+ * @param channel - Authored sRGB channel byte in range 0-255.
+ * @param intensity - How many times more light to give off.
+ * @returns Encoded sRGB channel value, above 1 when brighter than SDR white.
+ */
+function boostChannel(channel: number, intensity: number): number {
+    return linearToSrgb(srgbToLinear(channel * INV_255) * intensity);
+}
+
+/**
  * Creates a palette preset from hex color data.
  *
  * Index `0` remains the reserved transparent entry. Preset data therefore
@@ -161,6 +190,8 @@ function createPreset(hexColors: readonly string[], size: number): Palette {
  * @since 1.0.3
  * @changed 1.7.0 Added the `fillBlock` method, writing a transformed block of colors into contiguous
  *   slots via `set()` and returning the next free slot, so consecutive blocks chain.
+ * @changed 1.11.0 Added `setIntensity` and `getIntensity`, a per-slot HDR brightness that `clone`, `copyFrom`,
+ *   `toJSON` and `fromJSON` carry along with the colors.
  */
 export class Palette {
     /** Number of usable palette entries. */
@@ -169,14 +200,17 @@ export class Palette {
     /** Indexed color entries. Index `0` is always transparent. */
     private readonly colors: Color32[];
 
+    /** HDR intensity of each slot, kept apart from the authored colors. */
+    private readonly intensities: Float64Array;
+
     /** Optional human-readable aliases for palette indices. */
     private readonly namedIndices = new Map<string, number>();
 
     /**
-     * True when colors have been mutated since the last GPU upload.
+     * True when colors or intensities have been mutated since the last GPU upload.
      *
-     * Set by {@link set}, {@link copyFrom}, and {@link markDirty}. Cleared by {@link clearDirty} after
-     * the renderer has uploaded the updated palette uniform buffer. Not set by the
+     * Set by {@link set}, {@link setIntensity}, {@link copyFrom}, and {@link markDirty}. Cleared by
+     * {@link clearDirty} after the renderer has uploaded the updated palette uniform buffer. Not set by the
      * constructor - initial upload is always triggered by `IRenderer.setPalette`.
      */
     private _isDirty: boolean = false;
@@ -191,16 +225,17 @@ export class Palette {
 
         this.size = size;
         this.colors = [Color32.transparent, ...Array.from({ length: size - 1 }, () => Color32.black.clone())];
+        this.intensities = new Float64Array(size).fill(MIN_INTENSITY);
     }
 
     /**
-     * True when colors have been mutated since the last GPU upload.
+     * True when colors or intensities have been mutated since the last GPU upload.
      *
      * The renderer checks this flag each frame and re-uploads the palette uniform
      * buffer when it is set, then calls {@link clearDirty} to reset it. Palette
      * animation works automatically - no per-frame {@link BT.paletteSet} required.
      *
-     * @returns `true` if any color has been written via {@link set} or {@link copyFrom}, or
+     * @returns `true` if any slot has been written via {@link set}, {@link setIntensity} or {@link copyFrom}, or
      *   {@link markDirty} was called, since the last call to {@link clearDirty}.
      */
     public get isDirty(): boolean {
@@ -213,10 +248,11 @@ export class Palette {
      * @param data - Serialized palette payload.
      * @returns Reconstructed palette.
      * @throws Error if the payload shape or size is invalid.
+     * @throws RangeError if an intensity is not a number from 1 to 100, or slot `0` has one above 1.
      */
     public static fromJSON(data: object): Palette {
         const json = data as Partial<PaletteJSON>;
-        const { colors, names, size } = json;
+        const { colors, intensities, names, size } = json;
 
         if (Array.isArray(colors) && typeof size === 'number') {
             if (colors.length === size) {
@@ -224,6 +260,16 @@ export class Palette {
 
                 for (let index = 1; index < colors.length; index++) {
                     palette.set(index, Color32.fromHex(readHexColor(colors, index, 'Palette JSON')));
+                }
+
+                if (intensities !== undefined) {
+                    if (!Array.isArray(intensities) || intensities.length !== size) {
+                        throw new Error(PALETTE_JSON_INTENSITIES_MESSAGE);
+                    }
+
+                    for (const [slot, intensity] of intensities.entries()) {
+                        palette.setIntensity(slot, intensity);
+                    }
                 }
 
                 for (const [name, slot] of names ? Object.entries(names) : []) {
@@ -497,6 +543,52 @@ export class Palette {
     }
 
     /**
+     * Sets how many times more light than its authored color a slot gives off on an HDR screen.
+     *
+     * It shows only in a game that sets {@link HardwareSettings#isHDREnabled}, and only while {@link BT.isHDRActive} is
+     * `true`. Otherwise, and in every captured frame, the slot shows its authored color.
+     *
+     * The stored color and its alpha don't change, and a later {@link set} keeps the intensity.
+     *
+     * @since 1.11.0
+     * @param index - Palette index to change.
+     * @param intensity - Linear-light multiplier from 1 (the authored color, and the default) to 100. Slot 0 is always
+     *   transparent, so it only accepts 1.
+     * @throws Error if the index is invalid.
+     * @throws RangeError if the intensity is not a number from 1 to 100, or if index `0` is set above 1.
+     */
+    public setIntensity(index: number, intensity: number): void {
+        this.assertIndexInRange(index);
+
+        if (!Number.isFinite(intensity) || intensity < MIN_INTENSITY || intensity > MAX_INTENSITY) {
+            throw new RangeError(paletteIntensityError(intensity));
+        }
+
+        if (index === TRANSPARENT_PALETTE_INDEX && intensity !== MIN_INTENSITY) {
+            throw new RangeError(PALETTE_INTENSITY_SLOT_ZERO_MESSAGE);
+        }
+
+        // eslint-disable-next-line security/detect-object-injection -- Index is validated above
+        this.intensities[index] = intensity;
+        this._isDirty = true;
+    }
+
+    /**
+     * Returns how many times more light than its authored color a slot gives off on an HDR screen.
+     *
+     * @since 1.11.0
+     * @param index - Palette index to read.
+     * @returns Linear-light multiplier from 1 to 100. The default is 1.
+     * @throws Error if the index is invalid.
+     */
+    public getIntensity(index: number): number {
+        this.assertIndexInRange(index);
+
+        // eslint-disable-next-line security/detect-object-injection -- Index is validated above
+        return this.intensities[index] ?? MIN_INTENSITY;
+    }
+
+    /**
      * Associates a human-readable name with a palette index.
      *
      * @param name - Name to register.
@@ -540,7 +632,7 @@ export class Palette {
     }
 
     /**
-     * Creates a deep copy of the palette, including named indices.
+     * Creates a deep copy of the palette, including intensities and named indices.
      *
      * The returned clone starts with a clean dirty flag regardless of the source
      * palette's state. When passed to `IRenderer.setPalette`, the renderer's
@@ -558,12 +650,12 @@ export class Palette {
     }
 
     /**
-     * Copies colors and named indices from another palette into this one.
+     * Copies colors, intensities and named indices from another palette into this one.
      *
      * Marks the palette dirty so the renderer will re-upload the uniform buffer on
      * the next frame. Entries outside the source palette range are reset to
-     * transparent in the destination. Named indices that do not fit inside the
-     * destination size are ignored.
+     * transparent with intensity 1 in the destination. Named indices that do not
+     * fit inside the destination size are ignored.
      *
      * @param other - Source palette to copy from.
      */
@@ -576,6 +668,9 @@ export class Palette {
             // eslint-disable-next-line security/detect-object-injection -- Loop bounds restrict i to valid initialized source and destination indices
             this.colors[i] = i < copyCount ? other.colorAt(i).clone() : Color32.transparent.clone();
         }
+
+        this.intensities.set(other.intensities.subarray(0, copyCount));
+        this.intensities.fill(MIN_INTENSITY, copyCount);
 
         this.copyNamedIndices(other);
 
@@ -606,11 +701,14 @@ export class Palette {
     /**
      * Serializes the palette into a JSON-friendly structure.
      *
-     * @returns Plain object containing size, colors, and optional names.
+     * @returns Plain object containing size, colors, names, and intensities when any slot is above 1.
      */
     public toJSON(): PaletteJSON {
         return {
             colors: this.colors.map((color) => color.toHex()),
+            ...(this.intensities.some((intensity) => intensity !== MIN_INTENSITY) && {
+                intensities: Array.from(this.intensities),
+            }),
             names: Object.fromEntries(this.namedIndices.entries()),
             size: this.size,
         };
@@ -651,11 +749,25 @@ export class Palette {
      * palette size are left unchanged in the target buffer. {@link toFloat32Array}
      * zero-initializes a fresh 256-slot buffer before calling this method.
      *
+     * @changed 1.11.0 Added the optional `isHDR` parameter.
      * @param target - Pre-allocated float buffer to write normalized RGBA values into.
+     * @param isHDR - Applies each slot's intensity, so boosted RGB values can go above 1. Alpha is never boosted.
+     *   Defaults to `false`, which writes the authored colors.
      */
-    public toFloat32ArrayInto(target: Float32Array): void {
+    public toFloat32ArrayInto(target: Float32Array, isHDR: boolean = false): void {
         for (let i = 0; i < this.size; i++) {
-            this.colorAt(i).writeToFloat32Array(target, i * GPU_FLOATS_PER_COLOR);
+            const color = this.colorAt(i);
+            const offset = i * GPU_FLOATS_PER_COLOR;
+            const intensity = isHDR ? this.getIntensity(i) : MIN_INTENSITY;
+
+            color.writeToFloat32Array(target, offset);
+
+            if (intensity !== MIN_INTENSITY) {
+                // eslint-disable-next-line security/detect-object-injection -- Offset is derived from the loop bounds
+                target[offset] = boostChannel(color.r, intensity);
+                target[offset + 1] = boostChannel(color.g, intensity);
+                target[offset + 2] = boostChannel(color.b, intensity);
+            }
         }
     }
 

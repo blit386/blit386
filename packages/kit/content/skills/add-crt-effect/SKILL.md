@@ -14,6 +14,13 @@ This skill is the whole local recipe: `docs/` has no effects page. For anything 
 docs server (`search_docs` for `crt effect`, then `get_doc_page` on the Post-Process Effects guide) - do not dig through
 `node_modules/blit386`.
 
+If the user wants something to glow, there are two ways, and a game can use both:
+
+- `Bloom` (this skill) softens the whole picture, so bright things get a small halo. It needs no HDR screen.
+- `palette.setIntensity` (engine 1.11.0+) makes single palette slots brighter than white, such as shots and sparks. It
+  needs `isHDREnabled: true` in `configure()`, and only players with an HDR screen see it. See "Colors brighter than
+  white" in `docs/palette.md`.
+
 ## Step 1 (optional): a bigger output buffer
 
 Display-tier effects (curvature, scanlines, mask, bloom) draw into the output buffer, not the logical screen. A game

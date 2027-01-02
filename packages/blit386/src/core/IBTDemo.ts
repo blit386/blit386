@@ -145,6 +145,7 @@ export interface ResponsiveDisplaySettings {
  * @changed 1.8.0 Added {@link HardwareSettings#keyboardLayout}.
  * @changed 1.10.0 Added {@link HardwareSettings#responsiveDisplay}.
  * @changed 1.10.0 {@link HardwareSettings#isOverlayEnabled} defaults to `false` when the page URL carries `?nooverlay`.
+ * @changed 1.11.0 Added {@link HardwareSettings#isHDREnabled}.
  */
 export interface HardwareSettings {
     /**
@@ -296,6 +297,19 @@ export interface HardwareSettings {
      * @since 1.3.1
      */
     isWakeLockEnabled?: boolean;
+
+    /**
+     * When `true`, the engine asks the browser for an HDR canvas, so that palette slots with an intensity above `1`
+     * (see {@link Palette#setIntensity}) can be shown brighter than white. Read once at startup; WebGPU only. A browser
+     * that refuses the HDR canvas gets the standard one, and the game runs as usual. Read {@link BT.isHDRActive} to
+     * know whether the engine boosts those slots right now. Defaults to `false` in {@link defaultConfig}.
+     *
+     * While this is on, the WebGPU canvas is opaque: the page behind it never shows through see-through palette slots,
+     * even when the browser refuses HDR. An HDR canvas uses twice the memory of a standard one.
+     *
+     * @since 1.11.0
+     */
+    isHDREnabled?: boolean;
 
     /**
      * Preferred screen orientation. When `'landscape'` or `'portrait'`, the engine

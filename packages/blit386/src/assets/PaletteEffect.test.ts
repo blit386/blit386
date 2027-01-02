@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { Color32, srgbToLinear } from '../utils/Color32';
+import type { EasingFunction } from '../utils/Easing';
 import { Palette } from './Palette';
 import {
     CycleEffect,
@@ -53,6 +54,145 @@ function makeTimeClock() {
         },
     };
 }
+
+describe('HDR palette fades', () => {
+    it('snapshots both multipliers and fades identical colors without changing untouched slots', () => {
+        const source = makeTestPalette();
+        const target = new Palette(4);
+
+        source.setIntensity(1, 6);
+        source.setIntensity(5, 4);
+        target.set(1, source.get(1));
+        const fade = new FadeEffect(source, target, 1000);
+
+        source.setIntensity(1, 2);
+        target.setIntensity(1, 8);
+        fade.update(source, 500);
+        expect(source.getIntensity(1)).toBe(3.5);
+        fade.update(source, 500);
+        expect(source.getIntensity(1)).toBe(1);
+        expect(source.getIntensity(5)).toBe(4);
+    });
+
+    it('uses the range offset and copies the exact endpoint on an instant fade', () => {
+        const source = makeTestPalette();
+        const target = source.clone();
+
+        target.setIntensity(4, 6);
+        target.setIntensity(5, 8);
+        target.setIntensity(6, 9);
+        new FadeRangeEffect(5, 5, source, target, 0).update(source, 0);
+
+        expect(source.getIntensity(4)).toBe(1);
+        expect(source.getIntensity(5)).toBe(8);
+        expect(source.getIntensity(6)).toBe(1);
+    });
+
+    it('follows exposure timing for dark slots before reaching the target multiplier', () => {
+        const source = new Palette(2);
+        const target = source.clone();
+
+        target.setIntensity(1, 5);
+        const fade = new ExposureFadeEffect(source, target, 1000, { highlightLead: 0.5 });
+
+        fade.update(source, 500);
+        expect(source.getIntensity(1)).toBe(1);
+        fade.update(source, 250);
+        expect(source.getIntensity(1)).toBe(3);
+        fade.update(source, 250);
+        expect(source.getIntensity(1)).toBe(5);
+    });
+});
+
+/** Easing curves that leave 0-1 in the middle of a fade. */
+const OVERSHOOTING_EASINGS: EasingFunction[] = [
+    'back-in',
+    'back-out',
+    'back-in-out',
+    'elastic-in',
+    'elastic-out',
+    'elastic-in-out',
+];
+
+/** Reads the intensities of slots 1 to 3. */
+function firstIntensities(palette: Palette): number[] {
+    return [1, 2, 3].map((slot) => palette.getIntensity(slot));
+}
+
+describe('HDR palette effects', () => {
+    it('swaps intensity with the color', () => {
+        const palette = makeTestPalette();
+
+        palette.setIntensity(1, 4);
+        paletteSwap(palette, 1, 2);
+
+        expect(palette.getIntensity(1)).toBe(1);
+        expect(palette.getIntensity(2)).toBe(4);
+    });
+
+    it('cycles intensity forward with the color', () => {
+        const palette = makeTestPalette();
+
+        palette.setIntensity(1, 4);
+        new CycleEffect(1, 3, 1).update(palette, 1000);
+
+        expect(firstIntensities(palette)).toEqual([1, 1, 4]);
+    });
+
+    it('cycles intensity backward with the color', () => {
+        const palette = makeTestPalette();
+
+        palette.setIntensity(1, 4);
+        new CycleEffect(1, 3, -1).update(palette, 1000);
+
+        expect(firstIntensities(palette)).toEqual([1, 4, 1]);
+    });
+
+    it('flashes every slot at intensity 1 and restores the saved values', () => {
+        const palette = makeTestPalette();
+        const effect = new FlashEffect(Color32.white, 100);
+
+        palette.setIntensity(1, 6);
+        palette.setIntensity(15, 3);
+
+        effect.update(palette, 0);
+        NON_TRANSPARENT_SLOTS.forEach((slot) => {
+            expect(palette.getIntensity(slot)).toBe(1);
+        });
+
+        effect.update(palette, 100);
+        expect(palette.getIntensity(1)).toBe(6);
+        expect(palette.getIntensity(2)).toBe(1);
+        expect(palette.getIntensity(15)).toBe(3);
+    });
+
+    it.each(OVERSHOOTING_EASINGS)('keeps a full-range fade valid on every tick with %s', (easing) => {
+        const source = makeTestPalette();
+        const target = makeTestPalette();
+
+        // One slot at each end of the range, fading to the other end.
+        source.setIntensity(1, 100);
+        target.setIntensity(2, 100);
+
+        const fades = [
+            new FadeEffect(source, target, 1000, easing),
+            new FadeRangeEffect(1, 2, source, target, 1000, easing),
+            new ExposureFadeEffect(source, target, 1000, { easing }),
+        ];
+
+        fades.forEach((fade) => {
+            const palette = source.clone();
+
+            // setIntensity throws outside 1-100, so finishing the loop is the check.
+            while (fade.update(palette, 10)) {
+                // Keep fading.
+            }
+
+            expect(palette.getIntensity(1)).toBe(1);
+            expect(palette.getIntensity(2)).toBe(100);
+        });
+    });
+});
 
 describe('PaletteEffectManager', () => {
     it('starts with zero active effects', () => {

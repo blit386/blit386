@@ -5,10 +5,10 @@
 import type { Color32 } from '../utils/Color32';
 import type { Palette } from './Palette';
 import type { PaletteEffect } from './PaletteEffect';
-import { snapshotPaletteRange } from './paletteFade';
+import { type FadeEntry, snapshotPaletteRange } from './paletteFade';
 
 /**
- * Copies `color` into every palette slot except the transparent sentinel at index 0.
+ * Copies `color` at intensity 1 into every palette slot except the transparent sentinel at index 0.
  *
  * @param palette - Active palette to modify.
  * @param color - Flash color applied to all palette slots except index 0 (transparent sentinel).
@@ -16,6 +16,7 @@ import { snapshotPaletteRange } from './paletteFade';
 function copyColorToNonZeroSlots(palette: Palette, color: Color32): void {
     for (let i = 1; i < palette.size; i++) {
         palette.getRef(i).copyFrom(color);
+        palette.setIntensity(i, 1);
     }
 }
 
@@ -23,15 +24,16 @@ function copyColorToNonZeroSlots(palette: Palette, color: Color32): void {
  * Restores palette slots 1..size-1 from a full-range snapshot array.
  *
  * @param palette - Active palette to modify.
- * @param snapshot - Colors captured before the flash (index-aligned).
+ * @param snapshot - Colors and intensities captured before the flash (index-aligned).
  */
-function restoreNonZeroSlots(palette: Palette, snapshot: Color32[]): void {
+function restoreNonZeroSlots(palette: Palette, snapshot: FadeEntry[]): void {
     for (let i = 1; i < palette.size; i++) {
         // eslint-disable-next-line security/detect-object-injection -- Loop index within validated snapshot bounds
         const saved = snapshot[i];
 
         if (saved) {
-            palette.getRef(i).copyFrom(saved);
+            palette.getRef(i).copyFrom(saved.color);
+            palette.setIntensity(i, saved.intensity);
         }
     }
 }
@@ -40,15 +42,15 @@ function restoreNonZeroSlots(palette: Palette, snapshot: Color32[]): void {
  * Temporarily sets all palette entries to a single color, then restores.
  *
  * On its first update, snapshots all entries and overwrites them with the flash
- * color (index 0 is preserved as transparent). After the duration elapses,
+ * color at intensity 1 (index 0 is preserved as transparent). After the duration elapses,
  * restores the snapshot and auto-removes.
  */
 export class FlashEffect implements PaletteEffect {
     /** Accumulated elapsed time in milliseconds. */
     private elapsed = 0;
 
-    /** Snapshot of palette colors before flash. */
-    private snapshotColors: Color32[] | null = null;
+    /** Snapshot of the palette slots before the flash. */
+    private snapshot: FadeEntry[] | null = null;
 
     /**
      * Creates a palette flash effect.
@@ -71,9 +73,9 @@ export class FlashEffect implements PaletteEffect {
     update(palette: Palette, deltaMs: number): boolean {
         let keepRunning = true;
 
-        if (this.snapshotColors === null) {
+        if (this.snapshot === null) {
             // First update: snapshot and apply flash.
-            this.snapshotColors = snapshotPaletteRange(palette, 0, palette.size - 1);
+            this.snapshot = snapshotPaletteRange(palette, 0, palette.size - 1);
 
             copyColorToNonZeroSlots(palette, this.color);
 
@@ -82,7 +84,7 @@ export class FlashEffect implements PaletteEffect {
             this.elapsed += deltaMs;
 
             if (this.elapsed >= this.durationMs) {
-                restoreNonZeroSlots(palette, this.snapshotColors);
+                restoreNonZeroSlots(palette, this.snapshot);
 
                 palette.markDirty();
 

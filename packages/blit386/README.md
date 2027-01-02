@@ -153,6 +153,8 @@ bootstrap(Game);
 - Retro palettes in the box: VGA-style (xterm-256 layout), CGA, C64, Game Boy, PICO-8, and NES presets.
 - Recolor without redrawing: Palette offsets turn one sprite sheet into team colors, day and night, or power-up states -
   no duplicate textures.
+- Colors brighter than white: on an HDR screen, `palette.setIntensity(slot, 4)` gives a slot four times the light of its
+  color, for lasers, sparks, and neon. Opt in with `isHDREnabled`; everyone else sees the normal color.
 - CRT when you want it: A two-tier post-process chain with bundled CRT presets for that curved-glass glow.
 - Sprites that turn, stretch, and tile: `BT.drawSprite` takes flips, quarter turns, integer scale, a pivot point, or a
   destination rect to stretch into; `BT.drawTile` picks a cell of a grid sheet by index; `NineSlice.fromSheet` plus

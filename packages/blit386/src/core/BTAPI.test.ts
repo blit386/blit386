@@ -32,6 +32,7 @@ import {
     type OffscreenCanvas2DMock,
     resetSingleton,
 } from '../__test__/btapiFixtures';
+import { stubDynamicRange } from '../__test__/dynamicRangeFixture';
 import { createMockGPUDevice, installMockNavigatorGPU, uninstallMockNavigatorGPU } from '../__test__/webgpu-mock';
 import { AssetLoader } from '../assets/AssetLoader';
 import { AudioClip } from '../assets/AudioClip';
@@ -1886,6 +1887,68 @@ describe('BTAPI', () => {
             expect(result).toBe(true);
             expect(BT.requestedBackend).toBe('webgpu');
             expect(BT.activeBackend).toBe('software');
+        });
+    });
+
+    describe('isHDRActive', () => {
+        /** Creates a demo that turns HDR on or leaves it unset. */
+        function makeHDRDemo(settings: Partial<HardwareSettings>): IBTDemo {
+            return {
+                ...makeMockDemo(),
+                configure: () => ({ isSplashEnabled: false, displaySize: new Vector2i(320, 240), ...settings }),
+            };
+        }
+
+        /** Creates a canvas whose WebGPU context accepts extended tone mapping. */
+        function makeHDRCanvas(): HTMLCanvasElement {
+            const canvas = makeMockCanvas();
+            const context = {
+                ...canvas.getContext('webgpu'),
+                getConfiguration: () => ({ toneMapping: { mode: 'extended' } }),
+            };
+
+            return Object.assign(canvas, { getContext: () => context });
+        }
+
+        it('is false before init', () => {
+            stubDynamicRange(true);
+
+            expect(BT.isHDRActive).toBe(false);
+        });
+
+        it('is false on the software renderer', async () => {
+            stubDynamicRange(true);
+            vi.stubGlobal('OffscreenCanvas', undefined);
+            vi.stubGlobal('document', { createElement: () => makeMock2DCanvas() });
+
+            expect(await BT.init(makeHDRDemo({ isHDREnabled: true, backend: 'software' }), makeMock2DCanvas())).toBe(
+                true,
+            );
+            expect(BT.activeBackend).toBe('software');
+            expect(BT.isHDRActive).toBe(false);
+        });
+
+        it('mirrors the webgpu renderer', async () => {
+            const screen = stubDynamicRange(true);
+
+            expect(await BT.init(makeHDRDemo({ isHDREnabled: true }), makeHDRCanvas())).toBe(true);
+            expect(BT.isHDRActive).toBe(true);
+
+            screen.change(false);
+
+            expect(BT.isHDRActive).toBe(false);
+        });
+
+        it('is false after a second init without the setting, and the first listener is gone', async () => {
+            const screen = stubDynamicRange(true);
+
+            expect(await BT.init(makeHDRDemo({ isHDREnabled: true }), makeHDRCanvas())).toBe(true);
+            expect(BT.isHDRActive).toBe(true);
+
+            expect(await BT.init(makeHDRDemo({}), makeHDRCanvas())).toBe(true);
+            expect(BT.isHDRActive).toBe(false);
+            expect(screen.addListener).toHaveBeenCalledOnce();
+            expect(screen.removeListener.mock.calls).toEqual(screen.addListener.mock.calls);
         });
     });
 

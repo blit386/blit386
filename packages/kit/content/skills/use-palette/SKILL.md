@@ -2,7 +2,8 @@
 name: use-palette
 description:
   Set up and change colors with BLIT386's palette-first system of numbered color slots. Use whenever the user sets up
-  colors, mentions colors, themes, or palettes, or wants to recolor things at runtime by changing a slot.
+  colors, mentions colors, themes, or palettes, or wants to recolor things at runtime by changing a slot. Also use for
+  HDR, colors brighter than white, or shots, sparks, neon, and lava that should glow on an HDR screen (engine 1.11.0+).
 ---
 
 # Use the palette (colors)
@@ -56,6 +57,9 @@ update() {
 - `palette.set(index, color)` / `palette.get(index)` (methods) - write / read a slot.
 - `palette.fillBlock(start, source, transform)` (method, engine 1.7.0+) - write a transformed block of colors into
   contiguous slots; returns `start + source.length`.
+- `palette.setIntensity(index, n)` / `palette.getIntensity(index)` (methods, engine 1.11.0+) - let a slot glow brighter
+  than white on an HDR screen. Needs `isHDREnabled: true` in `configure()`; see "Colors brighter than white" in
+  `docs/palette.md` for values.
 - `BT.paletteSet(palette)` (method) - make a palette active.
 - `palette.applyHUD(startSlot?)` (method) - fill six ready-made HUD colors (white, background, label, header, dim, code)
   in one call.

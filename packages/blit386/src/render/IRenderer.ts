@@ -24,6 +24,13 @@ import type { Effect } from './effects/Effect';
  */
 export interface IRenderer {
     /**
+     * Whether palette slots with an intensity above `1` are boosted right now: an HDR canvas on a screen the browser
+     * reports as HDR. Does not promise a visible difference. Follows the screen the page is on; always `false` on a
+     * backend or canvas without HDR.
+     */
+    readonly isHDRActive: boolean;
+
+    /**
      * Initializes GPU or canvas resources for rendering.
      *
      * @returns `true` when resources are ready; `false` on failure.

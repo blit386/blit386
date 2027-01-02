@@ -2,11 +2,10 @@
  * Full-palette fade effect behind `BT.paletteFade`.
  */
 
-import type { Color32 } from '../utils/Color32';
 import type { EasingFunction } from '../utils/Easing';
 import type { Palette } from './Palette';
 import type { PaletteEffect } from './PaletteEffect';
-import { applyFadeToRange, computeFadeProgress, snapshotPaletteRange } from './paletteFade';
+import { applyFadeToRange, computeFadeProgress, type FadeEntry, snapshotPaletteRange } from './paletteFade';
 
 /**
  * Smoothly interpolates every palette entry except index 0 (transparent) toward a target palette over time.
@@ -21,11 +20,11 @@ export class FadeEffect implements PaletteEffect {
     /** Accumulated elapsed time in milliseconds. */
     private elapsed = 0;
 
-    /** Snapshot of the starting palette colors. */
-    private readonly snapshotColors: Color32[];
+    /** Snapshot of the starting palette slots. */
+    private readonly snapshot: FadeEntry[];
 
-    /** Target palette colors to fade toward. */
-    private readonly targetColors: Color32[];
+    /** Target palette slots to fade toward. */
+    private readonly targets: FadeEntry[];
 
     /** Number of palette entries being faded. */
     private readonly size: number;
@@ -46,8 +45,8 @@ export class FadeEffect implements PaletteEffect {
     ) {
         this.size = source.size;
 
-        this.snapshotColors = snapshotPaletteRange(source, 0, this.size - 1);
-        this.targetColors = snapshotPaletteRange(target, 0, target.size - 1);
+        this.snapshot = snapshotPaletteRange(source, 0, this.size - 1);
+        this.targets = snapshotPaletteRange(target, 0, target.size - 1);
     }
 
     /**
@@ -63,7 +62,7 @@ export class FadeEffect implements PaletteEffect {
         const { t, easedT, isRunning } = computeFadeProgress(this.elapsed, this.durationMs, this.easing);
         const count = Math.min(this.size, palette.size);
 
-        applyFadeToRange(palette, this.snapshotColors, this.targetColors, 1, count - 1, 0, t, easedT);
+        applyFadeToRange(palette, this.snapshot, this.targets, 1, count - 1, 0, t, easedT);
 
         palette.markDirty();
 

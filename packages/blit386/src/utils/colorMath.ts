@@ -86,8 +86,9 @@ export function srgbToLinear(channel: number): number {
  * Exported for other utilities that need linear-light math; not part of the
  * public `blit386` surface.
  *
- * @param linear - Linear-light value in range 0-1.
- * @returns Encoded channel value in range 0-1.
+ * @param linear - Linear-light value, 0 or higher. Values above 1 are brighter than SDR white and follow the same
+ *   curve.
+ * @returns Encoded channel value: 0-1 for input in range 0-1, above 1 for brighter input.
  */
 export function linearToSrgb(linear: number): number {
     return linear <= SRGB_LINEAR_BREAKPOINT

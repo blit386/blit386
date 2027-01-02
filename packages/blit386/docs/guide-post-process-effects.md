@@ -296,6 +296,23 @@ Single-pass 5×5 box blur (25 taps) mixed with the original color.
 A future optimization would be a two-pass separable Gaussian (5+5 = 10 taps); I will revisit it when GPU perf tests
 demand it.
 
+## Effects on an HDR canvas
+
+With [`isHDREnabled`](api-core.md#hdr-canvas) and a browser that accepts the HDR canvas, the display chain works in
+half-float textures, which do not cut colors off at white between passes. On an HDR screen, an effect can therefore push
+past white on its own, even where every palette slot is at intensity `1`: `RollLine`, `RGBMask`, and `Noise` all
+brighten some pixels, and so does `Flicker` with an `amount` above 1. That fits a CRT look, where the phosphor stripes
+and the rolling line are brighter than the picture around them.
+
+On a screen without HDR, the same game can look slightly different from one without the setting when it stacks display
+effects such as `crtPipBoy`. Colors are clipped once, at the end, instead of after every pass. Opaque palette colors
+without display effects look the same either way.
+
+A custom display effect should not assume its input is between 0 and 1 here. Clamp the sampled color in your shader if
+the math needs that range, for example before a `pow()`, since `Noise` can also push a dark color below 0.
+
+Pixel-tier effects work on palette slots, not on colors, so nothing changes for them.
+
 ## Presets
 
 Each preset is a function that returns a fresh array of pre-configured effects. Add them in order to the engine via
@@ -360,7 +377,8 @@ struct Params {
 @fragment
 fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     let c = textureSample(src, samp, in.uv);
-    return vec4<f32>(pow(c.rgb, vec3<f32>(params.intensity)), c.a);
+    // On an HDR canvas a color can be below 0, where pow() has no valid result.
+    return vec4<f32>(pow(max(c.rgb, vec3<f32>(0.0)), vec3<f32>(params.intensity)), c.a);
 }`;
 
   protected writeUniforms(_dt: number, _sourceSize: Vector2i): void {

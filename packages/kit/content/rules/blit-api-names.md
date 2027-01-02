@@ -28,6 +28,9 @@ These are read-only values; access them as properties, not function calls.
 - Assets: `BT.loadingAssetsCount` (in-flight image + audio + font loads; poll for a loading screen)
 - Audio: `BT.isAudioUnlocked`, `BT.isMusicPlaying`
 - Input: `BT.inputString`, `BT.pointerScrollDelta`, `BT.gamepadCount`
+- HDR: `BT.isHDRActive` (engine 1.11.0+) - true while the engine boosts slots with an intensity above 1 (HDR canvas on a
+  screen the browser reports as HDR); does not promise a visible difference; stays true during a captured frame, which
+  is not boosted; can change during the game
 - Scene: `BT.camera`, `BT.palette` (throws if no palette has been set yet)
 - Random: `BT.random` (engine 1.5.0+) - the shared seedable generator; a live reference, like `BT.palette`. See
   `skills/use-random/`
@@ -89,6 +92,11 @@ Palette blocks: `palette.fillBlock(start, source, transform)` (engine 1.7.0+) wr
 `start + i` for every color in `source` and returns the next free slot. It replaces a hand-written `for` loop of
 `palette.set()` calls; see `skills/use-palette/`.
 
+HDR glow (engine 1.11.0+): `palette.setIntensity(slot, n)` makes a slot give off `n` times the light of its color, from
+1 (default) to 100; `palette.getIntensity(slot)` reads it back. It needs `isHDREnabled: true` in `configure()` and an
+HDR screen. White cores can go to 8 or more, colored glows stay around 2 to 3. The game must look right without HDR,
+because many players see only the normal colors. See `docs/palette.md`.
+
 `BT.random` is the getter, `BT.randomSeed(n)` is the method - the pair works like `BT.palette` / `BT.paletteSet`. Draws
 go through the getter: `BT.random.int(0, 320)`, `BT.random.pick(list)`. Prefer it over `Math.random()`, which cannot be
 seeded. Import `Random` from `blit386` for an independent stream, and `hash2` / `PerlinNoise` and friends for
@@ -106,6 +114,7 @@ configure() {
         isCapturingPointerScroll: true, // opt in when mapping BT.pointerScrollDelta
         isCapturingKeyboardScroll: true, // opt in when mapping Arrow/Space for gameplay
         isWakeLockEnabled: true, // opt in to stop mobile screens dimming during play
+        isHDREnabled: true, // opt in to palette slots brighter than white (engine 1.11.0+)
         isFrameCaptureShortcutEnabled: false, // opt out of the dev-mode F9 / Shift+F9 capture keys (engine 1.7.0+)
         preferredOrientation: 'landscape', // ask the browser to lock after start (Android)
         keyboardLayout: 'single', // WASD and arrows both steer player 0 (engine 1.8.0+)
@@ -113,7 +122,7 @@ configure() {
 }
 ```
 
-The two scroll captures and the wake lock default to off. `BT.pointerScrollDelta` stays `0` without
+The two scroll captures, the wake lock, and HDR default to off. `BT.pointerScrollDelta` stays `0` without
 `isCapturingPointerScroll`, which also sets touch scrolling past the canvas (`pan-y` off, `none` on). `keyboardLayout`
 defaults to `'versus'` (WASD for player 0, arrows for player 1); `'single'` also turns keyboard scroll capture on unless
 the flag is set. Orientation: `BT.screenOrientation` reports it (or `null`); the lock works on Android Chrome only, and

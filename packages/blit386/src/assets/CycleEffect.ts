@@ -80,32 +80,40 @@ export class CycleEffect implements PaletteEffect {
     }
 
     /**
-     * Shifts entries toward lower indices, wrapping the first entry to the end.
+     * Shifts entries, color and intensity together, toward lower indices, wrapping the first entry to the end.
      *
      * @param palette - Palette whose entries are rotated.
      */
     private rotateForward(palette: Palette): void {
+        const wrappedIntensity = palette.getIntensity(this.start);
+
         this.temp.copyFrom(palette.getRef(this.start));
 
         for (let i = this.start; i < this.end; i++) {
             palette.getRef(i).copyFrom(palette.getRef(i + 1));
+            palette.setIntensity(i, palette.getIntensity(i + 1));
         }
 
         palette.getRef(this.end).copyFrom(this.temp);
+        palette.setIntensity(this.end, wrappedIntensity);
     }
 
     /**
-     * Shifts entries toward higher indices, wrapping the last entry to the start.
+     * Shifts entries, color and intensity together, toward higher indices, wrapping the last entry to the start.
      *
      * @param palette - Palette whose entries are rotated.
      */
     private rotateBackward(palette: Palette): void {
+        const wrappedIntensity = palette.getIntensity(this.end);
+
         this.temp.copyFrom(palette.getRef(this.end));
 
         for (let i = this.end; i > this.start; i--) {
             palette.getRef(i).copyFrom(palette.getRef(i - 1));
+            palette.setIntensity(i, palette.getIntensity(i - 1));
         }
 
         palette.getRef(this.start).copyFrom(this.temp);
+        palette.setIntensity(this.start, wrappedIntensity);
     }
 }

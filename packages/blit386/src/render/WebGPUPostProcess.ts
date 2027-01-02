@@ -74,9 +74,10 @@ export class WebGPUPostProcess {
      * Creates both chains and the resolve pass. Call {@link destroy} first when re-initializing.
      *
      * @param paletteBuffer - Shared palette uniform buffer.
+     * @param canvasFormat - Format the canvas context was configured with.
      */
-    init(paletteBuffer: GPUBuffer): void {
-        this.swapFormat = navigator.gpu.getPreferredCanvasFormat();
+    init(paletteBuffer: GPUBuffer, canvasFormat: GPUTextureFormat): void {
+        this.swapFormat = canvasFormat;
 
         // Pixel chain operates at logical resolution (320x240 etc.).
         this.pixelChain = new PostProcessChain(this.device, LOGICAL_TARGET_FORMAT, this.displaySize, 'pixel');

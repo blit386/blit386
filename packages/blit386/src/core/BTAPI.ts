@@ -647,6 +647,17 @@ export class BTAPI {
     }
 
     /**
+     * Reports whether the engine boosts palette slots with an intensity above `1` right now. Does not promise a visible
+     * difference.
+     *
+     * @since 1.11.0
+     * @returns The renderer's current answer; `false` before init.
+     */
+    public isHDRActive(): boolean {
+        return this.renderer?.isHDRActive ?? false;
+    }
+
+    /**
      * Gets the pointer input subsystem created during initialization.
      *
      * @returns Pointer input instance, or null when the engine has not been

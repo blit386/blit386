@@ -8,6 +8,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { Color32 } from '../utils/Color32';
+import { PALETTE_JSON_INTENSITIES_MESSAGE, paletteIntensityError } from '../utils/errorMessages';
 import { Palette } from './Palette';
 import { C64_HEX, CGA_HEX, GAMEBOY_HEX, NES_HEX, PICO8_HEX, VGA_HEX } from './palettes/presetData';
 
@@ -587,5 +588,143 @@ describe('Palette.set and held references', () => {
         source.r = 200;
 
         expect(palette.get(5).r).toBe(10);
+    });
+});
+
+describe('Palette intensity', () => {
+    it('boosts in linear light only when asked', () => {
+        const palette = new Palette(4);
+        const authored = new Float32Array(1024);
+        const boosted = new Float32Array(1024);
+
+        palette.set(1, new Color32(255, 128, 0, 128));
+        palette.setIntensity(1, 4);
+        palette.toFloat32ArrayInto(authored);
+        palette.toFloat32ArrayInto(boosted, true);
+
+        expect(Array.from(authored.slice(4, 8))).toEqual(Array.from(new Float32Array([1, 128 / 255, 0, 128 / 255])));
+        expect(boosted[4]).toBeCloseTo(1.8248, 3);
+        expect(boosted[5]).toBeCloseTo(0.9374, 3);
+        expect(boosted[6]).toBe(0);
+        expect(boosted[7]).toBeCloseTo(128 / 255, 6);
+        expect(palette.toFloat32Array()).toEqual(authored);
+    });
+
+    it('leaves slots at intensity 1 bit-identical when boosting', () => {
+        const palette = Palette.vga();
+        const authored = new Float32Array(1024);
+        const boosted = new Float32Array(1024);
+
+        palette.toFloat32ArrayInto(authored);
+        palette.toFloat32ArrayInto(boosted, true);
+
+        expect(boosted).toEqual(authored);
+    });
+
+    it('marks the palette dirty and keeps the stored color', () => {
+        const palette = new Palette(4);
+        const color = new Color32(10, 20, 30, 40);
+
+        palette.set(1, color);
+        palette.clearDirty();
+        palette.setIntensity(1, 2);
+
+        expect(palette.isDirty).toBe(true);
+        expect(palette.getIntensity(1)).toBe(2);
+        expect(palette.get(1).isEqual(color)).toBe(true);
+    });
+
+    it('rejects values outside 1 to 100 without changing anything', () => {
+        const palette = new Palette(4);
+
+        for (const value of [0, 0.99, -1, 100.01, NaN, Infinity]) {
+            expect(() => palette.setIntensity(1, value)).toThrow(new RangeError(paletteIntensityError(value)));
+        }
+
+        expect(palette.getIntensity(1)).toBe(1);
+        expect(palette.isDirty).toBe(false);
+
+        palette.setIntensity(1, 100);
+
+        expect(palette.getIntensity(1)).toBe(100);
+    });
+
+    it('rejects a color number outside the palette', () => {
+        const palette = new Palette(4);
+
+        expect(() => palette.setIntensity(4, 2)).toThrow('The color number 4 is too big');
+        expect(() => palette.getIntensity(-1)).toThrow('0 or higher');
+    });
+
+    it('keeps slot 0 at 1', () => {
+        const palette = new Palette(4);
+
+        expect(() => palette.setIntensity(0, 1)).not.toThrow();
+        expect(() => palette.setIntensity(0, 2)).toThrow(
+            new RangeError("Color number 0 is always transparent, so it can't glow. Use slot 1 or higher."),
+        );
+        expect(palette.getIntensity(0)).toBe(1);
+    });
+
+    it('keeps the intensity when the color changes', () => {
+        const palette = new Palette(4);
+
+        palette.setIntensity(1, 3);
+        palette.set(1, Color32.red);
+
+        expect(palette.getIntensity(1)).toBe(3);
+    });
+
+    it('copies intensities on clone and copyFrom and resets uncovered slots', () => {
+        const source = new Palette(4);
+        const larger = new Palette(16);
+        const smaller = new Palette(2);
+
+        source.setIntensity(1, 3.5);
+        larger.setIntensity(1, 6);
+        larger.setIntensity(10, 5);
+        larger.copyFrom(source);
+        smaller.copyFrom(source);
+
+        const clone = source.clone();
+
+        source.setIntensity(1, 2);
+
+        expect(clone.getIntensity(1)).toBe(3.5);
+        expect(clone.isDirty).toBe(false);
+        expect(smaller.getIntensity(1)).toBe(3.5);
+        expect(larger.getIntensity(1)).toBe(3.5);
+        expect(larger.getIntensity(10)).toBe(1);
+    });
+
+    it('round-trips intensities in JSON and omits them when unused', () => {
+        const palette = new Palette(2);
+        const plain = palette.toJSON();
+
+        expect(plain).not.toHaveProperty('intensities');
+        expect(Palette.fromJSON(plain).getIntensity(1)).toBe(1);
+
+        // 1.1 has no exact float32 form, so it also proves the saved number is the one that was set.
+        for (const intensity of [3.5, 1.1]) {
+            palette.setIntensity(1, intensity);
+
+            const saved = JSON.parse(JSON.stringify(palette)) as object;
+
+            expect(saved).toHaveProperty('intensities', [1, intensity]);
+            expect(Palette.fromJSON(saved).getIntensity(1)).toBe(intensity);
+        }
+
+        for (const intensities of [null, [1], [1, 1, 1]]) {
+            expect(() => Palette.fromJSON({ ...plain, intensities })).toThrow(PALETTE_JSON_INTENSITIES_MESSAGE);
+        }
+
+        for (const intensities of [
+            [1, 0],
+            [1, '2'],
+            [1, 101],
+            [2, 1],
+        ]) {
+            expect(() => Palette.fromJSON({ ...plain, intensities })).toThrow(RangeError);
+        }
     });
 });

@@ -98,6 +98,10 @@ longer pass a WebGPU baseline by accident.
   `BT.drawNineSlice`
 - Render-at - no snapshots: under a manual `requestAnimationFrame` clock, the page that played to a tick and a fresh
   page that seeks to it with `BT.renderAt` must match byte for byte, on both backends
+- HDR - no snapshots: under a mocked `(dynamic-range: high)` answer, palette slots with an intensity must match byte for
+  byte. Without an HDR screen, screenshots of the page are compared with the same page without `isHDREnabled` and with
+  the software backend; on one, `BT.captureFrame()` is compared with the software backend, and the WebGPU screenshot
+  must differ from the software one, which proves the boost
 - Camera - camera offset transforms applied to all geometry
 - Fonts - placeholder text rendering at known positions
 - Overlay - every overlay section at once (top bars, renderer diagnostics row, timing chart with tags, audio meter bars
@@ -110,7 +114,7 @@ longer pass a WebGPU baseline by accident.
 #### What runs in CI
 
 Only the backend-parity tests - the ones named "identically on WebGPU and software", which render a fixture on both
-backends and compare the two screenshots byte for byte, with no stored baseline. The `visual-parity` job in
+backends and compare the results byte for byte, with no stored baseline. The `visual-parity` job in
 `.github/workflows/ci.yml` runs them (`pnpm run test:visual:parity`, with retries off since the comparison is exact) on
 every PR and push to `main` that touches `src/`, `tests/visual/`, `playwright.config.ts`, `package.json`, or the shared
 CI and workspace files (`.github/`, the lockfile, and the rest of the `shared` filter). GitHub-hosted runners have no
@@ -191,6 +195,7 @@ tests/visual/
   mixed.spec.ts         - Combined rendering visual test
   post-process.spec.ts  - Post-process effect chain visual test
   render-at.spec.ts     - Live loop vs. BT.renderAt seek, byte-for-byte
+  hdr.spec.ts           - Boosted palette slots on WebGPU vs. software and the standard canvas, byte-for-byte
 ```
 
 ## Writing a new test

@@ -11,7 +11,7 @@
  * the suite can validate setup logic deterministically.
  */
 
-import { afterEach, describe, expect, it, type MockInstance, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
 import {
     createMockGPUCanvasContext,
@@ -22,7 +22,7 @@ import {
 import { WEBGPU_ADAPTER_MESSAGE, WEBGPU_DEVICE_MESSAGE, webgpuDeviceLostError } from '../utils/errorMessages';
 import { RenderDimensionLimitError } from '../utils/RenderLimits';
 import { Vector2i } from '../utils/Vector2i';
-import { initWebGPU } from './WebGPUContext';
+import { HDR_CANVAS_FORMAT, initWebGPU } from './WebGPUContext';
 
 function createMockCanvas(webgpuContext: unknown = createMockGPUCanvasContext()): HTMLCanvasElement {
     return {
@@ -339,6 +339,132 @@ describe('initWebGPU', () => {
             installNavigatorWithDevice(device);
 
             await expect(initWebGPU(createMockCanvas(gpuContext), displaySize)).rejects.toBe(failure);
+            expect(destroy).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    describe('hdr canvas', () => {
+        const usage = GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC;
+
+        function createSpiedContext(overrides: Partial<GPUCanvasContext> = {}): {
+            context: GPUCanvasContext;
+            configure: ReturnType<typeof vi.fn<GPUCanvasContext['configure']>>;
+        } {
+            const configure = vi.fn<GPUCanvasContext['configure']>();
+
+            return { context: { ...createMockGPUCanvasContext(), configure, ...overrides }, configure };
+        }
+
+        beforeEach(() => {
+            installMockNavigatorGPU();
+        });
+
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        it('keeps the standard canvas when hdr is not enabled', async () => {
+            const { context, configure } = createSpiedContext();
+            const result = await initWebGPU(createMockCanvas(context), displaySize);
+
+            expect(configure).toHaveBeenCalledTimes(1);
+            expect(configure.mock.calls[0]?.[0]).toStrictEqual({
+                device: result?.device,
+                format: 'bgra8unorm',
+                alphaMode: 'premultiplied',
+                usage,
+            });
+            expect(result?.canvasFormat).toBe('bgra8unorm');
+        });
+
+        it('uses an extended half-float canvas when the browser accepts it', async () => {
+            const { context, configure } = createSpiedContext({
+                getConfiguration: () => (configure.mock.lastCall?.[0] ?? null) as GPUCanvasConfigurationOut | null,
+            });
+            const result = await initWebGPU(createMockCanvas(context), displaySize, undefined, true);
+
+            expect(configure).toHaveBeenCalledTimes(1);
+            expect(configure.mock.calls[0]?.[0]).toStrictEqual({
+                device: result?.device,
+                format: 'rgba16float',
+                toneMapping: { mode: 'extended' },
+                alphaMode: 'opaque',
+                usage,
+            });
+            expect(result?.canvasFormat).toBe(HDR_CANVAS_FORMAT);
+        });
+
+        it.each([
+            ['the browser ignores tone mapping', { getConfiguration: () => ({}) as GPUCanvasConfigurationOut }],
+            [
+                'the browser reads back standard tone mapping',
+                { getConfiguration: () => ({ toneMapping: { mode: 'standard' } }) as GPUCanvasConfigurationOut },
+            ],
+            ['getConfiguration is missing', {}],
+        ])('returns to the standard format when %s', async (_reason, overrides) => {
+            const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+            const { context, configure } = createSpiedContext(overrides);
+            const result = await initWebGPU(createMockCanvas(context), displaySize, undefined, true);
+
+            expect(configure).toHaveBeenCalledTimes(2);
+            expect(configure.mock.calls[1]?.[0]).toStrictEqual({
+                device: result?.device,
+                format: 'bgra8unorm',
+                alphaMode: 'opaque',
+                usage,
+            });
+            expect(result?.canvasFormat).toBe('bgra8unorm');
+            expect(warnSpy).toHaveBeenCalledOnce();
+            expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('HDR'));
+        });
+
+        it('returns to the standard format when the hdr configuration throws', async () => {
+            const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+            const destroy = vi.fn();
+            const device = { ...createMockGPUDevice(), destroy } as GPUDevice;
+            const failure = new TypeError('unsupported format');
+            const { context, configure } = createSpiedContext();
+
+            vi.spyOn(navigator.gpu, 'requestAdapter').mockResolvedValue({
+                requestDevice: async () => device,
+            } as GPUAdapter);
+
+            configure.mockImplementationOnce(() => {
+                throw failure;
+            });
+
+            const result = await initWebGPU(createMockCanvas(context), displaySize, undefined, true);
+
+            expect(configure).toHaveBeenCalledTimes(2);
+            expect(configure.mock.calls[1]?.[0]).toStrictEqual({
+                device,
+                format: 'bgra8unorm',
+                alphaMode: 'opaque',
+                usage,
+            });
+            expect(result?.canvasFormat).toBe('bgra8unorm');
+            expect(destroy).not.toHaveBeenCalled();
+            expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('HDR'), failure);
+        });
+
+        it('destroys the device and rethrows when the standard configuration throws after hdr is refused', async () => {
+            vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+            const destroy = vi.fn();
+            const failure = new Error('configure failed');
+            const { context, configure } = createSpiedContext();
+
+            vi.spyOn(navigator.gpu, 'requestAdapter').mockResolvedValue({
+                requestDevice: async () => ({ ...createMockGPUDevice(), destroy }) as GPUDevice,
+            } as GPUAdapter);
+
+            configure.mockImplementation(({ format }) => {
+                if (format !== HDR_CANVAS_FORMAT) {
+                    throw failure;
+                }
+            });
+
+            await expect(initWebGPU(createMockCanvas(context), displaySize, undefined, true)).rejects.toBe(failure);
             expect(destroy).toHaveBeenCalledTimes(1);
         });
     });

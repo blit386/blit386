@@ -28,6 +28,7 @@ function everyFieldSet(): Partial<HardwareSettings> {
         isCapturingPointerScroll: true,
         isCapturingKeyboardScroll: false,
         isWakeLockEnabled: true,
+        isHDREnabled: true,
         preferredOrientation: 'landscape',
         keyboardLayout: 'single',
         isSplashEnabled: false,

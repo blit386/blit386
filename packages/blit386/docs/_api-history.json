@@ -1,6 +1,6 @@
 {
   "packageVersion": "1.10.2",
-  "unreleasedVersion": "1.10.3",
+  "unreleasedVersion": "1.11.0",
   "versions": {
     "0.1.0": "2025-12-13T11:02:41+01:00",
     "0.2.0": "2025-12-22T16:19:15+01:00",
@@ -19,7 +19,7 @@
     "1.9.0": "2026-11-23T19:32:03+01:00",
     "1.10.0": "2026-12-11T10:22:57+01:00",
     "1.10.2": "2026-12-23T12:23:36+01:00",
-    "1.10.3": null
+    "1.11.0": null
   },
   "symbols": {
     "AssetLoader": {
@@ -842,6 +842,13 @@
       "deprecated": null,
       "status": "stable"
     },
+    "BT.isHDRActive": {
+      "kind": "getter",
+      "since": "1.11.0",
+      "changes": [],
+      "deprecated": null,
+      "status": "unreleased"
+    },
     "BT.isKeyDown": {
       "kind": "method",
       "since": "1.1.1",
@@ -1092,6 +1099,10 @@
         {
           "version": "1.9.0",
           "note": "Requires an active palette and rejects slot 0 or an `end` past the palette at the call."
+        },
+        {
+          "version": "1.11.0",
+          "note": "Each slot's intensity moves with its color."
         }
       ],
       "deprecated": null,
@@ -1104,6 +1115,10 @@
         {
           "version": "1.8.0",
           "note": "Advances once per fixed update on the tick clock instead of once per rendered frame on wall time."
+        },
+        {
+          "version": "1.11.0",
+          "note": "Each slot's intensity fades with its color."
         }
       ],
       "deprecated": null,
@@ -1120,6 +1135,10 @@
         {
           "version": "1.9.0",
           "note": "Throws for a `NaN` `highlightLead` instead of silently using the default."
+        },
+        {
+          "version": "1.11.0",
+          "note": "Each slot's intensity fades with its color."
         }
       ],
       "deprecated": null,
@@ -1136,6 +1155,10 @@
         {
           "version": "1.9.0",
           "note": "Rejects slot 0 or an `end` past the palette at the call."
+        },
+        {
+          "version": "1.11.0",
+          "note": "Each slot's intensity fades with its color."
         }
       ],
       "deprecated": null,
@@ -1152,6 +1175,10 @@
         {
           "version": "1.9.0",
           "note": "Throws at the call when `color` is not a `Color32`, instead of throwing from inside a later tick."
+        },
+        {
+          "version": "1.11.0",
+          "note": "All slots flash at intensity 1, and the saved intensities return with the colors."
         }
       ],
       "deprecated": null,
@@ -1171,6 +1198,10 @@
         {
           "version": "1.9.0",
           "note": "Rejects slot 0 before writing anything."
+        },
+        {
+          "version": "1.11.0",
+          "note": "Swaps the intensities of the two slots along with their colors."
         }
       ],
       "deprecated": null,
@@ -1718,6 +1749,10 @@
         {
           "version": "1.10.0",
           "note": "{@link HardwareSettings#isOverlayEnabled} defaults to `false` when the page URL carries `?nooverlay`."
+        },
+        {
+          "version": "1.11.0",
+          "note": "Added {@link HardwareSettings#isHDREnabled}."
         }
       ],
       "deprecated": null,
@@ -1863,6 +1898,10 @@
         {
           "version": "1.7.0",
           "note": "Added the `fillBlock` method, writing a transformed block of colors into contiguous\nslots via `set()` and returning the next free slot, so consecutive blocks chain."
+        },
+        {
+          "version": "1.11.0",
+          "note": "Added `setIntensity` and `getIntensity`, a per-slot HDR brightness that `clone`, `copyFrom`,\n`toJSON` and `fromJSON` carry along with the colors."
         }
       ],
       "deprecated": null,
@@ -1871,7 +1910,12 @@
     "PaletteJSON": {
       "kind": "type",
       "since": "1.9.0",
-      "changes": [],
+      "changes": [
+        {
+          "version": "1.11.0",
+          "note": "Added the optional `intensities` list."
+        }
+      ],
       "deprecated": null,
       "status": "stable"
     },
@@ -2421,6 +2465,7 @@
       "BT.drawingBufferSize",
       "BT.init",
       "BT.isDevMode",
+      "BT.isHDRActive",
       "BT.isReady",
       "BT.isReducedMotionPreferred",
       "BT.isSplashVisible",

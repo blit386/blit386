@@ -198,7 +198,8 @@ holds its brightness and then collapses near the end.
 
 `paletteFadeExposure` works in that same linear light: it interpolates each entry's RGB between its starting color and
 its target there, rather than in the encoded values. Fading up from black or down to black - the case a cinematic fade
-almost always is - that interpolation reduces to scaling light up or down, exactly as an iris does.
+almost always is - that interpolation reduces to scaling light up or down, exactly as an iris does. (That is for slots
+whose [HDR intensity](api-palette.md#hdr-intensity) does not change during the fade.)
 
 Worth recording so nobody re-derives it wrong later: fading in linear light does not by itself make highlights linger
 relative to shadows. sRGB is close to a pure power curve, and a power curve is scale-invariant - multiplying linear
@@ -207,9 +208,10 @@ differential between white and dark gray.
 
 On real film that differential comes from headroom. A practical lamp in frame can sit far above diffuse white in linear
 scene terms, so stopping down two stops leaves it still clipping at pure white while everything else has visibly
-dropped. A palette engine has no headroom: 255 is the ceiling. So `paletteFadeExposure` approximates it by offsetting
-each entry's schedule by its luminance - bright entries start rising earlier and finish falling later, dark entries
-start late and crush early. That is the toe and shoulder behavior, with one knob (`highlightLead`).
+dropped. An authored palette color has no headroom: 255 is the ceiling, and a slot's HDR intensity does not change the
+fade's schedule. So `paletteFadeExposure` approximates it by offsetting each entry's schedule by its luminance - bright
+entries start rising earlier and finish falling later, dark entries start late and crush early. That is the toe and
+shoulder behavior, with one knob (`highlightLead`).
 
 Every entry still reaches the target exactly at the end, so nothing drifts and no color is left one step off after the
 fade lands.
@@ -263,6 +265,52 @@ Why: sprite textures store indices. If your palette layout changes, old indices 
 `BT.spritesRefresh()` re-maps every sheet you indexized with `sheet.indexize()` or `SpriteSheet.loadIndexed`, including
 sheets you have not drawn yet, such as a boss sheet loaded in `init()` for a later level. Call `sheet.destroy()` on a
 sheet you no longer need so the next refresh skips it.
+
+</Step>
+
+<Step>
+
+## Choosing intensities
+
+On an HDR screen, a palette slot can be brighter than white. Turn on [`isHDREnabled`](api-core.md#hdr-canvas) in
+`configure()`, then give the slots that should glow an [intensity](api-palette.md#hdr-intensity):
+
+```ts twoslash
+import { BT, Color32 } from 'blit386';
+// ---cut---
+BT.palette.set(20, Color32.white);
+BT.palette.setIntensity(20, 8); // spark core
+
+BT.palette.set(21, new Color32(255, 120, 40));
+BT.palette.setIntensity(21, 2.5); // orange glow around it
+```
+
+Start from these values and adjust by eye on a real HDR screen:
+
+| Slot used for | Intensity |
+| --- | --- |
+| Background, sprites, text, HUD | `1` (leave it alone) |
+| Colored glows: shots, neon, lava | around `2` to `3` |
+| Small white cores: sparks, laser centers | `8` or more |
+
+White can go high because it cannot change hue. A color can. A screen has a limit to how far past white it can go, its
+headroom, and past that limit red, green and blue each stop on their own. In a strongly boosted orange, red stops first
+while green keeps rising, so the orange drifts toward yellow.
+
+You cannot look up the right maximum. Headroom depends on the screen and on its current brightness setting, and a
+browser does not tell the game how much there is. `BT.isHDRActive` being `true` does not guarantee any visible headroom
+either.
+
+A fade ends at the target palette's intensities, and a new palette has `1` in every slot. Call `setIntensity()` on the
+target too, or make the target from the current palette with `clone()`, or the glow fades away.
+
+<Callout type="warn" title="The game must look right without HDR">
+
+Many players have no HDR screen, and some browsers refuse the HDR canvas. They see the authored colors, and so does
+every screenshot. Pick colors that work on their own, then add intensity as an extra. Never make it the only sign of
+something the player needs to notice.
+
+</Callout>
 
 </Step>
 

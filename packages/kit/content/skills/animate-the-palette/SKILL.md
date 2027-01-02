@@ -109,6 +109,9 @@ rendered frame and not by wall time. Two things follow:
   slot 0 or an `end` reaches past the last slot (older engines stopped the game on the next step instead).
 - A fade target is a whole `Palette` - build the "night" palette once in `init()`. The use-palette skill shows
   `fillBlock`, which copies a whole block of colors with one change applied (dimmed, tinted) in one call.
+- Slots that glow on an HDR screen (`palette.setIntensity`, engine 1.11.0+) fade to the target's intensities, and a new
+  palette has 1 in every slot. Call `setIntensity` on the target too, or make it from the current palette with
+  `clone()`, or the glow fades away.
 - Slots past the end of the target palette are left alone. Hand `paletteFadeExposure` a small target palette and it only
   touches that many slots, which is how two different fades can run at once on one palette.
 - A theme swap (new colors in the same slots, with `BT.paletteSet` or the effects above) needs nothing else: sprites

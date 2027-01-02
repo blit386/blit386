@@ -122,4 +122,46 @@ over `init()` and drops every effect started there, so a fade that works in a de
 yours runs (blit386 1.8.0+), so they keep the same pace on every display and `BT.renderAt` can replay them for a
 screenshot. A palette write made in `render()` lands after that step's effects instead of before them.
 
+## Colors brighter than white (blit386 1.11.0+)
+
+On an HDR screen, a slot can shine brighter than white. Good for laser shots, sparks, neon, and lava. Ask for it in
+`configure()`, then give the glowing slots an intensity:
+
+```js
+configure() {
+    return { isHDREnabled: true }; // read once at startup, WebGPU only
+}
+
+async init() {
+    this.palette = BT.paletteCreate(16);
+
+    this.palette.set(5, new Color32(255, 255, 255));
+    this.palette.setIntensity(5, 8); // white center of a laser shot
+
+    this.palette.set(6, new Color32(255, 120, 40));
+    this.palette.setIntensity(6, 2.5); // orange glow around it
+
+    BT.paletteSet(this.palette);
+    return true;
+}
+```
+
+- The number is how many times more light the slot gives off than its normal color. It goes from 1 (normal, the default)
+  to 100; anything else throws an error. Slot 0 accepts only 1. To make a color darker, change the color.
+- `this.palette.getIntensity(5)` reads the number back.
+- The intensity stays with the slot: `palette.set()` changes the color and keeps it. Cycles and swaps move it with the
+  color. A fade ends at the target palette's numbers, so call `setIntensity` on the target too (or make it with
+  `clone()`), or the glow fades away. A flash is drawn at 1, then the numbers come back.
+- White can go high (8 or more). Keep colored glows around 2 to 3: pushed further, an orange drifts toward yellow.
+- Leave backgrounds, text, and most sprites at 1. Only small things should glow.
+
+The game must look right without HDR. Many players have no HDR screen, some browsers refuse it, and every screenshot
+shows the normal colors, so never make the glow the only sign of something important. `BT.isHDRActive` (a property, no
+parentheses) is `true` while the engine boosts slots above 1, on a screen the browser reports as HDR. It can change
+during the game, when the window moves to another screen. `true` does not promise a visible difference: that depends on
+the screen's brightness, and the browser does not say how much room there is.
+
+One side effect: with `isHDREnabled` on, the web page behind the canvas cannot show through it on WebGPU. Transparent
+areas are black.
+
 Next: `docs/drawing.md` for the full list of things you can draw.
