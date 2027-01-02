@@ -65,4 +65,20 @@ describe('Palette.toFloat32ArrayInto GPU staging benchmarks', () => {
         },
         BENCH_OPTIONS,
     );
+
+    for (const boostedSlots of [4, MAX_PALETTE_SIZE - 1]) {
+        const boosted = makeBenchPalette();
+
+        for (let i = 1; i <= boostedSlots; i++) {
+            boosted.setIntensity(i, 4);
+        }
+
+        bench(
+            `256-color palette, ${boostedSlots} boosted slots (HDR)`,
+            () => {
+                boosted.toFloat32ArrayInto(target, true);
+            },
+            BENCH_OPTIONS,
+        );
+    }
 });

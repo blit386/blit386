@@ -32,6 +32,30 @@ export function paletteIndexOutOfRangeError(index: number, size: number): string
 }
 
 /**
+ * Returns the error message for a palette intensity outside the allowed range.
+ *
+ * @param intensity - The invalid intensity that was supplied.
+ * @returns User-facing error string.
+ */
+export function paletteIntensityError(intensity: number): string {
+    // The "1" and "100" below are Palette.ts's MIN_INTENSITY and MAX_INTENSITY, re-typed rather than imported:
+    // Palette.ts already imports from this file, so importing back would create a cycle.
+    return `The intensity must be a number from 1 to 100 (got ${intensity}). To make a color darker, change the color.`;
+}
+
+/**
+ * Error message when slot 0 gets an intensity above 1.
+ */
+export const PALETTE_INTENSITY_SLOT_ZERO_MESSAGE =
+    "Color number 0 is always transparent, so it can't glow. Use slot 1 or higher.";
+
+/**
+ * Error message when the `intensities` list in palette JSON is not a list with one number per color.
+ */
+export const PALETTE_JSON_INTENSITIES_MESSAGE =
+    "The 'intensities' list in this palette file needs exactly one number per color. Fix the list, or remove it.";
+
+/**
  * Error message when a palette effect or swap touches slot 0.
  */
 export const PALETTE_EFFECT_SLOT_ZERO_MESSAGE =
