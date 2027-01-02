@@ -1,0 +1,98 @@
+<!doctype html>
+
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <title>Visual Test: HDR Palette Intensity</title>
+        <style>
+            body {
+                margin: 0;
+                background: black;
+            }
+
+            canvas {
+                image-rendering: pixelated;
+            }
+        </style>
+    </head>
+
+    <body>
+        <div id="canvas-container">
+            <canvas height="240" id="blit386-canvas" width="320"></canvas>
+        </div>
+
+        <script type="module">
+            import { bootstrap, BT, Color32, Palette, Rect2i, Vector2i } from 'blit386';
+
+            // Signal test readiness regardless of success/failure.
+            window.__RENDER_COMPLETE__ = false;
+            window.__INIT_FAILED__ = false;
+            window.__ACTIVE_BACKEND__ = null;
+
+            // The spec reads BT.isHDRActive and calls BT.captureFrame().
+            window.BT = BT;
+
+            const BG = 1;
+            const FIRST_BOOSTED = 2;
+            const INTENSITY = 4;
+            const BAR_COLORS = ['#ffffff', '#ff661d', '#808080', '#ff42ac'];
+            const FIRST_PLAIN = FIRST_BOOSTED + BAR_COLORS.length;
+
+            function createPalette() {
+                const palette = new Palette(16);
+
+                palette.set(BG, new Color32(0, 0, 0, 255));
+
+                BAR_COLORS.forEach((hex, i) => {
+                    palette.set(FIRST_BOOSTED + i, Color32.fromHex(hex));
+                    palette.setIntensity(FIRST_BOOSTED + i, INTENSITY);
+                    palette.set(FIRST_PLAIN + i, Color32.fromHex(hex));
+                });
+
+                return palette;
+            }
+
+            class HDRTest {
+                configure() {
+                    return {
+                        // No blit386() Vite plugin here, so disable the splash.
+                        isSplashEnabled: false,
+                        displaySize: new Vector2i(320, 240),
+                        targetFPS: 60,
+
+                        // '#standard' draws the same scene without the setting.
+                        isHDREnabled: location.hash !== '#standard',
+                    };
+                }
+
+                async init() {
+                    BT.paletteSet(createPalette());
+
+                    return true;
+                }
+
+                update() {}
+
+                render() {
+                    BT.clear(BG);
+
+                    // Boosted bars in the top row, the same colors without a boost below them.
+                    BAR_COLORS.forEach((_, i) => {
+                        BT.drawRectFill(new Rect2i(10 + i * 80, 10, 60, 100), FIRST_BOOSTED + i);
+                        BT.drawRectFill(new Rect2i(10 + i * 80, 130, 60, 100), FIRST_PLAIN + i);
+                    });
+
+                    // Signal render complete, publishing the backend that actually started.
+                    window.__ACTIVE_BACKEND__ = BT.activeBackend;
+                    window.__RENDER_COMPLETE__ = true;
+                }
+            }
+
+            bootstrap(HDRTest, {
+                onError: () => {
+                    window.__INIT_FAILED__ = true;
+                },
+            });
+        </script>
+    </body>
+</html>
