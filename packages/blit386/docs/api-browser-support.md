@@ -58,7 +58,7 @@ it cannot tell them apart. A refused canvas also logs a console warning that sta
 
 In Safari on macOS, the glow can be much weaker than in Chrome right after the page loads. Switching to another app and
 back to Safari brings it to full strength. `BT.isHDRActive` is `true` the whole time, so a game cannot detect this. I
-saw it on a Pro Display XDR.
+saw it on a Pro Display XDR and reported it as [WebKit bug 338200](https://bugs.webkit.org/show_bug.cgi?id=338200).
 
 With an accepted HDR canvas on a screen without HDR, stacked
 [display effects](guide-post-process-effects.md#effects-on-an-hdr-canvas) can look slightly different than without the
