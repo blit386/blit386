@@ -33,8 +33,8 @@ Zero-argument read-only values on `BT`:
   (`'disabled'` when gated off); `isSplashVisible` is the one-term derived query game code should prefer over
   `splashState`; `isReducedMotionPreferred` resolves the platform's `prefers-reduced-motion` match (or a
   `?reducedmotion` / `?noreducedmotion` URL override) and needs no init either, mirroring `screenOrientation`;
-  `isHDRActive` is `true` while boosted palette slots are shown brighter than white (HDR canvas on an HDR screen), and
-  `false` before init and on the software backend
+  `isHDRActive` is `true` while the engine boosts slots with an intensity above 1 (HDR canvas on a screen the browser
+  reports as HDR), which does not promise a visible difference, and `false` before init and on the software backend
 - Per-frame input: `pointerScrollDelta`, `inputString`, `gamepadCount`
 
 Good: `BT.displaySize.y`, `BT.targetFPS`, `BT.ticks % 180`

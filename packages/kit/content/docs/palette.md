@@ -149,16 +149,17 @@ async init() {
 - The number is how many times more light the slot gives off than its normal color. It goes from 1 (normal, the default)
   to 100; anything else throws an error. Slot 0 accepts only 1. To make a color darker, change the color.
 - `this.palette.getIntensity(5)` reads the number back.
-- The intensity stays with the slot: `palette.set()` changes the color and keeps it. Cycles, fades, and swaps carry it
-  along with the color. A flash is drawn at 1, then the numbers come back.
+- The intensity stays with the slot: `palette.set()` changes the color and keeps it. Cycles and swaps move it with the
+  color. A fade ends at the target palette's numbers, so call `setIntensity` on the target too (or make it with
+  `clone()`), or the glow fades away. A flash is drawn at 1, then the numbers come back.
 - White can go high (8 or more). Keep colored glows around 2 to 3: pushed further, an orange drifts toward yellow.
 - Leave backgrounds, text, and most sprites at 1. Only small things should glow.
 
 The game must look right without HDR. Many players have no HDR screen, some browsers refuse it, and every screenshot
 shows the normal colors, so never make the glow the only sign of something important. `BT.isHDRActive` (a property, no
-parentheses) is `true` while the brighter colors are shown. It can change during the game, when the window moves to
-another screen. Even then the difference can be small: it depends on the screen's brightness, and the browser does not
-say how much room there is.
+parentheses) is `true` while the engine boosts slots above 1, on a screen the browser reports as HDR. It can change
+during the game, when the window moves to another screen. `true` does not promise a visible difference: that depends on
+the screen's brightness, and the browser does not say how much room there is.
 
 One side effect: with `isHDREnabled` on, the web page behind the canvas cannot show through it on WebGPU. Transparent
 areas are black.

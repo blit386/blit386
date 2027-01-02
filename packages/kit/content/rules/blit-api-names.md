@@ -28,8 +28,8 @@ These are read-only values; access them as properties, not function calls.
 - Assets: `BT.loadingAssetsCount` (in-flight image + audio + font loads; poll for a loading screen)
 - Audio: `BT.isAudioUnlocked`, `BT.isMusicPlaying`
 - Input: `BT.inputString`, `BT.pointerScrollDelta`, `BT.gamepadCount`
-- HDR: `BT.isHDRActive` (engine 1.11.0+) - true while palette slots with an intensity above 1 are shown brighter than
-  white; can change during the game
+- HDR: `BT.isHDRActive` (engine 1.11.0+) - true while the engine boosts slots with an intensity above 1 (HDR canvas on a
+  screen the browser reports as HDR); does not promise a visible difference; can change during the game
 - Scene: `BT.camera`, `BT.palette` (throws if no palette has been set yet)
 - Random: `BT.random` (engine 1.5.0+) - the shared seedable generator; a live reference, like `BT.palette`. See
   `skills/use-random/`
