@@ -8,7 +8,7 @@ import type { EasingFunction } from '../utils/Easing';
 import { paletteExposureHighlightLeadError } from '../utils/errorMessages';
 import type { Palette } from './Palette';
 import type { PaletteEffect } from './PaletteEffect';
-import { computeFadeProgress, snapshotPaletteRange } from './paletteFade';
+import { computeFadeProgress, type FadeEntry, fadeIntensity, snapshotPaletteRange } from './paletteFade';
 
 /**
  * Options for {@link ExposureFadeEffect}.
@@ -119,8 +119,8 @@ function exposeChannel(from: number, to: number, tc: number): number {
  *
  * @param palette - Active palette to modify.
  * @param index - Palette index to update.
- * @param snap - Snapshot color at fade start.
- * @param tgt - Target color at fade end.
+ * @param snap - Color and intensity at fade start.
+ * @param tgt - Color and intensity at fade end.
  * @param t - Normalized progress in [0, 1].
  * @param easedT - Eased global progress factor.
  * @param highlightLead - Resolved offset scale in range [0, 1).
@@ -128,30 +128,33 @@ function exposeChannel(from: number, to: number, tc: number): number {
 function applyExposureEntry(
     palette: Palette,
     index: number,
-    snap: Color32,
-    tgt: Color32,
+    snap: FadeEntry,
+    tgt: FadeEntry,
     t: number,
     easedT: number,
     highlightLead: number,
 ): void {
     if (t >= 1) {
-        palette.getRef(index).copyFrom(tgt);
+        palette.getRef(index).copyFrom(tgt.color);
+        palette.setIntensity(index, tgt.intensity);
 
         return;
     }
 
-    const lead = entryLead(snap, tgt, highlightLead);
+    const lead = entryLead(snap.color, tgt.color, highlightLead);
     const tc = clampUnit((easedT - lead) / (1 - lead));
 
+    fadeIntensity(palette, index, snap.intensity, tgt.intensity, tc);
+
     // Alpha is coverage, not light, so it stays on the encoded schedule.
-    const alpha = clampByte(Math.round(snap.a + (tgt.a - snap.a) * tc));
+    const alpha = clampByte(Math.round(snap.color.a + (tgt.color.a - snap.color.a) * tc));
 
     palette
         .getRef(index)
         .setRGBAUnchecked(
-            exposeChannel(snap.r, tgt.r, tc),
-            exposeChannel(snap.g, tgt.g, tc),
-            exposeChannel(snap.b, tgt.b, tc),
+            exposeChannel(snap.color.r, tgt.color.r, tc),
+            exposeChannel(snap.color.g, tgt.color.g, tc),
+            exposeChannel(snap.color.b, tgt.color.b, tc),
             alpha,
         );
 }
@@ -187,11 +190,11 @@ export class ExposureFadeEffect implements PaletteEffect {
     /** Accumulated elapsed time in milliseconds. */
     private elapsed = 0;
 
-    /** Snapshot of the starting palette colors. */
-    private readonly snapshotColors: Color32[];
+    /** Snapshot of the starting palette slots. */
+    private readonly snapshot: FadeEntry[];
 
-    /** Target palette colors to fade toward. */
-    private readonly targetColors: Color32[];
+    /** Target palette slots to fade toward. */
+    private readonly targets: FadeEntry[];
 
     /** Number of palette entries being faded. */
     private readonly size: number;
@@ -220,8 +223,8 @@ export class ExposureFadeEffect implements PaletteEffect {
         this.highlightLead = resolveHighlightLead(options.highlightLead);
         this.easing = options.easing ?? 'linear';
 
-        this.snapshotColors = snapshotPaletteRange(source, 0, this.size - 1);
-        this.targetColors = snapshotPaletteRange(target, 0, target.size - 1);
+        this.snapshot = snapshotPaletteRange(source, 0, this.size - 1);
+        this.targets = snapshotPaletteRange(target, 0, target.size - 1);
     }
 
     /**
@@ -239,10 +242,10 @@ export class ExposureFadeEffect implements PaletteEffect {
 
         for (let i = 1; i < count; i++) {
             // eslint-disable-next-line security/detect-object-injection -- i derived from loop bounds
-            const snap = this.snapshotColors[i];
+            const snap = this.snapshot[i];
 
             // eslint-disable-next-line security/detect-object-injection -- i derived from loop bounds
-            const tgt = this.targetColors[i];
+            const tgt = this.targets[i];
 
             if (snap && tgt) {
                 applyExposureEntry(palette, i, snap, tgt, t, easedT, this.highlightLead);

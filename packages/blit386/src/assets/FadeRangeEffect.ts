@@ -2,11 +2,10 @@
  * Palette range fade effect behind `BT.paletteFadeRange`.
  */
 
-import type { Color32 } from '../utils/Color32';
 import type { EasingFunction } from '../utils/Easing';
 import type { Palette } from './Palette';
 import type { PaletteEffect } from './PaletteEffect';
-import { applyFadeToRange, computeFadeProgress, snapshotPaletteRange } from './paletteFade';
+import { applyFadeToRange, computeFadeProgress, type FadeEntry, snapshotPaletteRange } from './paletteFade';
 
 /**
  * Fades only a subset of palette indices toward a target palette.
@@ -18,11 +17,11 @@ export class FadeRangeEffect implements PaletteEffect {
     /** Accumulated elapsed time in milliseconds. */
     private elapsed = 0;
 
-    /** Snapshot of the starting palette colors. */
-    private readonly snapshotColors: Color32[];
+    /** Snapshot of the starting palette slots. */
+    private readonly snapshot: FadeEntry[];
 
-    /** Target palette colors to fade toward. */
-    private readonly targetColors: Color32[];
+    /** Target palette slots to fade toward. */
+    private readonly targets: FadeEntry[];
 
     /**
      * Creates a range-limited fade effect.
@@ -42,8 +41,8 @@ export class FadeRangeEffect implements PaletteEffect {
         private readonly durationMs: number,
         private readonly easing: EasingFunction = 'linear',
     ) {
-        this.snapshotColors = snapshotPaletteRange(source, start, end);
-        this.targetColors = snapshotPaletteRange(target, start, end);
+        this.snapshot = snapshotPaletteRange(source, start, end);
+        this.targets = snapshotPaletteRange(target, start, end);
     }
 
     /**
@@ -58,7 +57,7 @@ export class FadeRangeEffect implements PaletteEffect {
 
         const { t, easedT, isRunning } = computeFadeProgress(this.elapsed, this.durationMs, this.easing);
 
-        applyFadeToRange(palette, this.snapshotColors, this.targetColors, this.start, this.end, this.start, t, easedT);
+        applyFadeToRange(palette, this.snapshot, this.targets, this.start, this.end, this.start, t, easedT);
 
         palette.markDirty();
 

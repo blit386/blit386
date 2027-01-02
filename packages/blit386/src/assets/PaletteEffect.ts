@@ -1,7 +1,7 @@
 /**
  * Palette effect system for animated color manipulation.
  *
- * Effects mutate {@link Palette} entries in place via {@link Palette#getRef}. The visual
+ * Effects mutate {@link Palette} entries in place via {@link Palette#getRef} and {@link Palette#setIntensity}. The visual
  * change happens automatically on the next frame when the renderer detects the
  * dirty flag and re-uploads the palette uniform buffer.
  *
@@ -24,7 +24,7 @@ export { FlashEffect } from './FlashEffect';
  * A single palette effect that runs over time.
  *
  * The manager calls {@link update} once per fixed update. The effect mutates palette
- * entries via `palette.getRef()` and returns `true` to keep running or `false`
+ * entries via `palette.getRef()` and `palette.setIntensity()`, and returns `true` to keep running or `false`
  * to signal completion (the manager removes it automatically).
  *
  * An implementation **must** call {@link Palette#markDirty} itself on every tick
@@ -140,7 +140,7 @@ export class PaletteEffectManager {
 }
 
 /**
- * Instantly exchanges two palette entries.
+ * Instantly exchanges two palette entries, color and intensity.
  *
  * This is an immediate operation, not an animated effect. It modifies the
  * palette directly and marks it dirty for the renderer.
@@ -163,9 +163,13 @@ export function paletteSwap(palette: Palette, indexA: number, indexB: number): v
         const tempG = refA.g;
         const tempB = refA.b;
         const tempAlpha = refA.a;
+        const tempIntensity = palette.getIntensity(indexA);
 
         refA.copyFrom(refB);
         refB.setRGBA(tempR, tempG, tempB, tempAlpha);
+
+        palette.setIntensity(indexA, palette.getIntensity(indexB));
+        palette.setIntensity(indexB, tempIntensity);
 
         palette.markDirty();
     }
