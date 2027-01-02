@@ -179,6 +179,31 @@ export function buildWebGPUProbeScript(canvasId) {
 }
 
 /**
+ * Browser-side script that makes every page believe it is on an HDR screen.
+ *
+ * `BT.isHDRActive` follows the `(dynamic-range: high)` media query, so a demo that shows it would
+ * render differently on an HDR monitor and on a laptop. Boosted colors clip in a screenshot, so a
+ * script that takes one calls `BT.captureFrame()` first, which draws the authored colors. All
+ * other media queries still reach the real `matchMedia`.
+ *
+ * Manual sync: the query is a copy of `MEDIA_QUERY` in `packages/blit386/src/core/DynamicRange.ts`.
+ *
+ * @returns {string} JavaScript source for `context.addInitScript`.
+ */
+export function buildHighDynamicRangeScript() {
+    return `
+(() => {
+    const realMatchMedia = globalThis.matchMedia;
+
+    globalThis.matchMedia = (query) =>
+        query === '(dynamic-range: high)'
+            ? { matches: true, media: query, addEventListener() {}, removeEventListener() {} }
+            : realMatchMedia.call(globalThis, query);
+})();
+`.trim();
+}
+
+/**
  * Launch installed Google Chrome and a page for one capture script.
  *
  * Callers own the returned browser and close it when the run is done. Pass a viewport when
@@ -210,6 +235,8 @@ export async function launchCaptureBrowser(options = {}) {
         }
 
         const context = await browser.newContext(contextOptions);
+        await context.addInitScript(buildHighDynamicRangeScript());
+
         const page = await context.newPage();
         page.setDefaultTimeout(PAGE_TIMEOUT_MS);
         page.setDefaultNavigationTimeout(PAGE_TIMEOUT_MS);

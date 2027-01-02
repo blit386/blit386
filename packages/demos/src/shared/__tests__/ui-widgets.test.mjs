@@ -100,6 +100,24 @@ describe('slider', () => {
         ctx.end();
     });
 
+    it('prints the value through opts.format, which replaces opts.decimals', (t) => {
+        stubBt(t);
+
+        const ctx = createReadyContext();
+        const format = (v) => `${(2 ** v).toFixed(1)}x`;
+
+        ctx.begin(UI_ANCHORS.TOP_LEFT);
+        slider(ctx, 'Light', 2, { min: 0, max: 4, width: 100, decimals: 0, format });
+
+        const texts = ctx.commands
+            .slice(0, ctx.commandCount)
+            .filter((cmd) => cmd.kind === CMD_TEXT)
+            .map((cmd) => cmd.text);
+
+        assert.deepEqual(texts, ['Light', '4.0x']);
+        ctx.end();
+    });
+
     it('maps a drag position -> value, overriding the passed-in value', (t) => {
         // Pointer slot 0 (mouse) reports a press at a fixed spot for every frame; the first
         // frame just establishes the slider's cached hit rect, the second frame's begin()

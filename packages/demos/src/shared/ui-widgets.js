@@ -422,10 +422,11 @@ function button(ctx, text, opts = {}) {
  * @param {import('./ui-core.js').UiContext} ctx - The shared UI context.
  * @param {string} text - The label above the bar (also the widget's identity).
  * @param {number} value - The current value.
- * @param {{ min?: number, max?: number, width?: number, id?: string, decimals?: number }} [opts]
- *   - min/max bound the value (default 0..1); width sets the bar width in pixels; id
- *   overrides the identity; decimals is how many digits the printed value shows after the
- *   point (default 2, 0 for whole numbers).
+ * @param {{ min?: number, max?: number, width?: number, id?: string, decimals?: number,
+ *   format?: (value: number) => string }} [opts] - min/max bound the value (default 0..1);
+ *   width sets the bar width in pixels; id overrides the identity; decimals is how many
+ *   digits the printed value shows after the point (default 2, 0 for whole numbers); format
+ *   turns the value into the printed text instead, for a unit or a non-linear scale.
  * @returns {number} The value for the next frame.
  */
 function slider(ctx, text, value, opts = {}) {
@@ -449,7 +450,7 @@ function slider(ctx, text, value, opts = {}) {
     }
 
     const decimals = typeof opts.decimals === 'number' ? opts.decimals : 2;
-    const valueText = nextValue.toFixed(decimals);
+    const valueText = opts.format ? opts.format(nextValue) : nextValue.toFixed(decimals);
 
     // Label row: name on the left, live value right-aligned over the bar's right edge.
     const labelY = ctx.addRow(barW, ROW_H);

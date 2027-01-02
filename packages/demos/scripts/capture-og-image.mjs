@@ -564,6 +564,9 @@ async function captureOne(page, slug, options) {
 
     const target = computeOgScale(dimensions.width, dimensions.height, scaleMode);
 
+    // captureFrame() draws the seeked frame again without HDR intensities, which a PNG would clip.
+    await page.evaluate('window.BT.captureFrame().then(() => undefined)');
+
     await page.locator(`#${CANVAS_ID}`).screenshot({ path: nativePath });
 
     console.log(

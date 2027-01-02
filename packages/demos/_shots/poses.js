@@ -194,6 +194,16 @@ const POSES_BY_SLUG = {
     bunnymark: [{ id: 'start', at: 4 }],
 
     colors: [{ id: 'start', at: 5 }],
+
+    // Captures always show normal white, so the patches here look alike, as they should.
+    'hdr-headroom': [{ id: 'start', at: 1 }],
+
+    // Shots, foes and a fresh explosion in one frame, at the gallery's width and at the wider
+    // OG card's. It comes first so it also drives the card.
+    'neon-patrol-hdr': [
+        { id: 'firefight', at: 44.3 },
+        { id: 'start', at: 0 },
+    ],
 };
 
 const POSES_MAP = new Map(Object.entries(POSES_BY_SLUG));

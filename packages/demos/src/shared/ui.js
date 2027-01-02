@@ -327,7 +327,8 @@ const ui = {
      *
      * @param {string} text
      * @param {number} value
-     * @param {{ min?: number, max?: number, width?: number, id?: string, decimals?: number }} [opts]
+     * @param {{ min?: number, max?: number, width?: number, id?: string, decimals?: number,
+     *   format?: (value: number) => string }} [opts]
      * @returns {number}
      */
     slider(text, value, opts) {

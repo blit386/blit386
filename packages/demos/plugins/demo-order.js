@@ -62,4 +62,6 @@ export const DEMO_ORDER = [
     'pattern-fill',
     'test-state',
     'raycasting',
+    'hdr-headroom',
+    'neon-patrol-hdr',
 ];
