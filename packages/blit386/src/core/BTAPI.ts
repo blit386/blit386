@@ -647,6 +647,16 @@ export class BTAPI {
     }
 
     /**
+     * Reports whether boosted palette colors are shown brighter than white right now.
+     *
+     * @since 1.11.0
+     * @returns The renderer's current answer; `false` before init.
+     */
+    public isHDRActive(): boolean {
+        return this.renderer?.isHDRActive ?? false;
+    }
+
+    /**
      * Gets the pointer input subsystem created during initialization.
      *
      * @returns Pointer input instance, or null when the engine has not been

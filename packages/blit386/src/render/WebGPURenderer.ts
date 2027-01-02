@@ -2,7 +2,9 @@ import type { BitmapFont } from '../assets/BitmapFont';
 import type { Palette } from '../assets/Palette';
 import { MAX_PALETTE_SIZE } from '../assets/Palette';
 import type { SpriteSheet } from '../assets/SpriteSheet';
+import { DynamicRange } from '../core/DynamicRange';
 import type { OutputUpscaleFilter } from '../core/IBTDemo';
+import { HDR_CANVAS_FORMAT } from '../core/WebGPUContext';
 import type { OverlayDrawTarget, OverlayRendererDiagnostics } from '../overlay';
 import { NO_ACTIVE_PALETTE_MESSAGE, RENDERER_RESET_MESSAGE } from '../utils/errorMessages';
 import type { Rect2i } from '../utils/Rect2i';
@@ -85,6 +87,12 @@ export class WebGPURenderer implements IRenderer, OverlayDrawTarget {
      */
     private isPaletteDirty: boolean = false;
 
+    /** Watches for an HDR screen; null unless this renderer is initialized on an HDR canvas. */
+    private dynamicRange: DynamicRange | null = null;
+
+    /** Whether the last palette upload applied slot intensities; compared with {@link isHDRActive} every frame. */
+    private isUploadBoosted: boolean = false;
+
     /** Demo-tier primitives and sprites, encoded in call order. */
     private readonly scene = new SceneBatch();
 
@@ -136,6 +144,15 @@ export class WebGPURenderer implements IRenderer, OverlayDrawTarget {
     }
 
     /**
+     * Whether boosted palette colors can be seen right now: an HDR canvas on an HDR screen.
+     *
+     * @returns `true` while slot intensities are applied; always `false` on a standard canvas.
+     */
+    get isHDRActive(): boolean {
+        return this.dynamicRange?.isHigh ?? false;
+    }
+
+    /**
      * Initializes the underlying render pipelines and GPU resources.
      *
      * @returns `true` when GPU resources are ready; otherwise `false`.
@@ -168,6 +185,12 @@ export class WebGPURenderer implements IRenderer, OverlayDrawTarget {
             await this.overlay.init(this.paletteBuffer);
             this.post.init(this.paletteBuffer, this.canvasFormat ?? navigator.gpu.getPreferredCanvasFormat());
 
+            // Last, so an init that throws leaves no listener behind.
+            if (this.canvasFormat === HDR_CANVAS_FORMAT) {
+                this.dynamicRange = new DynamicRange();
+                this.dynamicRange.attach();
+            }
+
             return true;
         } catch (error) {
             console.error('[WebGPURenderer] Initialization failed:', error);
@@ -198,11 +221,13 @@ export class WebGPURenderer implements IRenderer, OverlayDrawTarget {
     }
 
     /**
-     * Rejects every pending capture and releases the palette buffer, effect chains, resolve
-     * pass, and frame textures. Called on every {@link init} and when the engine drops the renderer.
+     * Rejects every pending capture, stops watching the screen, and releases the palette buffer, effect chains,
+     * resolve pass, and frame textures. Called on every {@link init} and when the engine drops the renderer.
      */
     destroy(): void {
         this.captures.destroy(RENDERER_RESET_MESSAGE);
+        this.dynamicRange?.detach();
+        this.dynamicRange = null;
         this.paletteBuffer?.destroy();
         this.paletteBuffer = null;
         this.post.destroy();
@@ -646,15 +671,19 @@ export class WebGPURenderer implements IRenderer, OverlayDrawTarget {
 
     /**
      * Uploads the palette uniform buffer when the active palette has changed
-     * since the last frame.
+     * since the last frame, or when the boost has to be switched on or off.
      */
     private flushPaletteIfDirty(): void {
-        if (this.palette && this.paletteBuffer && (this.isPaletteDirty || this.palette.isDirty)) {
+        const isBoosted = this.isHDRActive;
+        const isStale = this.isPaletteDirty || isBoosted !== this.isUploadBoosted;
+
+        if (this.palette && this.paletteBuffer && (isStale || this.palette.isDirty)) {
             // Zero slots past size (alpha 0, so the shader discards them) instead of leaving a larger old palette's colors.
             this.paletteStaging.fill(0);
-            this.palette.toFloat32ArrayInto(this.paletteStaging);
+            this.palette.toFloat32ArrayInto(this.paletteStaging, isBoosted);
             this.device.queue.writeBuffer(this.paletteBuffer, 0, this.paletteStaging);
             this.isPaletteDirty = false;
+            this.isUploadBoosted = isBoosted;
             this.palette.clearDirty();
         }
     }

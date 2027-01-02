@@ -16,6 +16,7 @@
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { stubDynamicRange } from '../__test__/dynamicRangeFixture';
 import {
     createMockGPUCanvasContext,
     createMockGPUDevice,
@@ -26,6 +27,7 @@ import type { BitmapFont } from '../assets/BitmapFont';
 import { Palette } from '../assets/Palette';
 import { CycleEffect, PaletteEffectManager } from '../assets/PaletteEffect';
 import type { SpriteSheet } from '../assets/SpriteSheet';
+import { HDR_CANVAS_FORMAT } from '../core/WebGPUContext';
 import { Color32 } from '../utils/Color32';
 import { Rect2i } from '../utils/Rect2i';
 import { Vector2i } from '../utils/Vector2i';
@@ -1769,5 +1771,181 @@ describe('destroy (BT-756)', () => {
         } finally {
             uninstallMockNavigatorGPU();
         }
+    });
+});
+
+describe('hdr palette boost', () => {
+    /** Palette slot holding white in every test palette. */
+    const WHITE_SLOT = 1;
+
+    /** Red channel uploaded for a white slot at intensity 4. */
+    const BOOSTED_WHITE = 1.8248;
+
+    beforeAll(() => {
+        installMockNavigatorGPU();
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
+    afterAll(() => {
+        uninstallMockNavigatorGPU();
+    });
+
+    /** Creates a 16-color palette whose white slot has the given intensity. */
+    function makeWhitePalette(intensity: number): Palette {
+        const palette = new Palette(16);
+
+        palette.set(WHITE_SLOT, Color32.white);
+        palette.setIntensity(WHITE_SLOT, intensity);
+
+        return palette;
+    }
+
+    /**
+     * Initializes a renderer with a boosted white slot and records what each palette upload wrote to that slot.
+     *
+     * @param canvasFormat - Format the canvas was configured with.
+     * @returns The renderer, a one-frame helper, and the red channel of the white slot for every upload so far.
+     */
+    async function setUp(
+        canvasFormat: GPUTextureFormat,
+    ): Promise<{ renderer: WebGPURenderer; renderFrame: () => void; whites: number[] }> {
+        const device = createMockGPUDevice();
+        const whites: number[] = [];
+
+        // The staging array is reused, so the value is read at upload time.
+        vi.spyOn(device.queue, 'writeBuffer').mockImplementation((_buffer, _offset, data) => {
+            if (data instanceof Float32Array && data.length === 256 * 4) {
+                whites.push(data[WHITE_SLOT * 4] ?? Number.NaN);
+            }
+        });
+
+        const renderer = new WebGPURenderer(
+            device,
+            createMockGPUCanvasContext(),
+            new Vector2i(320, 240),
+            undefined,
+            undefined,
+            undefined,
+            canvasFormat,
+        );
+
+        expect(await renderer.init()).toBe(true);
+
+        renderer.setPalette(makeWhitePalette(4));
+
+        return {
+            renderer,
+            renderFrame: () => {
+                renderer.beginFrame();
+                renderer.endFrame(0);
+            },
+            whites,
+        };
+    }
+
+    it('uploads boosted colors on an hdr screen', async () => {
+        stubDynamicRange(true);
+
+        const { renderer, renderFrame, whites } = await setUp(HDR_CANVAS_FORMAT);
+
+        renderFrame();
+
+        expect(whites).toEqual([expect.closeTo(BOOSTED_WHITE, 4)]);
+        expect(renderer.isHDRActive).toBe(true);
+    });
+
+    it('uploads authored colors on a standard screen', async () => {
+        stubDynamicRange(false);
+
+        const { renderer, renderFrame, whites } = await setUp(HDR_CANVAS_FORMAT);
+
+        renderFrame();
+
+        expect(whites).toEqual([1]);
+        expect(renderer.isHDRActive).toBe(false);
+    });
+
+    it('uploads again when the screen changes and the palette is clean', async () => {
+        const screen = stubDynamicRange(false);
+        const { renderFrame, whites } = await setUp(HDR_CANVAS_FORMAT);
+
+        renderFrame();
+        screen.change(true);
+        renderFrame();
+        renderFrame();
+
+        expect(whites).toEqual([1, expect.closeTo(BOOSTED_WHITE, 4)]);
+
+        screen.change(false);
+        renderFrame();
+        renderFrame();
+
+        expect(whites).toEqual([1, expect.closeTo(BOOSTED_WHITE, 4), 1]);
+    });
+
+    it('never boosts on a standard canvas', async () => {
+        const { matchMedia } = stubDynamicRange(true);
+        const { renderer, renderFrame, whites } = await setUp('bgra8unorm');
+
+        renderFrame();
+        renderFrame();
+
+        expect(whites).toEqual([1]);
+        expect(matchMedia).not.toHaveBeenCalled();
+        expect(renderer.isHDRActive).toBe(false);
+    });
+
+    it('leaves no glow after switching palettes', async () => {
+        stubDynamicRange(true);
+
+        const { renderer, renderFrame, whites } = await setUp(HDR_CANVAS_FORMAT);
+
+        renderFrame();
+        renderer.setPalette(makeWhitePalette(1));
+        renderFrame();
+
+        expect(whites).toEqual([expect.closeTo(BOOSTED_WHITE, 4), 1]);
+    });
+
+    it('stops watching the screen on destroy', async () => {
+        const screen = stubDynamicRange(true);
+        const { renderer, renderFrame, whites } = await setUp(HDR_CANVAS_FORMAT);
+
+        renderFrame();
+        renderer.destroy();
+        screen.change(false);
+        renderFrame();
+
+        expect(screen.removeListener).toHaveBeenCalledOnce();
+        expect(screen.removeListener.mock.calls).toEqual(screen.addListener.mock.calls);
+        expect(whites).toHaveLength(1);
+        expect(renderer.isHDRActive).toBe(false);
+    });
+
+    it('fills the new palette buffer and keeps one listener after a repeated init', async () => {
+        const screen = stubDynamicRange(true);
+        const { renderer, renderFrame, whites } = await setUp(HDR_CANVAS_FORMAT);
+
+        renderFrame();
+
+        expect(await renderer.init()).toBe(true);
+
+        renderFrame();
+
+        expect(whites).toEqual([expect.closeTo(BOOSTED_WHITE, 4), expect.closeTo(BOOSTED_WHITE, 4)]);
+
+        screen.change(false);
+
+        expect(await renderer.init()).toBe(true);
+
+        renderFrame();
+        renderFrame();
+
+        expect(whites.slice(2)).toEqual([1]);
+        expect(screen.addListener).toHaveBeenCalledTimes(3);
+        expect(screen.removeListener).toHaveBeenCalledTimes(2);
     });
 });

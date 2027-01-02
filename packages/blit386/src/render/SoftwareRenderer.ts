@@ -41,6 +41,9 @@ export class SoftwareRenderer implements IRenderer, OverlayDrawTarget {
     /** Vertices emitted for one filled rect or sprite quad (matches WebGPU batching). */
     private static readonly QUAD_VERTEX_COUNT = 6;
 
+    /** Always `false`: a 2D canvas shows the authored colors. */
+    readonly isHDRActive = false;
+
     private readonly canvas: HTMLCanvasElement;
     private readonly displaySize: Vector2i;
     private readonly outputSize: Vector2i;

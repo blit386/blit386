@@ -405,6 +405,21 @@ export const lifecycle = {
     },
 
     /**
+     * Whether palette slots with an intensity above `1` (see {@link Palette#setIntensity}) are shown brighter than
+     * white right now.
+     *
+     * Needs three things: {@link HardwareSettings#isHDREnabled}, a browser that accepted the HDR canvas on WebGPU, and
+     * an HDR screen. It is not fixed for the session: it changes when the window moves to another screen, or when the
+     * user turns HDR on or off. While it is `false`, every slot shows its plain color.
+     *
+     * @since 1.11.0
+     * @returns `true` while boosted colors are shown; `false` before init and on the software renderer.
+     */
+    get isHDRActive(): boolean {
+        return BTAPI.instance.isHDRActive();
+    },
+
+    /**
      * Captures the next rendered frame as a PNG blob.
      *
      * The returned promise resolves after the next render pass has completed. By default
