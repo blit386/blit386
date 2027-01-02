@@ -20,6 +20,7 @@ import { stubDynamicRange } from '../__test__/dynamicRangeFixture';
 import {
     createMockGPUCanvasContext,
     createMockGPUDevice,
+    createMockGPUTexture,
     installMockNavigatorGPU,
     uninstallMockNavigatorGPU,
 } from '../__test__/webgpu-mock';
@@ -1947,5 +1948,143 @@ describe('hdr palette boost', () => {
         expect(whites.slice(2)).toEqual([1]);
         expect(screen.addListener).toHaveBeenCalledTimes(3);
         expect(screen.removeListener).toHaveBeenCalledTimes(2);
+    });
+
+    /** Every way to request a capture, by name; each has its own slot. */
+    const CAPTURE_REQUESTS = [
+        ['captureFrame', (renderer: WebGPURenderer) => renderer.captureFrame()],
+        ['captureFrameAtDisplaySize', (renderer: WebGPURenderer) => renderer.captureFrameAtDisplaySize()],
+        ['captureFrameForShortcut', (renderer: WebGPURenderer) => renderer.captureFrameForShortcut()],
+    ] as const;
+
+    /** Stubs the browser PNG encoder, so a capture settles. */
+    function stubPNGEncoder(): void {
+        vi.stubGlobal('ImageData', class {});
+        vi.stubGlobal(
+            'OffscreenCanvas',
+            class {
+                getContext(): { putImageData: () => void } {
+                    return { putImageData: () => undefined };
+                }
+
+                convertToBlob(): Promise<Blob> {
+                    return Promise.resolve(new Blob());
+                }
+            },
+        );
+    }
+
+    it.each(CAPTURE_REQUESTS)(
+        'uploads authored colors for the captured frame and boosts the next one: %s',
+        async (_name, request) => {
+            stubDynamicRange(true);
+            stubPNGEncoder();
+
+            const { renderer, renderFrame, whites } = await setUp(HDR_CANVAS_FORMAT);
+
+            renderFrame();
+
+            const capture = request(renderer);
+
+            expect(renderer.isHDRActive).toBe(true);
+
+            renderFrame();
+
+            expect(whites).toEqual([expect.closeTo(BOOSTED_WHITE, 4), 1]);
+
+            renderFrame();
+            renderFrame();
+
+            expect(whites).toEqual([expect.closeTo(BOOSTED_WHITE, 4), 1, expect.closeTo(BOOSTED_WHITE, 4)]);
+            await expect(capture).resolves.toBeInstanceOf(Blob);
+        },
+    );
+
+    it('boosts again after a reset rejects a pending capture', async () => {
+        stubDynamicRange(true);
+
+        const { renderer, renderFrame, whites } = await setUp(HDR_CANVAS_FORMAT);
+
+        renderFrame();
+
+        const capture = renderer.captureFrame();
+        const rejection = expect(capture).rejects.toThrow('renderer was reset');
+
+        expect(await renderer.init()).toBe(true);
+        await rejection;
+
+        renderFrame();
+
+        expect(whites).toEqual([expect.closeTo(BOOSTED_WHITE, 4), expect.closeTo(BOOSTED_WHITE, 4)]);
+    });
+
+    it('does not upload again for a capture when nothing is boosted by the screen', async () => {
+        stubDynamicRange(false);
+        stubPNGEncoder();
+
+        const { renderer, renderFrame, whites } = await setUp(HDR_CANVAS_FORMAT);
+
+        renderFrame();
+
+        const capture = renderer.captureFrame();
+
+        renderFrame();
+        renderFrame();
+        await capture;
+
+        expect(whites).toEqual([1]);
+    });
+
+    it('keeps a capture authored when the frame it was meant for is skipped', async () => {
+        stubDynamicRange(true);
+        stubPNGEncoder();
+
+        const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const { renderer, renderFrame, whites } = await setUp(HDR_CANVAS_FORMAT);
+        const { context } = renderer as unknown as { context: GPUCanvasContext };
+
+        renderFrame();
+
+        const capture = renderer.captureFrame();
+
+        vi.spyOn(context, 'getCurrentTexture').mockReturnValueOnce(createMockGPUTexture(0, 0));
+        renderFrame();
+
+        expect(warnSpy).toHaveBeenCalledOnce();
+        expect(whites).toHaveLength(1);
+
+        warnSpy.mockRestore();
+        renderFrame();
+        renderFrame();
+        await capture;
+
+        expect(whites).toEqual([expect.closeTo(BOOSTED_WHITE, 4), 1, expect.closeTo(BOOSTED_WHITE, 4)]);
+    });
+
+    it('copies all three captures with half-float rows on an hdr canvas', async () => {
+        stubDynamicRange(true);
+        stubPNGEncoder();
+
+        const { renderer, renderFrame } = await setUp(HDR_CANVAS_FORMAT);
+        const { context, device } = renderer as unknown as { context: GPUCanvasContext; device: GPUDevice };
+        const encoder = device.createCommandEncoder();
+        const copy = vi.spyOn(encoder, 'copyTextureToBuffer');
+
+        vi.spyOn(device, 'createCommandEncoder').mockReturnValue(encoder);
+        vi.spyOn(context, 'getCurrentTexture').mockReturnValue({
+            ...createMockGPUTexture(640, 480),
+            format: HDR_CANVAS_FORMAT,
+        });
+        vi.spyOn(device, 'createTexture').mockImplementation((descriptor) => ({
+            ...createMockGPUTexture(320, 240),
+            format: descriptor.format,
+        }));
+
+        const captures = CAPTURE_REQUESTS.map(([, request]) => request(renderer));
+
+        renderFrame();
+        await Promise.all(captures);
+
+        expect(copy.mock.calls.map(([, destination]) => destination.bytesPerRow)).toEqual([5120, 2560, 2560]);
     });
 });

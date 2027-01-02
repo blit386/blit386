@@ -10,10 +10,12 @@ import { PNG } from 'pngjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createMockGPUDevice, createMockGPUTexture } from '../__test__/webgpu-mock';
+import { HDR_CANVAS_FORMAT } from '../core/WebGPUContext';
 import {
     alignedBytesPerRow,
     downloadBlob,
     FrameCapture,
+    halfFloatBufferToPNG,
     pixelBufferToPNG,
     swizzleBGRAtoRGBA,
     toStraightAlpha,
@@ -260,6 +262,21 @@ describe('FrameCapture', () => {
         expect(destArg.bytesPerRow).toBe(alignedBytesPerRow(320));
     });
 
+    it('reserves eight bytes per half-float pixel before applying row alignment', () => {
+        const capture = new FrameCapture();
+        const device = createMockGPUDevice();
+        const createBuffer = vi.spyOn(device, 'createBuffer');
+        const texture: GPUTexture = { ...createMockGPUTexture(320, 180), format: HDR_CANVAS_FORMAT };
+        const copyTextureToBuffer = vi.fn();
+        const encoder = { ...device.createCommandEncoder(), copyTextureToBuffer };
+
+        capture.executeInEncoder(device, texture, encoder);
+
+        expect(copyTextureToBuffer.mock.calls[0]?.[1].bytesPerRow).toBe(2560);
+        expect(createBuffer.mock.calls[0]?.[0].size).toBe(2560 * 180);
+        expect(alignedBytesPerRow(321, HDR_CANVAS_FORMAT)).toBe(2816);
+    });
+
     it('should resolve with a Blob on successful capture', async () => {
         const capture = new FrameCapture();
         const capturePromise = capture.request();
@@ -443,6 +460,61 @@ describe('pixelBufferToPNG decoded dimensions (regression)', () => {
 
     afterEach(() => {
         vi.unstubAllGlobals();
+    });
+
+    it('clips boosted half floats, restores straight alpha before rounding, and skips row padding', async () => {
+        installRealPNGBrowserMocks();
+
+        const stride = alignedBytesPerRow(2, HDR_CANVAS_FORMAT);
+        const buffer = new ArrayBuffer(2 * stride);
+
+        // Binary16: opaque (4, 0.5, 0.25), transparent black, then half-alpha (0.25, 0.125, 0) and opaque white.
+        new Uint16Array(buffer).set([0x4400, 0x3800, 0x3400, 0x3c00]);
+        new Uint16Array(buffer, stride).set([0x3400, 0x3000, 0, 0x3800, 0x3c00, 0x3c00, 0x3c00, 0x3c00]);
+
+        const blob = await halfFloatBufferToPNG(buffer, 2, 2, stride);
+        const decoded = PNG.sync.read(Buffer.from(await blob.arrayBuffer()));
+
+        expect(Array.from(decoded.data)).toEqual([255, 128, 64, 255, 0, 0, 0, 0, 128, 64, 0, 128, 255, 255, 255, 255]);
+    });
+
+    it('clamps half floats outside 0 to 1 instead of wrapping or darkening them', async () => {
+        installRealPNGBrowserMocks();
+
+        const stride = alignedBytesPerRow(2, HDR_CANVAS_FORMAT);
+        const buffer = new ArrayBuffer(stride);
+
+        // Binary16: (-1, +Infinity, NaN) opaque, then (0.5, -Infinity, smallest subnormal) with alpha 2.
+        new Uint16Array(buffer).set([0xbc00, 0x7c00, 0x7e00, 0x3c00, 0x3800, 0xfc00, 0x0001, 0x4000]);
+
+        const blob = await halfFloatBufferToPNG(buffer, 2, 1, stride);
+        const decoded = PNG.sync.read(Buffer.from(await blob.arrayBuffer()));
+
+        expect(Array.from(decoded.data)).toEqual([0, 255, 0, 255, 128, 0, 0, 255]);
+    });
+
+    it('reads a half-float texture back as half floats', async () => {
+        installRealPNGBrowserMocks();
+
+        const device = createMockGPUDevice();
+        const texture: GPUTexture = { ...createMockGPUTexture(1, 1), format: HDR_CANVAS_FORMAT };
+        const staging = device.createBuffer({ size: 256, usage: GPUBufferUsage.MAP_READ });
+        const mapped = new ArrayBuffer(256);
+
+        // Binary16: opaque (1, 0.5, 0.25).
+        new Uint16Array(mapped).set([0x3c00, 0x3800, 0x3400, 0x3c00]);
+        vi.spyOn(staging, 'getMappedRange').mockReturnValue(mapped);
+        vi.spyOn(device, 'createBuffer').mockReturnValue(staging);
+
+        const capture = new FrameCapture();
+        const capturePromise = capture.request();
+
+        capture.executeInEncoder(device, texture, device.createCommandEncoder());
+        await capture.resolve(device);
+
+        const decoded = PNG.sync.read(Buffer.from(await (await capturePromise).arrayBuffer()));
+
+        expect(Array.from(decoded.data)).toEqual([255, 128, 64, 255]);
     });
 
     it('decodes to the exact width/height passed in, for a non-square retro resolution', async () => {

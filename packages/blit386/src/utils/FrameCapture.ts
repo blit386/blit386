@@ -1,15 +1,20 @@
 /**
  * Utilities for capturing a rendered WebGPU frame as a PNG blob.
  *
- * The module handles row alignment, optional BGRA swizzling, straight-alpha conversion, GPU
- * readback, and browser-side PNG encoding.
+ * The module handles row alignment, optional BGRA swizzling, half-float decoding, straight-alpha
+ * conversion, GPU readback, and browser-side PNG encoding.
  */
+
+import { HDR_CANVAS_FORMAT } from '../core/WebGPUContext';
 
 /** WebGPU row alignment requirement (bytes per row must be a multiple of 256). */
 const BYTES_PER_ROW_ALIGNMENT = 256;
 
-/** Bytes per pixel for RGBA/BGRA pixel data. */
+/** Bytes per pixel for 8-bit RGBA/BGRA pixel data. */
 const BYTES_PER_PIXEL = 4;
+
+/** Bytes per pixel for an {@link HDR_CANVAS_FORMAT} texture: four half-float channels. */
+const HALF_FLOAT_BYTES_PER_PIXEL = 4 * Uint16Array.BYTES_PER_ELEMENT;
 
 /** Promise resolve callback for a pending frame capture. */
 type Resolve = (blob: Blob) => void;
@@ -41,10 +46,11 @@ export interface FrameCaptureOptions {
  * Calculates the WebGPU-aligned byte size per row for a given image width.
  *
  * @param width - Image width in pixels.
+ * @param format - Format of the texture being copied; omitted means an 8-bit one.
  * @returns Byte count per row, padded to the GPU alignment boundary.
  */
-export function alignedBytesPerRow(width: number): number {
-    const unaligned = width * BYTES_PER_PIXEL;
+export function alignedBytesPerRow(width: number, format?: GPUTextureFormat): number {
+    const unaligned = width * (format === HDR_CANVAS_FORMAT ? HALF_FLOAT_BYTES_PER_PIXEL : BYTES_PER_PIXEL);
 
     return Math.ceil(unaligned / BYTES_PER_ROW_ALIGNMENT) * BYTES_PER_ROW_ALIGNMENT;
 }
@@ -126,17 +132,31 @@ export async function pixelBufferToPNG(
 
     toStraightAlpha(pixels);
 
-    const imageData = new ImageData(pixels, width, height);
-    const offscreen = new OffscreenCanvas(width, height);
-    const ctx = offscreen.getContext('2d');
+    return await encodePNG(pixels, width, height);
+}
 
-    if (!ctx) {
-        throw new Error('Failed to create 2D context on OffscreenCanvas');
-    }
+/**
+ * Converts a raw half-float pixel buffer, read back from an {@link HDR_CANVAS_FORMAT} texture, into a PNG image Blob.
+ * Straight alpha is restored before rounding to 8 bits, and values outside 0 to 1 are clamped.
+ *
+ * @param buffer - Raw premultiplied RGBA half-float data (potentially padded).
+ * @param width - Image width in pixels.
+ * @param height - Image height in pixels.
+ * @param paddedBytesPerRow - Bytes per row including GPU alignment padding.
+ * @returns PNG-encoded Blob.
+ * @throws Error when an `OffscreenCanvas` 2D context cannot be created.
+ */
+export async function halfFloatBufferToPNG(
+    buffer: ArrayBuffer,
+    width: number,
+    height: number,
+    paddedBytesPerRow: number,
+): Promise<Blob> {
+    const pixels = new Uint8ClampedArray(width * height * BYTES_PER_PIXEL);
 
-    ctx.putImageData(imageData, 0, 0);
+    unpackHalfFloats(buffer, width, paddedBytesPerRow, pixels);
 
-    return await offscreen.convertToBlob({ type: 'image/png' });
+    return await encodePNG(pixels, width, height);
 }
 
 /**
@@ -202,8 +222,8 @@ export class FrameCapture {
     /** Padded bytes per row used in the staging buffer. */
     private paddedBytesPerRow = 0;
 
-    /** Whether the source format is BGRA. */
-    private isBGRA = false;
+    /** Format of the texture the staging buffer was copied from. */
+    private format: GPUTextureFormat = 'rgba8unorm';
 
     /**
      * Returns true if a capture is queued and waiting for the next frame.
@@ -256,8 +276,8 @@ export class FrameCapture {
     executeInEncoder(device: GPUDevice, texture: GPUTexture, commandEncoder: GPUCommandEncoder): void {
         this.width = texture.width;
         this.height = texture.height;
-        this.paddedBytesPerRow = alignedBytesPerRow(this.width);
-        this.isBGRA = texture.format === 'bgra8unorm';
+        this.format = texture.format;
+        this.paddedBytesPerRow = alignedBytesPerRow(this.width, this.format);
 
         const bufferSize = this.paddedBytesPerRow * this.height;
 
@@ -298,7 +318,16 @@ export class FrameCapture {
             await buffer.mapAsync(GPUMapMode.READ);
 
             const data = buffer.getMappedRange();
-            const blob = await pixelBufferToPNG(data, this.width, this.height, this.paddedBytesPerRow, this.isBGRA);
+            const blob =
+                this.format === HDR_CANVAS_FORMAT
+                    ? await halfFloatBufferToPNG(data, this.width, this.height, this.paddedBytesPerRow)
+                    : await pixelBufferToPNG(
+                          data,
+                          this.width,
+                          this.height,
+                          this.paddedBytesPerRow,
+                          this.format === 'bgra8unorm',
+                      );
 
             buffer.unmap();
             buffer.destroy();
@@ -319,4 +348,83 @@ export class FrameCapture {
             this.stagingBuffer = null;
         }
     }
+}
+
+/**
+ * Encodes tightly packed straight-alpha pixels as a PNG.
+ *
+ * @param pixels - RGBA pixels (4 bytes per pixel, no row padding).
+ * @param width - Image width in pixels.
+ * @param height - Image height in pixels.
+ * @returns PNG-encoded Blob.
+ * @throws Error when an `OffscreenCanvas` 2D context cannot be created.
+ */
+async function encodePNG(pixels: Uint8ClampedArray<ArrayBuffer>, width: number, height: number): Promise<Blob> {
+    const imageData = new ImageData(pixels, width, height);
+    const offscreen = new OffscreenCanvas(width, height);
+    const ctx = offscreen.getContext('2d');
+
+    if (!ctx) {
+        throw new Error('Failed to create 2D context on OffscreenCanvas');
+    }
+
+    ctx.putImageData(imageData, 0, 0);
+
+    return await offscreen.convertToBlob({ type: 'image/png' });
+}
+
+/**
+ * Converts padded premultiplied half-float rows to packed straight-alpha 8-bit pixels.
+ *
+ * @param buffer - Padded RGBA half-float rows.
+ * @param width - Image width in pixels.
+ * @param paddedBytesPerRow - Bytes per row including GPU alignment padding.
+ * @param pixels - Packed RGBA destination, filled with zeros by the caller.
+ */
+function unpackHalfFloats(
+    buffer: ArrayBuffer,
+    width: number,
+    paddedBytesPerRow: number,
+    pixels: Uint8ClampedArray,
+): void {
+    const source = new DataView(buffer);
+
+    for (let dst = 0; dst < pixels.length; dst += BYTES_PER_PIXEL) {
+        const pixel = dst / BYTES_PER_PIXEL;
+        const src = Math.floor(pixel / width) * paddedBytesPerRow + (pixel % width) * HALF_FLOAT_BYTES_PER_PIXEL;
+        const alpha = Math.min(readChannel(source, src + 6), 1);
+
+        if (alpha > 0) {
+            const scale = 255 / alpha;
+
+            // Uint8ClampedArray rounds and clamps on assignment.
+            // eslint-disable-next-line security/detect-object-injection -- typed array indexed by loop counter
+            pixels[dst] = readChannel(source, src) * scale;
+            pixels[dst + 1] = readChannel(source, src + 2) * scale;
+            pixels[dst + 2] = readChannel(source, src + 4) * scale;
+            pixels[dst + 3] = alpha * 255;
+        }
+    }
+}
+
+/**
+ * Reads one half-float channel; `Float16Array` is newer than the ES2022 runtimes the engine supports.
+ *
+ * @param source - Mapped GPU data.
+ * @param offset - Byte offset of the channel.
+ * @returns Channel value, with negative values and NaN read as 0. Infinity reads as a large finite number.
+ */
+function readChannel(source: DataView, offset: number): number {
+    const bits = source.getUint16(offset, true);
+
+    // 0x7c00 is +Infinity. Above it are the NaNs, then every value with the sign bit set.
+    if (bits > 0x7c00) {
+        return 0;
+    }
+
+    const exponent = bits >> 10;
+    const fraction = bits & 0x03ff;
+
+    // Subnormals lack the implicit leading one. Both cases account for ten fraction bits.
+    return exponent === 0 ? fraction * 2 ** -24 : (1024 + fraction) * 2 ** (exponent - 25);
 }

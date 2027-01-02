@@ -90,7 +90,7 @@ export class WebGPURenderer implements IRenderer, OverlayDrawTarget {
     /** Watches for an HDR screen; null unless this renderer is initialized on an HDR canvas. */
     private dynamicRange: DynamicRange | null = null;
 
-    /** Whether the last palette upload applied slot intensities; compared with {@link isHDRActive} every frame. */
+    /** Whether the last palette upload applied slot intensities; compared with what the current frame needs. */
     private isUploadBoosted: boolean = false;
 
     /** Demo-tier primitives and sprites, encoded in call order. */
@@ -146,7 +146,8 @@ export class WebGPURenderer implements IRenderer, OverlayDrawTarget {
     /**
      * Whether boosted palette colors can be seen right now: an HDR canvas on an HDR screen.
      *
-     * @returns `true` while slot intensities are applied; always `false` on a standard canvas.
+     * @returns `true` on an HDR screen, also during a captured frame, which is drawn in the authored colors; always
+     *   `false` on a standard canvas.
      */
     get isHDRActive(): boolean {
         return this.dynamicRange?.isHigh ?? false;
@@ -671,10 +672,11 @@ export class WebGPURenderer implements IRenderer, OverlayDrawTarget {
 
     /**
      * Uploads the palette uniform buffer when the active palette has changed
-     * since the last frame, or when the boost has to be switched on or off.
+     * since the last frame, or when the boost has to be switched on or off. A frame
+     * that will be captured is never boosted, so the PNG keeps the authored colors.
      */
     private flushPaletteIfDirty(): void {
-        const isBoosted = this.isHDRActive;
+        const isBoosted = this.isHDRActive && !this.captures.hasPending();
         const isStale = this.isPaletteDirty || isBoosted !== this.isUploadBoosted;
 
         if (this.palette && this.paletteBuffer && (isStale || this.palette.isDirty)) {

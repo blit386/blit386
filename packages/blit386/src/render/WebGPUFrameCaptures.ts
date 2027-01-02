@@ -73,6 +73,15 @@ export class WebGPUFrameCaptures {
     }
 
     /**
+     * Whether any slot waits for the next frame. Called every frame, so it allocates nothing.
+     *
+     * @returns `true` from a request until {@link resolve} starts its readback, or until it is rejected.
+     */
+    hasPending(): boolean {
+        return this.output.hasPending() || this.display.hasPending() || this.shortcut.hasPending();
+    }
+
+    /**
      * Rejects every pending capture and releases the logical capture target.
      *
      * @param message - Rejection message.
