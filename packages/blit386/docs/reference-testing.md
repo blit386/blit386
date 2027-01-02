@@ -100,7 +100,8 @@ longer pass a WebGPU baseline by accident.
   page that seeks to it with `BT.renderAt` must match byte for byte, on both backends
 - HDR - no snapshots: under a mocked `(dynamic-range: high)` answer, palette slots with an intensity must match byte for
   byte. Without an HDR screen, screenshots of the page are compared with the same page without `isHDREnabled` and with
-  the software backend; on one, `BT.captureFrame()` is compared with the software backend
+  the software backend; on one, `BT.captureFrame()` is compared with the software backend, and the WebGPU screenshot
+  must differ from the software one, which proves the boost
 - Camera - camera offset transforms applied to all geometry
 - Fonts - placeholder text rendering at known positions
 - Overlay - every overlay section at once (top bars, renderer diagnostics row, timing chart with tags, audio meter bars

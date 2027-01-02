@@ -1738,6 +1738,26 @@ describe('post-process effects', () => {
         expect(pixelEffect.updateSpy).toHaveBeenCalledTimes(1);
         expect(displayEffect.updateSpy).toHaveBeenCalledTimes(1);
     });
+
+    it('initializes display effects with the format of an hdr canvas', async () => {
+        const r = new WebGPURenderer(
+            createMockGPUDevice(),
+            createMockGPUCanvasContext(),
+            new Vector2i(320, 240),
+            new Vector2i(640, 480),
+            undefined,
+            undefined,
+            HDR_CANVAS_FORMAT,
+        );
+
+        await r.init();
+
+        const effect = createStubEffect('display');
+
+        r.addEffect(effect);
+
+        expect(effect.initSpy.mock.calls[0]?.[1]).toBe('rgba16float');
+    });
 });
 
 describe('destroy (BT-756)', () => {

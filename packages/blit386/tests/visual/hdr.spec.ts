@@ -62,8 +62,8 @@ async function capturePixels(page: Page): Promise<Buffer> {
 
 /**
  * Palette slots with an HDR intensity must look like their authored colors wherever HDR is not shown: on a standard
- * screen, on the software backend, and in a captured frame. Renders `hdr.html` and compares byte for byte, with no
- * stored baseline.
+ * screen, on the software backend, and in a captured frame. On an HDR screen the canvas itself must look different.
+ * Renders `hdr.html` and compares byte for byte, with no stored baseline.
  */
 test.describe('HDR palette intensity', () => {
     test('should render boosted slots identically on WebGPU and software without an HDR screen', async ({ page }) => {
@@ -107,12 +107,18 @@ test.describe('HDR palette intensity', () => {
         // Without this, a browser that refuses the HDR canvas would pass with nothing boosted.
         expect(await page.evaluate(() => (window as unknown as HDRWindow).BT.isHDRActive)).toBe(true);
 
+        // Before the capture, which draws its one frame without the boost.
+        const gpuScreen = await page.locator('canvas').screenshot();
         const gpu = await capturePixels(page);
 
         expect(await openFixture(page, '/hdr.html?backend=software')).toBe('software');
 
+        const softwareScreen = await page.locator('canvas').screenshot();
         const software = await capturePixels(page);
 
         expect(Buffer.compare(gpu, software)).toBe(0);
+
+        // The screen does show the boost, so the captures are equal because the engine left it out.
+        expect(Buffer.compare(gpuScreen, softwareScreen)).not.toBe(0);
     });
 });

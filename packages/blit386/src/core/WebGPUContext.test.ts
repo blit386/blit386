@@ -396,8 +396,13 @@ describe('initWebGPU', () => {
 
         it.each([
             ['the browser ignores tone mapping', { getConfiguration: () => ({}) as GPUCanvasConfigurationOut }],
+            [
+                'the browser reads back standard tone mapping',
+                { getConfiguration: () => ({ toneMapping: { mode: 'standard' } }) as GPUCanvasConfigurationOut },
+            ],
             ['getConfiguration is missing', {}],
         ])('returns to the standard format when %s', async (_reason, overrides) => {
+            const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
             const { context, configure } = createSpiedContext(overrides);
             const result = await initWebGPU(createMockCanvas(context), displaySize, undefined, true);
 
@@ -409,6 +414,8 @@ describe('initWebGPU', () => {
                 usage,
             });
             expect(result?.canvasFormat).toBe('bgra8unorm');
+            expect(warnSpy).toHaveBeenCalledOnce();
+            expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('HDR'));
         });
 
         it('returns to the standard format when the hdr configuration throws', async () => {
@@ -441,6 +448,8 @@ describe('initWebGPU', () => {
         });
 
         it('destroys the device and rethrows when the standard configuration throws after hdr is refused', async () => {
+            vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
             const destroy = vi.fn();
             const failure = new Error('configure failed');
             const { context, configure } = createSpiedContext();

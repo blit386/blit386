@@ -78,6 +78,8 @@ describe('RendererSetup hdr canvas', () => {
     });
 
     it('renders into the standard canvas on webgpu when the browser refuses hdr', async () => {
+        vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
         expect(await boot({ isHDREnabled: true }, false)).toEqual({
             configured: [HDR_CANVAS_FORMAT, 'bgra8unorm'],
             rendered: ['bgra8unorm'],

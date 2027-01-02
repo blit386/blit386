@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { Color32 } from '../utils/Color32';
-import { paletteIntensityError } from '../utils/errorMessages';
+import { PALETTE_JSON_INTENSITIES_MESSAGE, paletteIntensityError } from '../utils/errorMessages';
 import { Palette } from './Palette';
 import { C64_HEX, CGA_HEX, GAMEBOY_HEX, NES_HEX, PICO8_HEX, VGA_HEX } from './palettes/presetData';
 
@@ -714,8 +714,17 @@ describe('Palette intensity', () => {
             expect(Palette.fromJSON(saved).getIntensity(1)).toBe(intensity);
         }
 
-        for (const intensities of [null, [1], [1, 0], [1, '2'], [1, 101], [2, 1], [1, 1, 1]]) {
-            expect(() => Palette.fromJSON({ ...plain, intensities })).toThrow();
+        for (const intensities of [null, [1], [1, 1, 1]]) {
+            expect(() => Palette.fromJSON({ ...plain, intensities })).toThrow(PALETTE_JSON_INTENSITIES_MESSAGE);
+        }
+
+        for (const intensities of [
+            [1, 0],
+            [1, '2'],
+            [1, 101],
+            [2, 1],
+        ]) {
+            expect(() => Palette.fromJSON({ ...plain, intensities })).toThrow(RangeError);
         }
     });
 });

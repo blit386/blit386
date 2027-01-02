@@ -205,7 +205,8 @@ function configureContext(context: GPUCanvasContext, device: GPUDevice, isHDREna
 
 /**
  * Tries the HDR canvas and reads it back, because a browser without HDR support ignores the tone mapping request
- * instead of reporting it. Never throws: on `false` the caller configures the standard canvas.
+ * instead of reporting it. Never throws: on `false` it has logged a warning, and the caller configures the standard
+ * canvas.
  *
  * @param context - The canvas WebGPU context to configure.
  * @param shared - The configuration both canvases share.
@@ -215,7 +216,13 @@ function configureHDR(context: GPUCanvasContext, shared: Omit<GPUCanvasConfigura
     try {
         context.configure({ ...shared, format: HDR_CANVAS_FORMAT, toneMapping: { mode: 'extended' } });
 
-        return context.getConfiguration?.()?.toneMapping?.mode === 'extended';
+        if (context.getConfiguration?.()?.toneMapping?.mode === 'extended') {
+            return true;
+        }
+
+        console.warn('[BT] HDR canvas not available, using the standard canvas: extended tone mapping not confirmed');
+
+        return false;
     } catch (err) {
         console.warn('[BT] HDR canvas not available, using the standard canvas:', err);
 
