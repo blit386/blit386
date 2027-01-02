@@ -377,7 +377,8 @@ struct Params {
 @fragment
 fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     let c = textureSample(src, samp, in.uv);
-    return vec4<f32>(pow(c.rgb, vec3<f32>(params.intensity)), c.a);
+    // On an HDR canvas a color can be below 0, where pow() has no valid result.
+    return vec4<f32>(pow(max(c.rgb, vec3<f32>(0.0)), vec3<f32>(params.intensity)), c.a);
 }`;
 
   protected writeUniforms(_dt: number, _sourceSize: Vector2i): void {
