@@ -517,6 +517,38 @@ describe('pixelBufferToPNG decoded dimensions (regression)', () => {
         expect(Array.from(decoded.data)).toEqual([255, 128, 64, 255]);
     });
 
+    it('decodes a capture with its own layout when the next one is recorded during the GPU wait', async () => {
+        installRealPNGBrowserMocks();
+
+        const device = createMockGPUDevice();
+        const encoder = device.createCommandEncoder();
+        const staging = device.createBuffer({ size: 512, usage: GPUBufferUsage.MAP_READ });
+        const mapped = new ArrayBuffer(512);
+
+        // One 8-bit pixel per row, each row padded to 256 bytes.
+        new Uint8Array(mapped).set([10, 20, 30, 255]);
+        new Uint8Array(mapped, 256).set([40, 50, 60, 255]);
+        vi.spyOn(staging, 'getMappedRange').mockReturnValue(mapped);
+        vi.spyOn(device, 'createBuffer').mockReturnValueOnce(staging);
+
+        const capture = new FrameCapture();
+        const capturePromise = capture.request();
+
+        capture.executeInEncoder(device, { ...createMockGPUTexture(1, 2), format: 'rgba8unorm' }, encoder);
+
+        const readback = capture.resolve(device);
+
+        // Another width, height, row padding, and format, like a capture right after a resize.
+        void capture.request();
+        capture.executeInEncoder(device, { ...createMockGPUTexture(65, 1), format: HDR_CANVAS_FORMAT }, encoder);
+        await readback;
+
+        const decoded = PNG.sync.read(Buffer.from(await (await capturePromise).arrayBuffer()));
+
+        expect([decoded.width, decoded.height]).toEqual([1, 2]);
+        expect(Array.from(decoded.data)).toEqual([10, 20, 30, 255, 40, 50, 60, 255]);
+    });
+
     it('decodes to the exact width/height passed in, for a non-square retro resolution', async () => {
         installRealPNGBrowserMocks();
 

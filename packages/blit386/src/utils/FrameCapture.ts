@@ -72,9 +72,9 @@ export function swizzleBGRAtoRGBA(data: Uint8ClampedArray): void {
 }
 
 /**
- * Converts premultiplied RGBA to straight RGBA in place. The WebGPU canvas is configured with
- * `alphaMode: 'premultiplied'`, so every readback holds `rgb * a`, while `ImageData` expects straight
- * alpha. Opaque and fully transparent pixels are left as they are.
+ * Converts premultiplied RGBA to straight RGBA in place. The resolve pass writes premultiplied colors
+ * whatever the canvas `alphaMode` is, so every readback holds `rgb * a`, while `ImageData` expects
+ * straight alpha. Opaque and fully transparent pixels are left as they are.
  *
  * @param data - Pixel array in RGBA order (4 bytes per pixel), premultiplied.
  */
@@ -154,7 +154,7 @@ export async function halfFloatBufferToPNG(
 ): Promise<Blob> {
     const pixels = new Uint8ClampedArray(width * height * BYTES_PER_PIXEL);
 
-    unpackHalfFloats(buffer, width, paddedBytesPerRow, pixels);
+    unpackHalfFloats(buffer, width, height, paddedBytesPerRow, pixels);
 
     return await encodePNG(pixels, width, height);
 }
@@ -304,6 +304,9 @@ export class FrameCapture {
         const reject = this.pendingReject;
         const buffer = this.stagingBuffer;
 
+        // Copied before the first await: the next capture in this slot overwrites the fields.
+        const { width, height, paddedBytesPerRow, format } = this;
+
         // Clear pending state immediately so the next frame is not affected.
         this.pendingResolve = null;
         this.pendingReject = null;
@@ -319,15 +322,9 @@ export class FrameCapture {
 
             const data = buffer.getMappedRange();
             const blob =
-                this.format === HDR_CANVAS_FORMAT
-                    ? await halfFloatBufferToPNG(data, this.width, this.height, this.paddedBytesPerRow)
-                    : await pixelBufferToPNG(
-                          data,
-                          this.width,
-                          this.height,
-                          this.paddedBytesPerRow,
-                          this.format === 'bgra8unorm',
-                      );
+                format === HDR_CANVAS_FORMAT
+                    ? await halfFloatBufferToPNG(data, width, height, paddedBytesPerRow)
+                    : await pixelBufferToPNG(data, width, height, paddedBytesPerRow, format === 'bgra8unorm');
 
             buffer.unmap();
             buffer.destroy();
@@ -378,31 +375,35 @@ async function encodePNG(pixels: Uint8ClampedArray<ArrayBuffer>, width: number, 
  *
  * @param buffer - Padded RGBA half-float rows.
  * @param width - Image width in pixels.
+ * @param height - Image height in pixels.
  * @param paddedBytesPerRow - Bytes per row including GPU alignment padding.
  * @param pixels - Packed RGBA destination, filled with zeros by the caller.
  */
 function unpackHalfFloats(
     buffer: ArrayBuffer,
     width: number,
+    height: number,
     paddedBytesPerRow: number,
     pixels: Uint8ClampedArray,
 ): void {
     const source = new DataView(buffer);
 
-    for (let dst = 0; dst < pixels.length; dst += BYTES_PER_PIXEL) {
-        const pixel = dst / BYTES_PER_PIXEL;
-        const src = Math.floor(pixel / width) * paddedBytesPerRow + (pixel % width) * HALF_FLOAT_BYTES_PER_PIXEL;
-        const alpha = Math.min(readChannel(source, src + 6), 1);
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            const src = y * paddedBytesPerRow + x * HALF_FLOAT_BYTES_PER_PIXEL;
+            const dst = (y * width + x) * BYTES_PER_PIXEL;
+            const alpha = Math.min(readChannel(source, src + 6), 1);
 
-        if (alpha > 0) {
-            const scale = 255 / alpha;
+            if (alpha > 0) {
+                const scale = 255 / alpha;
 
-            // Uint8ClampedArray rounds and clamps on assignment.
-            // eslint-disable-next-line security/detect-object-injection -- typed array indexed by loop counter
-            pixels[dst] = readChannel(source, src) * scale;
-            pixels[dst + 1] = readChannel(source, src + 2) * scale;
-            pixels[dst + 2] = readChannel(source, src + 4) * scale;
-            pixels[dst + 3] = alpha * 255;
+                // Uint8ClampedArray rounds and clamps on assignment.
+                // eslint-disable-next-line security/detect-object-injection -- typed array indexed by loop counters
+                pixels[dst] = readChannel(source, src) * scale;
+                pixels[dst + 1] = readChannel(source, src + 2) * scale;
+                pixels[dst + 2] = readChannel(source, src + 4) * scale;
+                pixels[dst + 3] = alpha * 255;
+            }
         }
     }
 }
