@@ -19,6 +19,22 @@ This page is editorial - release highlights and migration notes, not an exhausti
 `guides/*` reference page, or [GitHub Releases](https://github.com/blit386/blit386/releases) for the full PR-by-PR
 notes, including dependency bumps and CI changes omitted here for brevity.
 
+## Unreleased
+
+### Added
+
+- `blit386`: palette colors can be brighter than white on an HDR screen. Return `isHDREnabled: true` from `configure()`,
+  then call `palette.setIntensity(slot, 4)` for four times the light of the authored color (`1` to `100`, default `1`).
+  `palette.getIntensity(slot)` reads it back, and the new getter `BT.isHDRActive` tells you whether boosted colors are
+  shown right now. Intensities are copied, saved to JSON, cycled, swapped, and faded along with the colors. It needs
+  WebGPU, a browser that accepts an HDR canvas, and an HDR screen; everywhere else players see the authored colors, and
+  so does every frame capture. With the setting on, the page cannot show through the canvas on WebGPU. Games that do not
+  opt in look as before. See [HDR intensity](api-palette.md#hdr-intensity), [HDR canvas](api-core.md#hdr-canvas), and
+  [Choosing intensities](guide-palette.md#choosing-intensities).
+- `@blit386/kit`: the palette guide, the `use-palette` skill, and the `blit-api-names` rule cover HDR intensity: the
+  setting, `setIntensity` and `getIntensity`, `BT.isHDRActive`, which values to start from, and that a game must look
+  right without HDR.
+
 ## 1.10.2 - 2026-12-23
 
 ### Changed

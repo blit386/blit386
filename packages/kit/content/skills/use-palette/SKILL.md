@@ -56,6 +56,9 @@ update() {
 - `palette.set(index, color)` / `palette.get(index)` (methods) - write / read a slot.
 - `palette.fillBlock(start, source, transform)` (method, engine 1.7.0+) - write a transformed block of colors into
   contiguous slots; returns `start + source.length`.
+- `palette.setIntensity(index, n)` / `palette.getIntensity(index)` (methods, engine 1.11.0+) - let a slot glow brighter
+  than white on an HDR screen. Needs `isHDREnabled: true` in `configure()`; see "Colors brighter than white" in
+  `docs/palette.md` for values.
 - `BT.paletteSet(palette)` (method) - make a palette active.
 - `palette.applyHUD(startSlot?)` (method) - fill six ready-made HUD colors (white, background, label, header, dim, code)
   in one call.

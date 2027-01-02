@@ -304,8 +304,8 @@ export interface HardwareSettings {
      * that refuses the HDR canvas gets the standard one, and the game runs as usual. Read {@link BT.isHDRActive} to
      * know whether boosted colors are shown right now. Defaults to `false` in {@link defaultConfig}.
      *
-     * While this is on, the canvas is opaque: the page behind it never shows through see-through palette slots, even
-     * when the browser refuses HDR. An HDR canvas uses twice the memory of a standard one.
+     * While this is on, the WebGPU canvas is opaque: the page behind it never shows through see-through palette slots,
+     * even when the browser refuses HDR. An HDR canvas uses twice the memory of a standard one.
      *
      * @since 1.11.0
      */

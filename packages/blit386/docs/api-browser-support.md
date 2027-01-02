@@ -40,6 +40,23 @@ Build toolchain: Node.js >= 22.18.0 (LTS) and an ESM bundler (Vite, webpack, esb
 package in the browser. On Vite, the [`blit386/vite`](guide-hot-reload.md#the-blit386vite-plugin) plugin enables hot
 reload during development.
 
+## HDR canvas
+
+A game with [`isHDREnabled`](api-core.md#hdr-canvas) asks for an HDR canvas on WebGPU, then reads the canvas settings
+back to check that the browser accepted it.
+
+| Browser | Status |
+| --- | --- |
+| Chrome 131+ | Works. Older versions cannot report the canvas settings back, so they get the standard canvas |
+| Safari | Not verified yet |
+| Other browsers | Not tested |
+
+A browser that refuses the HDR canvas gets the standard one, and the game shows its authored colors. So does the
+software renderer, and so does any browser on a screen without HDR. `BT.isHDRActive` reads which case you are in.
+
+The browser also has to report an HDR screen, through the CSS media query `(dynamic-range: high)`. It does not report
+how much brighter than white that screen can go, and the amount changes with the screen's brightness setting.
+
 ## Audio formats
 
 `AudioClip.load()` (see [Loading](api-audio.md#loading)) decodes through the browser's native `decodeAudioData()`, so

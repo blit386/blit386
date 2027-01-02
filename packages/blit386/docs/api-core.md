@@ -356,6 +356,7 @@ Resolved after `configure()`; the hook may return a partial object.
 | `isCapturingPointerScroll` | `boolean` | `false` | Opt into canvas wheel `preventDefault` and `BT.pointerScrollDelta`; also gates `touch-action` (`none` when capturing, `pan-y` otherwise) so touch tap-hold-scroll follows the same opt-in (page scrolls over the canvas when off). The overlay palette band can also force capture (and `touch-action: none`) while a pointer is over it, even when this flag is `false` |
 | `isCapturingKeyboardScroll` | `boolean` | `false` | Opt into canvas `keydown` `preventDefault` for arrow keys, Space, PageUp/PageDown, Home, and End (page scrolls when off) |
 | `isWakeLockEnabled` | `boolean` | `false` | Request a screen wake lock after init to prevent mobile screen dimming/locking during gameplay (silent no-op if unsupported) |
+| `isHDREnabled` | `boolean` | `false` | Ask for an HDR canvas, so palette slots with an intensity above `1` can be brighter than white. WebGPU only; makes the canvas opaque. See [HDR canvas](#hdr-canvas) |
 | `preferredOrientation` | `PreferredOrientation` | `'any'` | Attempt `screen.orientation.lock()` after init (`'landscape'` / `'portrait'`); `'any'` skips the lock (silent no-op if unsupported) |
 | `keyboardLayout` | `'versus' \| 'single'` | `'versus'` | Built-in keyboard map: `'versus'` gives player 0 WASD and player 1 the arrows; `'single'` gives player 0 WASD and the arrows and moves player 1 to IJKL, and turns on `isCapturingKeyboardScroll` unless set explicitly. See [the input guide](guide-input.md#keyboard-layouts) |
 | `isSplashEnabled` | `boolean` | _unset_ | Play the BLIT386 splash before the game starts. Unset means shown in release builds, hidden in development. See [the splash guide](guide-splash.md) |
@@ -410,6 +411,8 @@ The overlay-related fields above (`isOverlay*`, `overlay*`) are documented in de
   [Screen orientation](api-browser-support.md#screen-orientation).
 - `isReducedMotionPreferred` is runtime state too: resolves `prefers-reduced-motion` (or a `?reducedmotion` /
   `?noreducedmotion` URL override). See [Reduced motion](#reduced-motion).
+- `isHDRActive` is runtime state too: whether boosted palette colors are shown right now. It can change while the game
+  runs. See [HDR canvas](#hdr-canvas).
 - `BT.random` is runtime state too: a live, always-present `Random` instance (time-seeded at engine start). Reseed with
   `BT.randomSeed(seed)` for reproducible runs, or open the page with `?seed=N` (since 1.7.1) - applied in `init()`
   before the demo's own `init()`, in release builds too, so a `randomSeed` call there still wins. See
@@ -432,7 +435,7 @@ value with a configure default returns that default as a fresh, mutable copy; a 
 | `camera`, `pointerPos()`, `pointerDelta()`, `systemPrintMeasure()` | a new `(0, 0)` | No camera, pointer, or font yet |
 | `pointerScrollDelta`, `gamepadCount`, `loadingAssetsCount` | `0` | Nothing tracked yet |
 | `inputString` | `''` | No key events yet |
-| `isReady`, `isSplashVisible`, `isAudioUnlocked`, `isMusicPlaying` | `false` | Nothing started |
+| `isReady`, `isSplashVisible`, `isAudioUnlocked`, `isMusicPlaying`, `isHDRActive` | `false` | Nothing started |
 | `isDown`, `isKeyDown`, `isPointerActive`, `isGamepadConnected`, and the other input queries | `false` / `0` | No input attached |
 | `nativeScreenToDisplayPos()` | `null` | No canvas yet |
 | `splashState` | `'disabled'` | The splash resolves during `init()` |
@@ -517,6 +520,69 @@ class Demo implements IBTDemo {
 
 `?reducedmotion` and `?noreducedmotion` are valueless URL flags for testing either state without changing OS settings or
 devtools media emulation; `?noreducedmotion` wins when both are present.
+
+### HDR canvas
+
+<Since symbol="BT.isHDRActive" />
+
+Set `isHDREnabled: true` in `configure()` to let palette slots go brighter than white on an HDR screen. The setting only
+prepares the canvas. Which colors glow, and how much, is up to [`palette.setIntensity()`](api-palette.md#hdr-intensity).
+
+`BT.isHDRActive` tells you whether boosted colors are shown right now:
+
+```ts twoslash
+import { BT, type HardwareSettings, type IBTDemo, Vector2i } from 'blit386';
+
+class Demo implements IBTDemo {
+  configure(): Partial<HardwareSettings> {
+    return { isHDREnabled: true };
+  }
+
+  async init(): Promise<boolean> {
+    const palette = BT.paletteCreate(16);
+
+    palette.applyHUD();
+    BT.paletteSet(palette);
+
+    return true;
+  }
+
+  update(): void {}
+
+  render(): void {
+    BT.clear(2);
+    BT.systemPrint(new Vector2i(8, 8), 1, BT.isHDRActive ? 'HDR on' : 'HDR off');
+  }
+}
+```
+
+It is `false` when any of these is true:
+
+- `BT.init()` has not set up the canvas yet.
+- `isHDREnabled` is off.
+- The software renderer is running.
+- The browser refused the HDR canvas.
+- The browser does not report an HDR screen.
+
+The first four are settled at startup. The last one can change at any time, when the player moves the window to another
+screen or turns HDR on or off in the system settings. The engine follows the change by itself on the next frame, and
+there is no change hook, so read the getter each frame if you show the state.
+
+`true` is not a promise that the player sees a difference. How much brighter than white a screen can go depends on the
+screen and its brightness setting, and a browser does not tell the game. See
+[Choosing intensities](guide-palette.md#choosing-intensities).
+
+What else changes with the setting on:
+
+- The canvas is opaque on WebGPU, even in a browser that refuses HDR: the page behind it cannot show through
+  [see-through palette slots](api-rendering.md#partially-transparent-palette-slots).
+- An HDR canvas uses twice the memory of a standard one.
+- [Display-tier effects](guide-post-process-effects.md#effects-on-an-hdr-canvas) can go past white.
+- A captured frame keeps the authored colors, so the screen dims for that one frame. `BT.isHDRActive` stays `true`
+  meanwhile. See [Captures of an HDR game](api-rendering.md#captures-of-an-hdr-game).
+
+The setting is read once at startup, and changing it during development reloads the page. Which browsers accept an HDR
+canvas is in [Browser Support](api-browser-support.md#hdr-canvas).
 
 ### Requested vs. active backend
 
@@ -777,11 +843,11 @@ BT.resume(); // keep playing from tick 192
 - An object literal passed to `BT.init(demo, canvas)` has no class to build from, so its `init()` re-runs on the same
   object and must reset every field itself.
 - State outside the instance is still yours to reset: module-level variables, objects shared between runs, DOM
-  listeners, and the palette. A seek does not restore slot colors, so build the `Palette` you pass to `BT.paletteSet()`
-  inside `init()` (or reset its slots there). Reusing one object from a module constant carries over whatever a palette
-  cycle already rotated. The splash and its fade-in are not replayed. As in the live run, palette effects that `init()`
-  starts behind the splash are dropped, so start a palette cycle you want to see from `update()` (for example on tick 0)
-  when the splash is on.
+  listeners, and the palette. A seek does not restore slot colors or intensities, so build the `Palette` you pass to
+  `BT.paletteSet()` inside `init()` (or reset its slots there). Reusing one object from a module constant carries over
+  whatever a palette cycle already rotated. The splash and its fade-in are not replayed. As in the live run, palette
+  effects that `init()` starts behind the splash are dropped, so start a palette cycle you want to see from `update()`
+  (for example on tick 0) when the splash is on.
 - A seek costs one `update()` per tick: three minutes at 60 FPS is 10,800 calls. A game whose animation is a function of
   `BT.timeSeconds` seeks instantly; heavy per-tick simulation seeks slowly by design. For an export that renders many
   frames in order, seek once with `'start'`, then step forward with `'current'` - repeated `'start'` seeks replay from
@@ -797,6 +863,9 @@ BT.resume(); // keep playing from tick 192
   `update()` and `render()` times read `0.0ms`, the draw-call and renderer counts, the audio levels and the active,
   stolen and dropped voice counts read 0, and the timing chart is empty. The seeked frame and every capture of it show
   the same overlay on every run. Live play measures as usual again after `BT.resume()`.
+- In a game with [`isHDREnabled`](#hdr-canvas), a capture draws the held frame once in its authored colors, and nothing
+  redraws it afterwards, so it stays without the HDR boost until `BT.resume()` or the next seek. For the same reason, a
+  held frame does not follow a move to another screen.
 - The F9 shortcut copies the seeked frame the same way. Shift+F9 does nothing while the loop is stopped (it is read on
   the update tick, and none runs); call `BT.downloadFrame()` or press it after `BT.resume()`.
 - The audio context is suspended during the seek and until `BT.resume()`, and `BT.soundPlay` calls made by stepped

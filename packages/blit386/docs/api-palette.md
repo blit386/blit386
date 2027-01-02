@@ -180,6 +180,65 @@ palette.getNamedColor('player'); // → Color32 at that slot
 
 `hud_*` aliases are registered automatically by `applyHUD()`.
 
+## HDR intensity
+
+`palette.setIntensity(slot, value)` makes a slot brighter than white on an HDR screen. The number multiplies light, not
+the stored color value: a slot at intensity `4` gives off four times the light of its authored color.
+
+It only shows in a game that turns on [`isHDREnabled`](api-core.md#hdr-canvas), on WebGPU, in a browser that accepts an
+HDR canvas, on an HDR screen. Everywhere else the slot shows its authored color, so the game has to look right without
+it. [Choosing intensities](guide-palette.md#choosing-intensities) in the palette guide has advice on values.
+
+```ts twoslash
+import { BT, Color32, type HardwareSettings, type IBTDemo, Palette } from 'blit386';
+
+class Game implements IBTDemo {
+  configure(): Partial<HardwareSettings> {
+    return { isHDREnabled: true };
+  }
+
+  async init(): Promise<boolean> {
+    const palette = new Palette(16);
+
+    palette.set(1, Color32.white);
+    palette.setIntensity(1, 8); // the white core of a laser shot
+    palette.set(2, new Color32(255, 120, 40));
+    palette.setIntensity(2, 2.5); // its orange glow
+    palette.getIntensity(2); // → 2.5; a slot you never set returns 1
+
+    BT.paletteSet(palette);
+
+    return true;
+  }
+
+  update(): void {}
+  render(): void {}
+}
+```
+
+Rules:
+
+- The value is a number from `1` to `100`. The default is `1`, the authored color. Anything else throws a `RangeError`.
+  To make a color darker, change the color.
+- Slot `0` is always transparent, so it accepts only `1`.
+- Intensity belongs to the slot, not to the color. `palette.set()`, `fillBlock()` and `applyHUD()` change the color and
+  keep the intensity the slot already has.
+- Alpha is never boosted.
+- The engine picks up a changed intensity on the next frame, as it does a changed color.
+
+What the other palette operations do with it:
+
+| Operation | Intensity |
+| --- | --- |
+| `clone()`, `copyFrom()` | Copied with the colors. Slots past the end of a smaller source go back to `1` |
+| `toJSON()`, `Palette.fromJSON()` | Saved as an `intensities` list, left out when every slot is at `1`. Loading applies the same range check |
+| `toUint8Array()`, `Palette.fromUint8Array()` | Not stored; every slot comes back at `1` |
+| `toFloat32Array()`, `toFloat32ArrayInto(out)` | Not applied. `toFloat32ArrayInto(out, true)` applies it, so red, green and blue can go above 1 |
+| `findColor()` | Ignored; only the color is compared |
+| `BT.paletteCycle`, `BT.paletteSwap` | Moves with the color |
+| `BT.paletteFade`, `BT.paletteFadeRange`, `BT.paletteFadeExposure` | Fades to the target slot's intensity along with the color |
+| `BT.paletteFlash` | `1` in every slot during the flash, so the screen is one flat color; the saved values return with the colors |
+
 ## Serialization
 
 <Since symbol="PaletteJSON" />
@@ -192,7 +251,7 @@ const palette = new Palette(256);
 declare const out: Float32Array;
 declare const color: Color32;
 // ---cut---
-// JSON round-trip (preserves colors and named aliases)
+// JSON round-trip (preserves colors, intensities, and named aliases)
 const json = palette.toJSON();
 const restored = Palette.fromJSON(json);
 
@@ -229,6 +288,9 @@ Ranges for `BT.paletteCycle` and `BT.paletteFadeRange`, and both indices for `BT
 slot 0 is always transparent and can't be changed. A range that includes slot 0, or an `end` at or past the palette
 size, throws at the call, and `paletteCycle` needs a palette set first, like the fade effects. `BT.paletteFlash` throws
 at the call when its color is not a `Color32` (`null`, `undefined`, or a color name string).
+
+Every effect also handles the slots' [HDR intensity](#hdr-intensity): cycling and swapping move it, fades fade it, and a
+flash resets it until the colors return.
 
 ```ts twoslash
 import { BT, Color32, Palette } from 'blit386';
@@ -285,7 +347,9 @@ so bright entries come up first and hold on longest while dark entries arrive la
 end in the same place; only the middle differs.
 
 Fading up from black or down to black - the usual case - interpolating in linear light is exactly scaling light up or
-down, which is what closing an iris does.
+down, which is what closing an iris does. That holds for every slot whose [HDR intensity](#hdr-intensity) is the same at
+both ends. If the intensity also changes, the light follows both changes at once. To keep the two ends equal, build the
+black palette with `clone()` and set every slot from `1` up to black: `set()` keeps each slot's intensity.
 
 `highlightLead` is the single knob. At `0` every entry runs on one schedule and you get a plain linear-light fade; the
 default `0.5` reads as a cinematic iris pull.

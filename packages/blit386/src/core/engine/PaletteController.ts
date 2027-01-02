@@ -244,7 +244,8 @@ export class PaletteController {
      *
      * Interpolates each RGB channel in linear light rather than in encoded
      * values, and offsets each entry's schedule by its luminance. With black at
-     * one end that is a straight scaling of light. Auto-removes when complete.
+     * one end, and the slot's intensity the same at both, that is a straight
+     * scaling of light. Auto-removes when complete.
      *
      * @param target - Target palette to fade toward.
      * @param durationMs - Fade duration in milliseconds.

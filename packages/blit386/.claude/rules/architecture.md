@@ -43,7 +43,8 @@ src/
     GameLoop.ts            # Fixed-timestep game loop; step(n) runs n updates + one render synchronously (the primitive behind BT.renderAt)
     frameTiming.ts         # BACKGROUND_THRESHOLD_MS: the frame gap treated as a tab-switch pause, shared by GameLoop and the overlay FpsSampler
     SeedUrlParam.ts        # ?seed=N URL parameter: pure resolver + reader, seeds BT.random before the game's init()
-    WebGPUContext.ts       # WebGPU adapter/device/context setup
+    WebGPUContext.ts       # WebGPU adapter/device/context setup; HDR canvas negotiation (isHDREnabled): asks for rgba16float + extended tone mapping, reads it back, falls back to the preferred format; Result.canvasFormat is what everything drawing into the canvas must use
+    DynamicRange.ts        # (dynamic-range: high) watcher: whether the page is on an HDR screen. Owned by WebGPURenderer, created only on an HDR canvas
     RenderPaletteUsage.ts  # Per-frame palette index usage mask for overlay grid
     WakeLock.ts             # Screen Wake Lock subsystem: acquire/release/re-acquire on visibilitychange (HardwareSettings.isWakeLockEnabled)
     Orientation.ts          # Screen orientation detection + optional lock (HardwareSettings.preferredOrientation, IBTDemo.onOrientationChange, BT.screenOrientation)
@@ -87,7 +88,7 @@ src/
     index.ts                # Splash subsystem public exports for BTAPI and unit tests
   render/
     IRenderer.ts           # Backend-agnostic renderer contract (interface)
-    WebGPURenderer.ts      # WebGPU concrete renderer implementing IRenderer
+    WebGPURenderer.ts      # WebGPU concrete renderer implementing IRenderer; decides per frame whether the palette upload applies slot intensities (HDR canvas + HDR screen + no pending capture)
     SceneBatch.ts          # WebGPU demo tier: one primitive + one sprite pipeline encoded in call order (segment list)
     OverlayPipelines.ts    # WebGPU overlay tiers (bars, labels, top bars, top labels): lazy allocation, fixed encode order
     WebGPUFrameCaptures.ts # WebGPU capture slots (output, display, F9 shortcut) and their shared logical capture target
@@ -124,14 +125,14 @@ src/
     fonts/systemFontData.ts # Glyph bitmap data backing SystemFont
     AudioClip.ts           # Decoded AudioBuffer asset: streamed fetch+decode, cache/dedup, fallback URL lists, synth() factory
     synth/                 # Deterministic synthesis engine backing AudioClip.synth (SynthParams, envelope/pitch/waveform math, validation, synthPresets sound library)
-    Palette.ts             # 256-entry indexed color palette
+    Palette.ts             # 256-entry indexed color palette + per-slot HDR intensity (linear-light multiplier, applied only by toFloat32ArrayInto(target, true))
     PaletteEffect.ts       # PaletteEffect interface, PaletteEffectManager, paletteSwap; re-exports the effect classes below
     CycleEffect.ts         # BT.paletteCycle: range rotation, at most one turn of work per tick
     FadeEffect.ts          # BT.paletteFade: whole-palette eased fade
     FadeRangeEffect.ts     # BT.paletteFadeRange: eased fade over a slot range
     ExposureFadeEffect.ts  # BT.paletteFadeExposure: linear-light fade with luminance lead (+ ExposureFadeOptions)
     FlashEffect.ts         # BT.paletteFlash: snapshot, flood, restore
-    paletteFade.ts         # Fade helpers shared by the effects (range snapshot, eased progress, per-entry lerp)
+    paletteFade.ts         # Fade helpers shared by the effects (range snapshot of color + intensity, eased progress, per-entry lerp)
     palettes/              # Built-in preset palette data (presetData.ts, hudData.ts)
   input/
     PointerInput.ts        # DOM-backed pointer / mouse / touch / pen tracker (4 slots); two previous-state clocks - endUpdate for update() readers, endFrame for render-side readers and the overlay
@@ -176,7 +177,7 @@ src/
     SimplexNoise.ts        # Seedable simplex noise (2D/3D + fBm; [-1,1]; exported)
     SeededNoise.ts         # Internal base classes for the noise classes: seed validation + allocation-free fBm loops (not exported)
     noiseCommon.ts         # Private fade/lerp/gradient helpers and fBm defaults for the noise classes (not exported)
-    FrameCapture.ts        # GPU readback + PNG export
+    FrameCapture.ts        # GPU readback + PNG export, from 8-bit and half-float (HDR canvas) textures
     FrameCaptureShortcut.ts # F9 / Shift+F9 dev-mode capture shortcut gating (pure resolver + reader) and the default download filename
     globalExpose.ts        # Exposes BT on window for console debugging (dev-only by default; BootstrapOptions.exposeGlobal overrides)
     Timer.ts               # Elapsed-time helper (exported; Timer.fireIfElapsed)
@@ -188,6 +189,7 @@ src/
     webaudio-mock.ts       # Web Audio mock factories for tests (AudioContext, GainNode, AudioParam, decodeAudioData/AudioBuffer mocks)
     spriteOrientationFixture.ts # Shared ABC/DEF sprite source + grid oracle for every flip/rotation mask (used by both backends' tests)
     engineHarness.ts       # Test-only: boots the real BTAPI (software backend, fake canvas), owns the rAF clock, dispatches input between frames, records per-update/per-render reads (refresh-rate tests)
+    dynamicRangeFixture.ts # matchMedia stub whose (dynamic-range: high) answer a test can change (HDR specs)
     overlayFixtures.ts     # Shared mock renderer + snapshot helpers for overlay unit tests
     btFacadeFixtures.ts    # Shared fixtures for the src/bt/*.test.ts facade tests: minimal HardwareSettings and the dev error-panel container wrapper
     btapiFixtures.ts       # Shared fixtures for BTAPI.test.ts and the core/engine/*.test.ts part specs: singleton reset, mock demos and canvases, PNG capture stubs

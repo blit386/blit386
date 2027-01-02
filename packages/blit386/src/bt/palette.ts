@@ -126,9 +126,12 @@ export const palette = {
      * canceled via {@link BT.paletteClearEffects}. Uses a fractional accumulator,
      * so slow speeds still step exactly on time.
      *
+     * A slot's HDR intensity (see {@link Palette#setIntensity}) moves together with its color.
+     *
      * @since 1.0.3
      * @changed 1.8.0 Advances once per fixed update on the tick clock instead of once per rendered frame on wall time.
      * @changed 1.9.0 Requires an active palette and rejects slot 0 or an `end` past the palette at the call.
+     * @changed 1.11.0 Each slot's intensity moves with its color.
      * @param start - First palette index in the cycling range (inclusive).
      * @param end - Last palette index in the cycling range (inclusive).
      * @param speed - Steps per second. Positive = forward, negative = backward.
@@ -151,8 +154,12 @@ export const palette = {
      * - Fade to white: `BT.paletteFade(whitePalette, 500)`
      * - Cross-fade: `BT.paletteFade(nightPalette, 2000, 'ease-in-out')`
      *
+     * Each slot's HDR intensity (see {@link Palette#setIntensity}) fades to the target's along with its color, so a
+     * target that never set one ends at 1.
+     *
      * @since 1.0.3
      * @changed 1.8.0 Advances once per fixed update on the tick clock instead of once per rendered frame on wall time.
+     * @changed 1.11.0 Each slot's intensity fades with its color.
      * @param target - Target palette to fade toward.
      * @param durationMs - Fade duration in milliseconds.
      * @param easing - Easing curve. Defaults to `'linear'`.
@@ -174,7 +181,8 @@ export const palette = {
      * the target at completion.
      *
      * Fading up from black or down to black, which is the usual case, that
-     * interpolation is exactly scaling light the way an iris does.
+     * interpolation is exactly scaling light the way an iris does, for every slot
+     * whose intensity is the same at both ends.
      *
      * `highlightLead` is the knob: `0` is a plain linear-light fade with every
      * entry on one schedule, higher values push the highlights further ahead.
@@ -192,9 +200,13 @@ export const palette = {
      * - Subtle version: `BT.paletteFadeExposure(gamePalette, 1500, { highlightLead: 0.2 })`
      * - Fade out: `BT.paletteFadeExposure(blackPalette, 1000)`
      *
+     * Each slot's HDR intensity (see {@link Palette#setIntensity}) fades to the target's along with its color, on the
+     * same schedule. The schedule itself looks only at the colors.
+     *
      * @since 1.5.0
      * @changed 1.8.0 Advances once per fixed update on the tick clock instead of once per rendered frame on wall time.
      * @changed 1.9.0 Throws for a `NaN` `highlightLead` instead of silently using the default.
+     * @changed 1.11.0 Each slot's intensity fades with its color.
      * @param target - Target palette to fade toward.
      * @param durationMs - Fade duration in milliseconds.
      * @param options - Highlight lead and easing curve.
@@ -213,6 +225,7 @@ export const palette = {
      * @since 1.0.3
      * @changed 1.8.0 Advances once per fixed update on the tick clock instead of once per rendered frame on wall time.
      * @changed 1.9.0 Rejects slot 0 or an `end` past the palette at the call.
+     * @changed 1.11.0 Each slot's intensity fades with its color.
      * @param start - First palette index to fade (inclusive).
      * @param end - Last palette index to fade (inclusive).
      * @param target - Target palette to fade toward.
@@ -237,9 +250,13 @@ export const palette = {
      * Index 0 (transparent) is preserved. The original palette is saved internally
      * and restored after the duration elapses. Auto-removes when complete.
      *
+     * The flash is shown at HDR intensity 1 in every slot (see {@link Palette#setIntensity}), so it is one flat color.
+     * The saved intensities return with the colors.
+     *
      * @since 1.0.3
      * @changed 1.8.0 Advances once per fixed update on the tick clock instead of once per rendered frame on wall time.
      * @changed 1.9.0 Throws at the call when `color` is not a `Color32`, instead of throwing from inside a later tick.
+     * @changed 1.11.0 All slots flash at intensity 1, and the saved intensities return with the colors.
      * @param color - Flash color applied to all non-zero entries.
      * @param durationMs - How long the flash lasts in milliseconds.
      * @throws Error if no palette is set, `color` is not a `Color32`, or `durationMs` is not a non-negative finite number.
@@ -254,8 +271,11 @@ export const palette = {
      * This is an immediate operation, not an animated effect. The visual change
      * takes effect on the next frame.
      *
+     * The HDR intensities of the two slots (see {@link Palette#setIntensity}) are exchanged along with the colors.
+     *
      * @since 1.0.3
      * @changed 1.9.0 Rejects slot 0 before writing anything.
+     * @changed 1.11.0 Swaps the intensities of the two slots along with their colors.
      * @param indexA - First palette index.
      * @param indexB - Second palette index.
      * @throws Error if no palette is set, either index is 0 (slot 0 is always transparent), or either index

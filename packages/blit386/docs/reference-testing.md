@@ -98,8 +98,9 @@ longer pass a WebGPU baseline by accident.
   `BT.drawNineSlice`
 - Render-at - no snapshots: under a manual `requestAnimationFrame` clock, the page that played to a tick and a fresh
   page that seeks to it with `BT.renderAt` must match byte for byte, on both backends
-- HDR - no snapshots: under a mocked `(dynamic-range: high)` answer, palette slots with an intensity must match the
-  software backend byte for byte, in screenshots without an HDR screen and in `BT.captureFrame()` on one
+- HDR - no snapshots: under a mocked `(dynamic-range: high)` answer, palette slots with an intensity must match byte for
+  byte. Without an HDR screen, screenshots of the page are compared with the same page without `isHDREnabled` and with
+  the software backend; on one, `BT.captureFrame()` is compared with the software backend
 - Camera - camera offset transforms applied to all geometry
 - Fonts - placeholder text rendering at known positions
 - Overlay - every overlay section at once (top bars, renderer diagnostics row, timing chart with tags, audio meter bars
@@ -193,7 +194,7 @@ tests/visual/
   mixed.spec.ts         - Combined rendering visual test
   post-process.spec.ts  - Post-process effect chain visual test
   render-at.spec.ts     - Live loop vs. BT.renderAt seek, byte-for-byte
-  hdr.spec.ts           - Boosted palette slots on WebGPU vs. software, byte-for-byte
+  hdr.spec.ts           - Boosted palette slots on WebGPU vs. software and the standard canvas, byte-for-byte
 ```
 
 ## Writing a new test

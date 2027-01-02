@@ -434,6 +434,10 @@ through. A slot at 50% alpha, used for the clear color or any draw, shows the pa
 in a fully transparent slot is skipped, so the pixel underneath stays. `BT.captureFrame()` stores the slot's color with
 its alpha on both backends, so a 50% red slot comes out as red at alpha 128 in the PNG.
 
+With [`isHDREnabled`](api-core.md#hdr-canvas) the WebGPU canvas is opaque, so the page never shows through: a fully
+transparent pixel is black, and a slot at 50% alpha is mixed with black instead of the page. PNG captures still keep the
+alpha.
+
 ## Text
 
 ### System font
@@ -612,6 +616,12 @@ waiting forever, on both backends and for every size.
 
 The F9 / Shift+F9 dev-mode capture shortcuts use the same logical-size path as `{ size: 'display' }`, from their own
 pending slot - see the resolution model in [Core](api-core.md#resolution-model) for details.
+
+### Captures of an HDR game
+
+A PNG never contains the HDR boost. Every capture, the F9 shortcuts included, shows the authored colors of slots with an
+[intensity](api-palette.md#hdr-intensity). To get them, the engine draws the captured frame without the boost, so on an
+HDR screen the glowing colors dim for one frame.
 
 ## API history
 

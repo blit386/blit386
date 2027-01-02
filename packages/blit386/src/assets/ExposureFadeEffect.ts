@@ -70,7 +70,7 @@ function resolveHighlightLead(value: number | undefined): number {
 /**
  * Computes the schedule offset for one palette entry.
  *
- * The offset stands in for exposure headroom, which a palette engine does not
+ * The offset stands in for exposure headroom, which an authored color does not
  * have: 255 is the ceiling, so a bright entry cannot sit above diffuse white and
  * clip through the first stops of an iris pull. Shifting its schedule instead
  * produces the same read - bright entries rise first and fall last, dark entries
@@ -170,7 +170,9 @@ function applyExposureEntry(
  * late and crush early.
  *
  * With black at one end of the fade, which is the usual case, interpolating in
- * linear light is exactly scaling light up or down, the way an iris does.
+ * linear light is exactly scaling light up or down, the way an iris does. That
+ * holds for slots with the same intensity at both ends; a changing intensity is
+ * a second factor on top.
  *
  * Every entry still reaches `tc = 1` at `t = 1`, so the fade lands exactly on the
  * target palette with no drift.

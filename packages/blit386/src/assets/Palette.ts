@@ -248,6 +248,7 @@ export class Palette {
      * @param data - Serialized palette payload.
      * @returns Reconstructed palette.
      * @throws Error if the payload shape or size is invalid.
+     * @throws RangeError if an intensity is not a number from 1 to 100, or slot `0` has one above 1.
      */
     public static fromJSON(data: object): Palette {
         const json = data as Partial<PaletteJSON>;
