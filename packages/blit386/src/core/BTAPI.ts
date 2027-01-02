@@ -647,7 +647,8 @@ export class BTAPI {
     }
 
     /**
-     * Reports whether boosted palette colors are shown brighter than white right now.
+     * Reports whether the engine boosts palette slots with an intensity above `1` right now. Does not promise a visible
+     * difference.
      *
      * @since 1.11.0
      * @returns The renderer's current answer; `false` before init.

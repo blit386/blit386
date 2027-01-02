@@ -52,7 +52,13 @@ back to check that the browser accepted it.
 | Other browsers | Not tested |
 
 A browser that refuses the HDR canvas gets the standard one, and the game shows its authored colors. So does the
-software renderer, and so does any browser on a screen without HDR. `BT.isHDRActive` reads which case you are in.
+software renderer, and so does any browser on a screen without HDR. `BT.isHDRActive` is `false` in all three cases, so
+it cannot tell them apart. A refused canvas also logs a console warning that starts with
+`[BT] HDR canvas not available`.
+
+With an accepted HDR canvas on a screen without HDR, stacked
+[display effects](guide-post-process-effects.md#effects-on-an-hdr-canvas) can look slightly different than without the
+setting.
 
 The browser also has to report an HDR screen, through the CSS media query `(dynamic-range: high)`. It does not report
 how much brighter than white that screen can go, and the amount changes with the screen's brightness setting.

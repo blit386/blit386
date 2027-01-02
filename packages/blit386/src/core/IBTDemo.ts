@@ -302,7 +302,7 @@ export interface HardwareSettings {
      * When `true`, the engine asks the browser for an HDR canvas, so that palette slots with an intensity above `1`
      * (see {@link Palette#setIntensity}) can be shown brighter than white. Read once at startup; WebGPU only. A browser
      * that refuses the HDR canvas gets the standard one, and the game runs as usual. Read {@link BT.isHDRActive} to
-     * know whether boosted colors are shown right now. Defaults to `false` in {@link defaultConfig}.
+     * know whether the engine boosts those slots right now. Defaults to `false` in {@link defaultConfig}.
      *
      * While this is on, the WebGPU canvas is opaque: the page behind it never shows through see-through palette slots,
      * even when the browser refuses HDR. An HDR canvas uses twice the memory of a standard one.

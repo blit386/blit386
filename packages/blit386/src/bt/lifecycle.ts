@@ -419,7 +419,8 @@ export const lifecycle = {
      * after a {@link BT.init} that failed once the canvas was set up, it can stay `true` until the next {@link BT.init}.
      *
      * @since 1.11.0
-     * @returns `true` while boosted colors are shown on an HDR screen; `false` before init and on the software renderer.
+     * @returns `true` on an HDR canvas while the browser reports an HDR screen; `false` before init and on the software
+     *   renderer.
      */
     get isHDRActive(): boolean {
         return BTAPI.instance.isHDRActive();

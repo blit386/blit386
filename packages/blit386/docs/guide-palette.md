@@ -301,6 +301,9 @@ You cannot look up the right maximum. Headroom depends on the screen and on its 
 browser does not tell the game how much there is. `BT.isHDRActive` being `true` does not guarantee any visible headroom
 either.
 
+A fade ends at the target palette's intensities, and a new palette has `1` in every slot. Call `setIntensity()` on the
+target too, or make the target from the current palette with `clone()`, or the glow fades away.
+
 <Callout type="warn" title="The game must look right without HDR">
 
 Many players have no HDR screen, and some browsers refuse the HDR canvas. They see the authored colors, and so does

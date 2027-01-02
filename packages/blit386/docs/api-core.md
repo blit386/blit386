@@ -411,8 +411,8 @@ The overlay-related fields above (`isOverlay*`, `overlay*`) are documented in de
   [Screen orientation](api-browser-support.md#screen-orientation).
 - `isReducedMotionPreferred` is runtime state too: resolves `prefers-reduced-motion` (or a `?reducedmotion` /
   `?noreducedmotion` URL override). See [Reduced motion](#reduced-motion).
-- `isHDRActive` is runtime state too: whether boosted palette colors are shown right now. It can change while the game
-  runs. See [HDR canvas](#hdr-canvas).
+- `isHDRActive` is runtime state too: whether the engine boosts palette slots with an intensity above `1` right now. It
+  can change while the game runs. See [HDR canvas](#hdr-canvas).
 - `BT.random` is runtime state too: a live, always-present `Random` instance (time-seeded at engine start). Reseed with
   `BT.randomSeed(seed)` for reproducible runs, or open the page with `?seed=N` (since 1.7.1) - applied in `init()`
   before the demo's own `init()`, in release builds too, so a `randomSeed` call there still wins. See
@@ -528,7 +528,7 @@ devtools media emulation; `?noreducedmotion` wins when both are present.
 Set `isHDREnabled: true` in `configure()` to let palette slots go brighter than white on an HDR screen. The setting only
 prepares the canvas. Which colors glow, and how much, is up to [`palette.setIntensity()`](api-palette.md#hdr-intensity).
 
-`BT.isHDRActive` tells you whether boosted colors are shown right now:
+`BT.isHDRActive` tells you whether the engine boosts slots with an intensity above `1` right now:
 
 ```ts twoslash
 import { BT, type HardwareSettings, type IBTDemo, Vector2i } from 'blit386';
@@ -577,7 +577,8 @@ What else changes with the setting on:
 - The canvas is opaque on WebGPU, even in a browser that refuses HDR: the page behind it cannot show through
   [see-through palette slots](api-rendering.md#partially-transparent-palette-slots).
 - An HDR canvas uses twice the memory of a standard one.
-- [Display-tier effects](guide-post-process-effects.md#effects-on-an-hdr-canvas) can go past white.
+- [Display-tier effects](guide-post-process-effects.md#effects-on-an-hdr-canvas) can go past white. On a screen without
+  HDR, several of them stacked can look slightly different than without the setting.
 - A captured frame keeps the authored colors, so the screen dims for that one frame. `BT.isHDRActive` stays `true`
   meanwhile. See [Captures of an HDR game](api-rendering.md#captures-of-an-hdr-game).
 

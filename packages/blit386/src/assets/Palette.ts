@@ -545,6 +545,9 @@ export class Palette {
     /**
      * Sets how many times more light than its authored color a slot gives off on an HDR screen.
      *
+     * It shows only in a game that sets {@link HardwareSettings#isHDREnabled}, and only while {@link BT.isHDRActive} is
+     * `true`. Otherwise, and in every captured frame, the slot shows its authored color.
+     *
      * The stored color and its alpha don't change, and a later {@link set} keeps the intensity.
      *
      * @since 1.11.0

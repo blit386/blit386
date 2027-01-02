@@ -24,8 +24,9 @@ import type { Effect } from './effects/Effect';
  */
 export interface IRenderer {
     /**
-     * Whether palette slots with an intensity above `1` are shown brighter than white right now. Follows the screen
-     * the page is on; always `false` on a backend or canvas without HDR.
+     * Whether palette slots with an intensity above `1` are boosted right now: an HDR canvas on a screen the browser
+     * reports as HDR. Does not promise a visible difference. Follows the screen the page is on; always `false` on a
+     * backend or canvas without HDR.
      */
     readonly isHDRActive: boolean;
 

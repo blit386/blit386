@@ -144,9 +144,10 @@ export class WebGPURenderer implements IRenderer, OverlayDrawTarget {
     }
 
     /**
-     * Whether boosted palette colors can be seen right now: an HDR canvas on an HDR screen.
+     * Whether palette slots with an intensity above `1` are boosted right now: an HDR canvas on a screen the browser
+     * reports as HDR. Does not promise a visible difference.
      *
-     * @returns `true` on an HDR screen, also during a captured frame, which is drawn in the authored colors; always
+     * @returns `true` on such a screen, also during a captured frame, which is drawn in the authored colors; always
      *   `false` on a standard canvas.
      */
     get isHDRActive(): boolean {

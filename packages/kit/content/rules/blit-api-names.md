@@ -29,7 +29,8 @@ These are read-only values; access them as properties, not function calls.
 - Audio: `BT.isAudioUnlocked`, `BT.isMusicPlaying`
 - Input: `BT.inputString`, `BT.pointerScrollDelta`, `BT.gamepadCount`
 - HDR: `BT.isHDRActive` (engine 1.11.0+) - true while the engine boosts slots with an intensity above 1 (HDR canvas on a
-  screen the browser reports as HDR); does not promise a visible difference; can change during the game
+  screen the browser reports as HDR); does not promise a visible difference; stays true during a captured frame, which
+  is not boosted; can change during the game
 - Scene: `BT.camera`, `BT.palette` (throws if no palette has been set yet)
 - Random: `BT.random` (engine 1.5.0+) - the shared seedable generator; a live reference, like `BT.palette`. See
   `skills/use-random/`

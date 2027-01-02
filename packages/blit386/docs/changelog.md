@@ -25,15 +25,21 @@ notes, including dependency bumps and CI changes omitted here for brevity.
 
 - `blit386`: palette colors can be brighter than white on an HDR screen. Return `isHDREnabled: true` from `configure()`,
   then call `palette.setIntensity(slot, 4)` for four times the light of the authored color (`1` to `100`, default `1`).
-  `palette.getIntensity(slot)` reads it back, and the new getter `BT.isHDRActive` tells you whether boosted colors are
-  shown right now. Intensities are copied, saved to JSON, cycled, swapped, and faded along with the colors. It needs
-  WebGPU, a browser that accepts an HDR canvas, and an HDR screen; everywhere else players see the authored colors, and
-  so does every frame capture. With the setting on, the page cannot show through the canvas on WebGPU. Games that do not
-  opt in look as before. See [HDR intensity](api-palette.md#hdr-intensity), [HDR canvas](api-core.md#hdr-canvas), and
+  `palette.getIntensity(slot)` reads it back, and the new getter `BT.isHDRActive` tells you whether the engine boosts
+  those slots right now. Intensities are copied, saved to JSON, cycled, swapped, and faded along with the colors. It
+  needs WebGPU, a browser that accepts an HDR canvas, and an HDR screen; everywhere else players see the authored
+  colors, and so does every frame capture. With the setting on, the page cannot show through the canvas on WebGPU, and
+  on a screen without HDR stacked display effects can look slightly different. Games that do not opt in look as before.
+  See [HDR intensity](api-palette.md#hdr-intensity), [HDR canvas](api-core.md#hdr-canvas), and
   [Choosing intensities](guide-palette.md#choosing-intensities).
-- `@blit386/kit`: the palette guide, the `use-palette` skill, and the `blit-api-names` rule cover HDR intensity: the
-  setting, `setIntensity` and `getIntensity`, `BT.isHDRActive`, which values to start from, and that a game must look
-  right without HDR.
+- `@blit386/kit`: the palette guide, the `use-palette` and `animate-the-palette` skills, and the `blit-api-names` rule
+  cover HDR intensity: the setting, `setIntensity` and `getIntensity`, `BT.isHDRActive`, which values to start from, and
+  that a game must look right without HDR.
+
+### Fixed
+
+- `blit386`: a frame capture could come out garbled, or fail, when the game was resized and the next capture started
+  before the first one was finished. Each capture now keeps its own size.
 
 ## 1.10.2 - 2026-12-23
 
