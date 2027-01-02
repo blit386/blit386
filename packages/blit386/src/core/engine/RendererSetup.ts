@@ -128,7 +128,7 @@ export class RendererSetup {
             let webGPUResult: Awaited<ReturnType<typeof initWebGPU>> = null;
 
             try {
-                webGPUResult = await initWebGPU(canvas, hw.displaySize, hw.drawingBufferSize);
+                webGPUResult = await initWebGPU(canvas, hw.displaySize, hw.drawingBufferSize, hw.isHDREnabled);
             } catch (error) {
                 if (error instanceof RenderDimensionLimitError) {
                     return false;
@@ -153,6 +153,7 @@ export class RendererSetup {
                     hw.drawingBufferSize === undefined ? undefined : webGPUResult.drawingBufferSize,
                     hw.outputUpscaleFilter ?? 'nearest',
                     hw.isOverlayEnabled !== false,
+                    webGPUResult.canvasFormat,
                 );
 
                 if (!(await this.engine.renderer.init())) {

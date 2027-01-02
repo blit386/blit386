@@ -33,6 +33,7 @@ const HARD_RELOAD_SCALAR_FIELDS = [
     'isCapturingPointerScroll',
     'isCapturingKeyboardScroll',
     'isWakeLockEnabled',
+    'isHDREnabled',
     'preferredOrientation',
     'isDetectingDroppedFrames',
     'isFrameCaptureShortcutEnabled',

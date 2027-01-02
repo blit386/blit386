@@ -119,6 +119,12 @@ describe('defaultConfig', () => {
         expect(settings.isWakeLockEnabled).toBe(false);
     });
 
+    it('should disable hdr by default', () => {
+        const settings = defaultConfig();
+
+        expect(settings.isHDREnabled).toBe(false);
+    });
+
     it('should prefer any orientation by default', () => {
         const settings = defaultConfig();
 
@@ -213,6 +219,30 @@ describe('mergeHardwareSettings', () => {
         });
 
         expect(settings.isWakeLockEnabled).toBe(true);
+    });
+
+    it('merges isHDREnabled-only partials with full defaults', () => {
+        const settings = mergeHardwareSettings({ isHDREnabled: true });
+
+        expect(settings.isHDREnabled).toBe(true);
+        expect(settings.targetFPS).toBe(60);
+    });
+
+    it('keeps isHDREnabled unset when displaySize is provided without an explicit value', () => {
+        const settings = mergeHardwareSettings({
+            displaySize: new Vector2i(320, 240),
+        });
+
+        expect(settings.isHDREnabled).toBeUndefined();
+    });
+
+    it('applies an explicit isHDREnabled alongside displaySize', () => {
+        const settings = mergeHardwareSettings({
+            displaySize: new Vector2i(320, 240),
+            isHDREnabled: true,
+        });
+
+        expect(settings.isHDREnabled).toBe(true);
     });
 
     it('merges preferredOrientation-only partials with full defaults', () => {

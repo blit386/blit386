@@ -2,6 +2,9 @@ import { WEBGPU_ADAPTER_MESSAGE, WEBGPU_DEVICE_MESSAGE, webgpuDeviceLostError } 
 import { RenderDimensionLimitError, validateWebGPUTextureDimension } from '../utils/RenderLimits';
 import type { Vector2i } from '../utils/Vector2i';
 
+/** Canvas format that can hold colors brighter than white; {@link Result#canvasFormat} equals it on an HDR canvas. */
+export const HDR_CANVAS_FORMAT = 'rgba16float';
+
 /**
  * Result returned when WebGPU canvas initialization succeeds.
  */
@@ -14,6 +17,9 @@ export interface Result {
 
     /** WebGPU drawing-buffer size in pixels (`configuredDrawingBufferSize ?? displaySize`). */
     drawingBufferSize: Vector2i;
+
+    /** Format the context was configured with; everything that draws into the canvas must use it. */
+    canvasFormat: GPUTextureFormat;
 }
 
 /**
@@ -37,7 +43,8 @@ export interface Result {
  * @param configuredDrawingBufferSize - Optional drawing-buffer size from `configure()`
  *        (`HardwareSettings.drawingBufferSize`); when set, may exceed `displaySize` for
  *        display-tier post-processing (CRT scanlines, barrel distortion, etc.).
- * @returns Initialized device, context, and drawing-buffer size, or null when WebGPU
+ * @param isHDREnabled - Whether to ask for an HDR canvas (`HardwareSettings.isHDREnabled`); omitted means no.
+ * @returns Initialized device, context, drawing-buffer size, and canvas format, or null when WebGPU
  *          is absent or the canvas context could not be obtained.
  * @throws Error with a user-friendly message when the adapter or device cannot be
  *         created (hardware acceleration disabled, drivers too old, resource exhaustion).
@@ -46,6 +53,7 @@ export async function initWebGPU(
     canvas: HTMLCanvasElement,
     displaySize: Vector2i,
     configuredDrawingBufferSize?: Vector2i,
+    isHDREnabled?: boolean,
 ): Promise<Result | null> {
     if (!navigator.gpu) {
         console.warn("[BT] WebGPU isn't supported in this browser.");
@@ -135,11 +143,11 @@ export async function initWebGPU(
         return null;
     }
 
-    configureContext(context, device);
+    const canvasFormat = configureContext(context, device, isHDREnabled === true);
 
     console.log('[BT] WebGPU initialized successfully');
 
-    return { device, context, drawingBufferSize: drawingBufferSize.clone() };
+    return { device, context, drawingBufferSize: drawingBufferSize.clone(), canvasFormat };
 }
 
 /**
@@ -159,15 +167,17 @@ function reportDeviceLoss(info: GPUDeviceLostInfo): void {
  *
  * @param context - The canvas WebGPU context to configure.
  * @param device - The device the context renders with.
+ * @param isHDREnabled - Whether to try an HDR canvas before the standard one.
+ * @returns The format the context ended up with.
  */
-function configureContext(context: GPUCanvasContext, device: GPUDevice): void {
+function configureContext(context: GPUCanvasContext, device: GPUDevice, isHDREnabled: boolean): GPUTextureFormat {
     try {
-        const canvasFormat = navigator.gpu.getPreferredCanvasFormat();
-
-        context.configure({
+        const shared: Omit<GPUCanvasConfiguration, 'format'> = {
             device,
-            format: canvasFormat,
-            alphaMode: 'premultiplied',
+
+            // Premultiplied colors brighter than their alpha are undefined on screen per the WebGPU spec. Opaque applies
+            // even when the browser refuses HDR, so the game looks the same everywhere.
+            alphaMode: isHDREnabled ? 'opaque' : 'premultiplied',
 
             // COPY_SRC is required alongside the default RENDER_ATTACHMENT so FrameCapture can
             // copy the swap-chain texture straight to a staging buffer (see WebGPURenderer.submitFrame).
@@ -175,10 +185,40 @@ function configureContext(context: GPUCanvasContext, device: GPUDevice): void {
             // implementations that drop the invalid copy leave the staging buffer zero-filled,
             // which BT.captureFrame/downloadFrame then encodes as a fully transparent PNG.
             usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC,
-        });
+        };
+
+        if (isHDREnabled && configureHDR(context, shared)) {
+            return HDR_CANVAS_FORMAT;
+        }
+
+        const canvasFormat = navigator.gpu.getPreferredCanvasFormat();
+
+        context.configure({ ...shared, format: canvasFormat });
+
+        return canvasFormat;
     } catch (err) {
         device.destroy();
 
         throw err;
+    }
+}
+
+/**
+ * Tries the HDR canvas and reads it back, because a browser without HDR support ignores the tone mapping request
+ * instead of reporting it. Never throws: on `false` the caller configures the standard canvas.
+ *
+ * @param context - The canvas WebGPU context to configure.
+ * @param shared - The configuration both canvases share.
+ * @returns Whether the browser accepted extended tone mapping.
+ */
+function configureHDR(context: GPUCanvasContext, shared: Omit<GPUCanvasConfiguration, 'format'>): boolean {
+    try {
+        context.configure({ ...shared, format: HDR_CANVAS_FORMAT, toneMapping: { mode: 'extended' } });
+
+        return context.getConfiguration?.()?.toneMapping?.mode === 'extended';
+    } catch (err) {
+        console.warn('[BT] HDR canvas not available, using the standard canvas:', err);
+
+        return false;
     }
 }

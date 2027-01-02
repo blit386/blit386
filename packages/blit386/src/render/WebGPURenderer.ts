@@ -39,6 +39,9 @@ export class WebGPURenderer implements IRenderer, OverlayDrawTarget {
     /** Logical render target resolution in pixels (`displaySize`). */
     private readonly displaySize: Vector2i;
 
+    /** Format the canvas context was configured with; `undefined` means the preferred format. */
+    private readonly canvasFormat: GPUTextureFormat | undefined;
+
     /** Palette index used for the frame clear color. Defaults to 0 (transparent). */
     private clearPaletteIndex: number = 0;
 
@@ -105,6 +108,8 @@ export class WebGPURenderer implements IRenderer, OverlayDrawTarget {
      * @param isOverlayEnabled - Mirrors `HardwareSettings.isOverlayEnabled`. When `true`
      *   (the default), the four overlay pipelines are eagerly allocated in {@link init}.
      *   When `false`, they stay unallocated until the first overlay draw call.
+     * @param canvasFormat - Format `context` was configured with. The engine always passes it; the preferred canvas
+     *   format used when it is omitted exists only for tests that construct the renderer directly.
      */
     constructor(
         device: GPUDevice,
@@ -113,10 +118,12 @@ export class WebGPURenderer implements IRenderer, OverlayDrawTarget {
         outputSize?: Vector2i,
         upscaleFilter: OutputUpscaleFilter = 'nearest',
         isOverlayEnabled: boolean = true,
+        canvasFormat?: GPUTextureFormat,
     ) {
         this.device = device;
         this.context = context;
         this.displaySize = displaySize.clone();
+        this.canvasFormat = canvasFormat;
         this.captures = new WebGPUFrameCaptures(device, this.displaySize);
         this.overlay = new OverlayPipelines(device, this.displaySize, LOGICAL_TARGET_FORMAT, isOverlayEnabled);
         this.post = new WebGPUPostProcess(
@@ -159,7 +166,7 @@ export class WebGPURenderer implements IRenderer, OverlayDrawTarget {
             // when overlay is enabled, or when a prior lazy draw call (or a prior init()
             // before a device-loss recovery) already allocated one.
             await this.overlay.init(this.paletteBuffer);
-            this.post.init(this.paletteBuffer);
+            this.post.init(this.paletteBuffer, this.canvasFormat ?? navigator.gpu.getPreferredCanvasFormat());
 
             return true;
         } catch (error) {
