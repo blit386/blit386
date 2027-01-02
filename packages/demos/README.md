@@ -10,7 +10,7 @@ Want to build your own game with the engine? Start with the
 [create-blit386](https://github.com/blit386/blit386/tree/main/packages/create-blit386) scaffolder
 (`npm create blit386@latest my-game`).
 
-There are 54 demo modules today, covering drawing, palettes, post-process CRT effects, input (pointer, keyboard,
+There are 56 demo modules today, covering drawing, palettes, post-process CRT effects, input (pointer, keyboard,
 gamepad), audio, seeded randomness, and test hooks. Each demo lives in a single number-free kebab-case file under `src/`
 (for example `src/basics.js`). Navigation order comes from `plugins/demo-order.js` (`DEMO_ORDER`), not from filenames.
 Most demos import the shared UI kit in `src/shared/` for their on-screen panels and touch controls (see
@@ -132,6 +132,8 @@ to these URLs via `VINTAGE_URLS`.
 - [palette-fade](https://demos.blit386.dev/palette-fade) - Smooth color transitions and flash effects with palette fade
 - [palette-exposure-fade](https://demos.blit386.dev/palette-exposure-fade) - Side by side: the plain fade against the
   camera-style exposure fade, on one palette
+- [hdr-headroom](https://demos.blit386.dev/hdr-headroom) - Find out how much brighter than white your screen can go,
+  with `palette.setIntensity()` and a square that vanishes at the limit. Needs an HDR screen
 
 ### Putting It All Together
 
@@ -141,6 +143,8 @@ to these URLs via `VINTAGE_URLS`.
   frame capture, and looping background music with a real intro/loop point in one scene
 - [raycasting](https://demos.blit386.dev/raycasting) - Wolfenstein-style first-person maze: one DDA ray per screen
   column, palette distance shading, a minimap, and a gentle CRT chain
+- [neon-patrol-hdr](https://demos.blit386.dev/neon-patrol-hdr) - Side-scrolling shooter whose shots, sparks, and enemy
+  lights outshine white while the city stays calm. Made for an HDR screen
 
 ### Input
 
@@ -203,8 +207,8 @@ to these URLs via `VINTAGE_URLS`.
 ## Shared UI kit
 
 All on-screen demo UI - panels, labels, captions, tooltips, key-value rows, checkboxes, pips, buttons, sliders, meters,
-a virtual touch D-pad, swipes, and tap zones - comes from a small shared kit in `src/shared/`. It is imported by 48 of
-the 54 demos. Six demos are deliberate exceptions: `flurry` (an immersive screensaver with no demo HUD, only the engine
+a virtual touch D-pad, swipes, and tap zones - comes from a small shared kit in `src/shared/`. It is imported by 50 of
+the 56 demos. Six demos are deliberate exceptions: `flurry` (an immersive screensaver with no demo HUD, only the engine
 overlay), `hello-world` (a bare-bones starter kept as a minimal reference, with no demo UI at all), `hypercube` (a
 full-canvas tesseract with no shared UI kit), `logo-lowres` (a full-canvas showcase with no demo HUD), `pattern-fill` (a
 full-screen tiled pattern with no demo HUD), and `duck-pool` (its only label is an HTML element over the canvas, on
@@ -224,6 +228,7 @@ purpose):
 | `canvas-sprites.js` | `registerCanvasColors()` and `canvasToImage()` - turn art drawn on an offscreen canvas into a palette-indexed sprite sheet |
 | `crt-glitch.js` | Shared TV-fault constants and glitch state machine, the PipBoy CRT stack, and the reduced-motion-aware CRT chain helpers |
 | `resize-band.js` | `createResizeBand()` - wraps the canvas in a band with left and right drag handles for demos using the responsive display mode; also the pure `clampBandWidth()` and `pickScale()` |
+| `neon-patrol-city.js`, `neon-patrol-audio.js` | The background and the sound of the `neon-patrol-hdr` demo, kept out of its file because neither is its lesson |
 | `post-process-backend.js` | `isAvailable()`, plus `SOFTWARE_FALLBACK_LINES` (one label per line) and the one-line `SOFTWARE_FALLBACK_NOTE`, for effect demos that need WebGPU |
 
 The kit is immediate mode: a demo declares its widgets every frame inside `render()`, and each widget answers a click, a

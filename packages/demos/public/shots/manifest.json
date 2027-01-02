@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-04T13:06:33.273Z",
-  "engineVersion": "1.9.2",
+  "generatedAt": "2027-01-02T15:40:17.350Z",
+  "engineVersion": "1.10.2",
   "entries": [
     {
       "slug": "hello-world",
@@ -1306,6 +1306,42 @@
         "uidebug": "raycasting/settled.uidebug.png"
       },
       "width": 320,
+      "height": 240,
+      "lint": [],
+      "error": null
+    },
+    {
+      "slug": "hdr-headroom",
+      "pose": "start",
+      "variants": {
+        "display": "hdr-headroom/start.display.png",
+        "uidebug": "hdr-headroom/start.uidebug.png"
+      },
+      "width": 320,
+      "height": 240,
+      "lint": [],
+      "error": null
+    },
+    {
+      "slug": "neon-patrol-hdr",
+      "pose": "firefight",
+      "variants": {
+        "display": "neon-patrol-hdr/firefight.display.png",
+        "uidebug": "neon-patrol-hdr/firefight.uidebug.png"
+      },
+      "width": 309,
+      "height": 240,
+      "lint": [],
+      "error": null
+    },
+    {
+      "slug": "neon-patrol-hdr",
+      "pose": "start",
+      "variants": {
+        "display": "neon-patrol-hdr/start.display.png",
+        "uidebug": "neon-patrol-hdr/start.uidebug.png"
+      },
+      "width": 309,
       "height": 240,
       "lint": [],
       "error": null

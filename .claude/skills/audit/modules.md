@@ -40,6 +40,7 @@ directory or demo cannot be forgotten. How the units are read: `SKILL.md` in thi
 | `demo:fonts` | code | packages/demos/src/fonts.js | 2026-11-08 | BT-770 |
 | `demo:game-scene` | code | packages/demos/src/game-scene.js | 2026-11-08 | BT-771 |
 | `demo:gamepad-input` | code | packages/demos/src/gamepad-input.js | 2026-11-08 | BT-768 |
+| `demo:hdr-headroom` | code | packages/demos/src/hdr-headroom.js | - | - |
 | `demo:hello-world` | code | packages/demos/src/hello-world.js | 2026-11-08 | BT-769 |
 | `demo:hypercube` | code | packages/demos/src/hypercube.js | 2026-11-08 | BT-771 |
 | `demo:image-output` | code | packages/demos/src/image-output.js | 2026-11-08 | BT-770 |
@@ -49,6 +50,7 @@ directory or demo cannot be forgotten. How the units are read: `SKILL.md` in thi
 | `demo:logo-lowres` | code | packages/demos/src/logo-lowres.js | 2026-11-08 | BT-767 |
 | `demo:music` | code | packages/demos/src/music.js | 2026-11-08 | BT-769 |
 | `demo:named-colors` | code | packages/demos/src/named-colors.js | 2026-11-08 | BT-767 |
+| `demo:neon-patrol-hdr` | code | packages/demos/src/neon-patrol-hdr.js | - | - |
 | `demo:nine-slice-panels` | code | packages/demos/src/nine-slice-panels.js | 2026-11-08 | BT-770 |
 | `demo:noise` | code | packages/demos/src/noise.js | 2026-11-08 | BT-771 |
 | `demo:palette-animation` | code | packages/demos/src/palette-animation.js | 2026-11-08 | BT-767 |
