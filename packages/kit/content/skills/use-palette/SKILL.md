@@ -2,7 +2,8 @@
 name: use-palette
 description:
   Set up and change colors with BLIT386's palette-first system of numbered color slots. Use whenever the user sets up
-  colors, mentions colors, themes, or palettes, or wants to recolor things at runtime by changing a slot.
+  colors, mentions colors, themes, or palettes, or wants to recolor things at runtime by changing a slot. Also use for
+  HDR, colors brighter than white, or shots, sparks, neon, and lava that should glow on an HDR screen (engine 1.11.0+).
 ---
 
 # Use the palette (colors)

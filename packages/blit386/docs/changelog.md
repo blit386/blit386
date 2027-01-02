@@ -34,7 +34,7 @@ notes, including dependency bumps and CI changes omitted here for brevity.
   [Choosing intensities](guide-palette.md#choosing-intensities).
 - `@blit386/kit`: the palette guide, the `use-palette` and `animate-the-palette` skills, and the `blit-api-names` rule
   cover HDR intensity: the setting, `setIntensity` and `getIntensity`, `BT.isHDRActive`, which values to start from, and
-  that a game must look right without HDR.
+  that a game must look right without HDR. The `add-crt-effect` skill explains when to use it instead of `Bloom`.
 
 ### Fixed
 
